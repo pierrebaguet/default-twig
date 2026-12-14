@@ -22,9 +22,11 @@ use BackOfficeDefaultTwigBundle\Service\Order\OrderRoundingRule;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\ObjectCollection;
 use Propel\Runtime\Propel;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Contracts\Cache\CacheInterface;
 use Symfony\Contracts\Cache\ItemInterface;
+use Symfony\Contracts\Service\ResetInterface;
 use Thelia\Core\Event\TheliaEvents;
 use Thelia\Model\Map\CustomerTableMap;
 use Thelia\Model\Map\OrderProductAttributeCombinationTableMap;
@@ -49,7 +51,7 @@ use Thelia\Model\OrderStatusQuery;
  * Every read of orders but the one by identifier goes through the sale units the
  * administrator reaches (see OrderAccess); the controllers ask for that one to be checked.
  */
-final class OrderRepository
+final class OrderRepository implements ResetInterface
 {
     public const SORT_FIELDS = [
         'id' => 'id',
@@ -69,6 +71,16 @@ final class OrderRepository
     private const BOUNDS_KEPT_SECONDS = 3600;
 
     private const FALLBACK_STATUS_COLOR = '#6c757d';
+
+    /**
+     * A day of the dashboard is read again after a day at most, whatever wrote its orders.
+     */
+    private const DAY_KEPT_SECONDS = 86400;
+
+    private const KEPT_DAYS_GENERATION_KEY = 'bo_dashboard_days_generation';
+
+    /** @var array<string, array<string, array{orders: int, paid: int, revenue: float}>> */
+    private array $dailyFigures = [];
 
     /** @var array<string, list<array{id: int, code: string, title: string, color: string, count: int}>> */
     private array $statusesWithCounts = [];
@@ -90,6 +102,7 @@ final class OrderRepository
     public function reset(): void
     {
         $this->statusesWithCounts = [];
+        $this->dailyFigures = [];
     }
 
     /**
@@ -736,18 +749,7 @@ final class OrderRepository
      */
     public function getRevenue(DateRange $range): float
     {
-        $sql = 'SELECT COALESCE(SUM(computed), 0) AS revenue FROM (
-            SELECT '.OrderFilters::totalAmountSqlExpression().' AS computed
-            FROM `order`
-            WHERE created_at BETWEEN :from AND :to
-              AND status_id IN ('.$this->statusIdListSql(self::REVENUE_STATUS_CODES).')'.$this->access->sqlCondition().'
-        ) AS sub';
-
-        $statement = Propel::getConnection()->prepare($sql);
-        $statement->execute([':from' => $range->fromSql(), ':to' => $range->toSql()]);
-        $row = $statement->fetch(\PDO::FETCH_ASSOC);
-
-        return (float) ($row['revenue'] ?? 0);
+        return array_sum(array_column($this->dailyFigures($range), 'revenue'));
     }
 
     /**
@@ -755,65 +757,198 @@ final class OrderRepository
      */
     public function countRevenueOrders(DateRange $range): int
     {
-        $sql = 'SELECT COUNT(*) AS paid FROM `order`
-            WHERE created_at BETWEEN :from AND :to
-              AND status_id IN ('.$this->statusIdListSql(self::REVENUE_STATUS_CODES).')'.$this->access->sqlCondition();
-
-        $statement = Propel::getConnection()->prepare($sql);
-        $statement->execute([':from' => $range->fromSql(), ':to' => $range->toSql()]);
-        $row = $statement->fetch(\PDO::FETCH_ASSOC);
-
-        return (int) ($row['paid'] ?? 0);
+        return array_sum(array_column($this->dailyFigures($range), 'paid'));
     }
 
     public function countOrders(DateRange $range): int
     {
-        $query = OrderQuery::create();
-        $this->access->restrict($query);
-
-        return (int) $query
-            ->filterByCreatedAt($range->fromSql(), Criteria::GREATER_EQUAL)
-            ->filterByCreatedAt($range->toSql(), Criteria::LESS_EQUAL)
-            ->count();
+        return array_sum(array_column($this->dailyFigures($range), 'orders'));
     }
 
     /**
      * Daily revenue and order count buckets, one row per day in the range
-     * (filled with zeroes when no order). Single SQL pass with GROUP BY.
+     * (filled with zeroes when no order).
      *
      * @return array{labels: list<string>, revenue: list<float>, orders: list<int>}
      */
     public function getDailyBuckets(DateRange $range): array
     {
+        $figures = $this->dailyFigures($range);
+
+        $labels = [];
+        $revenue = [];
+        $orders = [];
+        foreach ($figures as $day => $figure) {
+            $labels[] = (new \DateTimeImmutable($day))->format('d/m');
+            $revenue[] = $figure['revenue'];
+            $orders[] = $figure['orders'];
+        }
+
+        return ['labels' => $labels, 'revenue' => $revenue, 'orders' => $orders];
+    }
+
+    /**
+     * An edit of the lines of an order changes its total without touching the order row, which
+     * the fingerprint of a day reads: every kept day is read again.
+     */
+    #[AsEventListener(event: TheliaEvents::ORDER_AFTER_EDIT, priority: -128)]
+    public function forgetTheKeptDays(): void
+    {
+        $this->cache?->delete(self::KEPT_DAYS_GENERATION_KEY);
+        $this->dailyFigures = [];
+    }
+
+    /**
+     * The orders created on each day of the range, the paid ones and their revenue, by day.
+     *
+     * The dashboard reads them for its range and the one before (sixty days for the default
+     * thirty), and computing the total of each order is what costs: about a second per thirty
+     * days at 200,000 orders a year. A day that is over and that the range covers whole is
+     * kept, under a key holding its fingerprint (orders, highest id, last update), the
+     * restriction of the administrator and the paid statuses: a day whose orders change gets
+     * another key. Today, and a day the range covers in part, are read every time, in one
+     * statement with the days not kept yet.
+     *
+     * @return array<string, array{orders: int, paid: int, revenue: float}> by day (Y-m-d), every day of the range
+     */
+    private function dailyFigures(DateRange $range): array
+    {
+        // An order saved in this request, or another rounding rule, gives other figures.
+        $amountSql = OrderFilters::totalAmountSqlExpression();
+        $memo = $range->fromSql().'|'.$range->toSql().'|'.Order::writeGeneration().'|'.hash('xxh128', $amountSql);
+
+        if (isset($this->dailyFigures[$memo])) {
+            return $this->dailyFigures[$memo];
+        }
+
+        $today = (new \DateTimeImmutable('today'))->format('Y-m-d');
+        $figures = [];
+        $keptDays = [];
+        $cursor = $range->from->setTime(0, 0);
+        $end = $range->to->setTime(0, 0);
+
+        while ($cursor <= $end) {
+            $day = $cursor->format('Y-m-d');
+            $figures[$day] = ['orders' => 0, 'paid' => 0, 'revenue' => 0.0];
+
+            $wholeDay = $range->from <= $cursor && $range->to >= $cursor->setTime(23, 59, 59);
+            if ($wholeDay && $day < $today) {
+                $keptDays[] = $day;
+            }
+
+            $cursor = $cursor->modify('+1 day');
+        }
+
+        $keys = $this->keysOfTheKeptDays($keptDays, $amountSql);
+        $toRead = array_fill_keys(array_keys($figures), true);
+
+        // Every kept day in one read of the pool (cache.app is one), without storing anything.
+        if ([] !== $keys && $this->cache instanceof CacheItemPoolInterface) {
+            $days = array_flip($keys);
+
+            foreach ($this->cache->getItems(array_values($keys)) as $key => $item) {
+                $kept = $item->isHit() ? $item->get() : null;
+
+                if (!\is_array($kept) || !isset($days[$key])) {
+                    continue;
+                }
+
+                $figures[$days[$key]] = [
+                    'orders' => (int) ($kept['orders'] ?? 0),
+                    'paid' => (int) ($kept['paid'] ?? 0),
+                    'revenue' => (float) ($kept['revenue'] ?? 0),
+                ];
+                unset($toRead[$days[$key]]);
+            }
+        }
+
+        if ([] !== $toRead) {
+            $days = array_keys($toRead);
+            $from = max($range->fromSql(), reset($days).' 00:00:00');
+            $to = min($range->toSql(), end($days).' 23:59:59');
+
+            foreach ($this->readDailyFigures($from, $to, $amountSql) as $day => $figure) {
+                if (!isset($toRead[$day])) {
+                    continue;
+                }
+
+                $figures[$day] = $figure;
+            }
+
+            // Kept as read, a day without any order as zero.
+            foreach (array_intersect_key($keys, $toRead) as $day => $key) {
+                $figure = $figures[$day];
+                $this->cache?->get($key, static function (ItemInterface $item) use ($figure): array {
+                    $item->expiresAfter(self::DAY_KEPT_SECONDS);
+
+                    return $figure;
+                });
+            }
+        }
+
+        return $this->dailyFigures[$memo] = $figures;
+    }
+
+    /**
+     * @param list<string> $days
+     *
+     * @return array<string, string> the cache key of each day, by day
+     */
+    private function keysOfTheKeptDays(array $days, string $amountSql): array
+    {
+        if ([] === $days || null === $this->cache) {
+            return [];
+        }
+
+        $statement = Propel::getConnection()->prepare('SELECT DATE(`order`.created_at) AS day, COUNT(*), MAX(`order`.id), MAX(`order`.updated_at)
+            FROM `order`
+            WHERE created_at BETWEEN :from AND :to'.$this->access->sqlCondition().'
+            GROUP BY DATE(`order`.created_at)');
+        $statement->execute([':from' => reset($days).' 00:00:00', ':to' => end($days).' 23:59:59']);
+
+        $fingerprints = [];
+        while (($row = $statement->fetch(\PDO::FETCH_NUM)) !== false) {
+            $fingerprints[(string) $row[0]] = implode('|', \array_slice($row, 1));
+        }
+
+        $generation = $this->cache->get(self::KEPT_DAYS_GENERATION_KEY, static fn (): string => bin2hex(random_bytes(8)));
+        $scope = $this->access->sqlCondition().'|'.$this->revenueStatusIdListSql().'|'.hash('xxh128', $amountSql).'|'.$generation;
+
+        $keys = [];
+        foreach ($days as $day) {
+            $keys[$day] = 'bo_dashboard_day_'.hash('xxh128', $day.'|'.($fingerprints[$day] ?? 'none').'|'.$scope);
+        }
+
+        return $keys;
+    }
+
+    /**
+     * @return array<string, array{orders: int, paid: int, revenue: float}> by day, the days with an order only
+     */
+    private function readDailyFigures(string $from, string $to, string $amountSql): array
+    {
+        $paid = $this->statusIdListSql(self::REVENUE_STATUS_CODES);
         $sql = 'SELECT DATE(`order`.created_at) AS day, COUNT(*) AS orders_count,
-                COALESCE(SUM(IF(`order`.status_id IN ('.$this->statusIdListSql(self::REVENUE_STATUS_CODES).'),
-                    '.OrderFilters::totalAmountSqlExpression().', 0)), 0) AS revenue
+                SUM(IF(`order`.status_id IN ('.$paid.'), 1, 0)) AS paid_count,
+                COALESCE(SUM(IF(`order`.status_id IN ('.$paid.'),
+                    '.$amountSql.', 0)), 0) AS revenue
                 FROM `order`
                 WHERE created_at BETWEEN :from AND :to'.$this->access->sqlCondition().'
                 GROUP BY DATE(`order`.created_at)';
 
         $statement = Propel::getConnection()->prepare($sql);
-        $statement->execute([':from' => $range->fromSql(), ':to' => $range->toSql()]);
+        $statement->execute([':from' => $from, ':to' => $to]);
 
-        $rows = [];
+        $figures = [];
         while (($row = $statement->fetch(\PDO::FETCH_ASSOC)) !== false) {
-            $rows[$row['day']] = ['revenue' => (float) $row['revenue'], 'orders' => (int) $row['orders_count']];
+            $figures[(string) $row['day']] = [
+                'orders' => (int) $row['orders_count'],
+                'paid' => (int) $row['paid_count'],
+                'revenue' => (float) $row['revenue'],
+            ];
         }
 
-        $labels = [];
-        $revenue = [];
-        $orders = [];
-        $cursor = $range->from->setTime(0, 0);
-        $end = $range->to->setTime(0, 0);
-        while ($cursor <= $end) {
-            $key = $cursor->format('Y-m-d');
-            $labels[] = $cursor->format('d/m');
-            $revenue[] = $rows[$key]['revenue'] ?? 0.0;
-            $orders[] = $rows[$key]['orders'] ?? 0;
-            $cursor = $cursor->modify('+1 day');
-        }
-
-        return ['labels' => $labels, 'revenue' => $revenue, 'orders' => $orders];
+        return $figures;
     }
 
     /**

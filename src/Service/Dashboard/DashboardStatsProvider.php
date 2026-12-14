@@ -285,14 +285,29 @@ final readonly class DashboardStatsProvider
      */
     private function loadRecentOrders(): array
     {
-        $query = OrderQuery::create();
-        $this->orderAccess->restrict($query);
+        // The newest orders are found on the index of their creation date first, then read with
+        // their customer: joined from the start, the database walks the customers and sorts every
+        // order of the shop for eight rows (over a second at 200,000 orders).
+        $newest = OrderQuery::create();
+        $this->orderAccess->restrict($newest);
+        $ids = $newest
+            ->orderByCreatedAt(Criteria::DESC)
+            ->orderById(Criteria::DESC)
+            ->limit(self::RECENT_ORDERS_LIMIT)
+            ->select(['Id'])
+            ->find()
+            ->getData();
+
+        if ([] === $ids) {
+            return [];
+        }
 
         return array_values(iterator_to_array(
-            $query
+            OrderQuery::create()
+                ->filterById(array_map('intval', $ids), Criteria::IN)
                 ->joinWithCustomer()
                 ->orderByCreatedAt(Criteria::DESC)
-                ->limit(self::RECENT_ORDERS_LIMIT)
+                ->orderById(Criteria::DESC)
                 ->find(),
         ));
     }
