@@ -84,6 +84,10 @@ final class ReplenishmentBackOfficeTest extends WebIntegrationTestCase
             ConfigQuery::write(ReplenishmentSettings::FORECAST_MODE, 'simple');
         }
 
+        if (self::coreCountsADefaultLeadTime()) {
+            ConfigQuery::write('replenishment_default_lead_time_days', '7');
+        }
+
         ConfigQuery::resetCache();
 
         parent::tearDown();
@@ -111,7 +115,7 @@ final class ReplenishmentBackOfficeTest extends WebIntegrationTestCase
         $secondLine = $crawler->filter(\sprintf('[data-group="%d"] [data-combination="%d"]', $second->getId(), $packed->getId()));
         self::assertSame('6', $secondLine->filter('[data-testid="replenishment-line-quantity"]')->attr('value'), 'by the pack of 6');
         self::assertCount(2, $secondLine->filter('[data-testid="replenishment-line-supplier"] option'), 'the supplier changes among the linked ones');
-        self::assertStringContainsString('unknown lead time', $secondLine->filter('[data-testid="replenishment-line-lead-time"]')->text());
+        self::assertStringContainsString(self::coreCountsADefaultLeadTime() ? '7 day(s) (estimated)' : 'unknown lead time', $secondLine->filter('[data-testid="replenishment-line-lead-time"]')->text());
         $withoutSupplier = $crawler->filter('[data-testid="replenishment-group"][data-group="none"]');
         self::assertCount(1, $withoutSupplier->filter(\sprintf('[data-combination="%d"]', $orphan->getId())));
         self::assertCount(0, $withoutSupplier->filter('input[type="checkbox"]'), 'no box to check without a supplier');
@@ -152,8 +156,8 @@ final class ReplenishmentBackOfficeTest extends WebIntegrationTestCase
         self::assertCount(1, $line);
         self::assertEquals(6.0, (float) $line->attr('data-needed'), 'the need before any minimum or pack: back over the threshold of 5');
         self::assertEquals([
-            (string) $first->getId() => ['price' => 4.5, 'minimum' => null, 'pack' => null, 'supplierRef' => 'REF-A', 'leadDays' => 3],
-            (string) $second->getId() => ['price' => 10.0, 'minimum' => 8.0, 'pack' => 5.0, 'supplierRef' => 'REF-B', 'leadDays' => 12],
+            (string) $first->getId() => ['price' => 4.5, 'minimum' => null, 'pack' => null, 'supplierRef' => 'REF-A', 'leadDays' => 3, 'leadEstimated' => false, 'supplierUrl' => '/admin/suppliers/'.$first->getId()],
+            (string) $second->getId() => ['price' => 10.0, 'minimum' => 8.0, 'pack' => 5.0, 'supplierRef' => 'REF-B', 'leadDays' => 12, 'leadEstimated' => false, 'supplierUrl' => '/admin/suppliers/'.$second->getId()],
         ], json_decode((string) $line->attr('data-terms'), true, 512, \JSON_THROW_ON_ERROR));
         $secondCard = $crawler->filter(\sprintf('[data-replenishment-group][data-supplier-id="%d"]', $second->getId()));
         self::assertCount(1, $secondCard, 'the card of the supplier chosen holds its own free shipping amount');
@@ -178,6 +182,85 @@ final class ReplenishmentBackOfficeTest extends WebIntegrationTestCase
         self::assertStringContainsString('This article cannot be ordered from this supplier.', $alert);
         self::assertStringNotContainsString('is not replenished from supplier', $alert, 'the reason, not the technical message');
         self::assertCount(0, SupplierOrderQuery::create()->filterBySupplierId($other->getId())->find(), 'nothing created');
+    }
+
+    public function testALineWithNoLeadTimeShowsTheDefaultOfTheShopAsAnEstimateLinkedToItsSupplier(): void
+    {
+        if (!self::coreCountsADefaultLeadTime()) {
+            self::markTestSkipped('The core does not count a default lead time yet.');
+        }
+
+        $known = $this->supplier('Replenishment known lead time');
+        $unknown = $this->supplier('Replenishment no lead time');
+        $article = $this->stocked(0.0);
+        $orphan = $this->stocked(0.0);
+        $this->link($unknown, $article);
+        $this->link($known, $article, ['position' => 1, 'leadTimeDays' => 4]);
+
+        $crawler = $this->client->request('GET', self::LIST_URL);
+
+        $line = $crawler->filter(\sprintf('[data-group="%d"] [data-combination="%d"]', $unknown->getId(), $article->getId()));
+        $estimate = $line->filter('[data-testid="replenishment-line-lead-time-estimated"]');
+        self::assertSame('7 day(s) (estimated)', trim($estimate->text()));
+        self::assertSame('/admin/suppliers/'.$unknown->getId(), $estimate->attr('href'), 'to enter the lead time on the supplier sheet');
+        $terms = json_decode((string) $line->attr('data-terms'), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertSame([7, true], [$terms[$unknown->getId()]['leadDays'], $terms[$unknown->getId()]['leadEstimated']], 'the estimate the script shows when this supplier is chosen');
+        self::assertSame([4, false], [$terms[$known->getId()]['leadDays'], $terms[$known->getId()]['leadEstimated']]);
+
+        $orphanEstimate = $crawler->filter(\sprintf('[data-group="none"] [data-combination="%d"] [data-testid="replenishment-line-lead-time-estimated"]', $orphan->getId()));
+        self::assertSame('7 day(s) (estimated)', trim($orphanEstimate->text()), 'no supplier at all: the default too');
+        self::assertNull($orphanEstimate->attr('href'), 'no supplier sheet to link to');
+    }
+
+    public function testTheSettingsSaveTheDefaultLeadTimeAndRefuseAnythingButAWholeNumberOfDays(): void
+    {
+        if (!self::coreCountsADefaultLeadTime()) {
+            self::markTestSkipped('The core does not count a default lead time yet.');
+        }
+
+        $supplier = $this->supplier('Replenishment default lead time');
+        $article = $this->stocked(0.0);
+        $this->link($supplier, $article);
+        $crawler = $this->client->request('GET', self::LIST_URL);
+        self::assertSame('7', $crawler->filter('[data-testid="replenishment-default-lead-time"]')->attr('value'), 'seeded at installation');
+        self::assertSame('0', $crawler->filter('[data-testid="replenishment-default-lead-time"]')->attr('min'));
+        $token = $this->token($crawler);
+
+        $this->client->request('POST', self::LIST_URL.'/settings', ['_token' => $token, 'forecast_days' => '90', 'coverage_days' => '30', 'default_lead_time_days' => '12']);
+        self::assertTrue($this->client->getResponse()->isRedirect());
+        self::assertSame('12', ConfigQuery::read('replenishment_default_lead_time_days'));
+        self::assertStringContainsString('12 day(s) (estimated)', $this->client->request('GET', self::LIST_URL)->filter(\sprintf('[data-combination="%d"] [data-testid="replenishment-line-lead-time"]', $article->getId()))->text(), 'the plan follows the setting at once');
+
+        foreach (['2.5', 'soon', '-1', '3651', ''] as $refused) {
+            $this->client->request('POST', self::LIST_URL.'/settings', ['_token' => $token, 'forecast_days' => '45', 'coverage_days' => '30', 'default_lead_time_days' => $refused]);
+            self::assertSame('12', ConfigQuery::read('replenishment_default_lead_time_days'), \sprintf('"%s" refused', $refused));
+            self::assertSame('90', ConfigQuery::read(ReplenishmentSettings::FORECAST_DAYS), 'nothing written, the durations neither');
+        }
+
+        self::assertStringContainsString('The default lead time is a whole number of days, from 0 to 3650.', $this->client->request('GET', self::LIST_URL)->filter('.alert-danger')->text());
+
+        $this->client->request('POST', self::LIST_URL.'/settings', ['_token' => $token, 'forecast_days' => '90', 'coverage_days' => '30', 'default_lead_time_days' => '0']);
+        self::assertSame('0', ConfigQuery::read('replenishment_default_lead_time_days'));
+        $cell = $this->client->request('GET', self::LIST_URL)->filter(\sprintf('[data-combination="%d"] [data-testid="replenishment-line-lead-time"]', $article->getId()));
+        self::assertStringContainsString('unknown lead time', $cell->text(), 'zero: as before the default');
+    }
+
+    public function testTheDefaultLeadTimeIsChangedOnlyWithTheRightToChangeTheScreen(): void
+    {
+        if (!self::coreCountsADefaultLeadTime()) {
+            self::markTestSkipped('The core does not count a default lead time yet.');
+        }
+
+        $this->link($this->supplier('Replenishment read only'), $this->stocked(1.0));
+        $this->injector->setAdmin($this->restrictedAdmin([AdminResources::SUPPLIER_ORDER => [AccessManager::VIEW], AdminResources::SUPPLIER => self::ALL, AdminResources::PRODUCT => self::ALL]));
+
+        $crawler = $this->client->request('GET', self::LIST_URL);
+        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+        self::assertCount(0, $crawler->filter('[data-testid="replenishment-default-lead-time"]'), 'no settings without the right to change');
+
+        $this->client->request('POST', self::LIST_URL.'/settings', ['_token' => $this->token($crawler), 'forecast_days' => '90', 'coverage_days' => '30', 'default_lead_time_days' => '20']);
+        self::assertSame(403, $this->client->getResponse()->getStatusCode());
+        self::assertSame('7', ConfigQuery::read('replenishment_default_lead_time_days'));
     }
 
     public function testTheSettingsRefuseADurationOutOfOneToTenYears(): void
@@ -375,6 +458,12 @@ final class ReplenishmentBackOfficeTest extends WebIntegrationTestCase
         $admin->eraseCredentials();
 
         return $admin;
+    }
+
+    /** The core of the shop counts a default lead time, the screen then offers it: not the published core yet. */
+    private static function coreCountsADefaultLeadTime(): bool
+    {
+        return method_exists(ReplenishmentSettings::class, 'defaultLeadTimeDays');
     }
 
     private function token(\Symfony\Component\DomCrawler\Crawler $crawler): string

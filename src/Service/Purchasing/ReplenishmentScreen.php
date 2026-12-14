@@ -103,9 +103,10 @@ final readonly class ReplenishmentScreen
 
         $labels = $this->repository->labels($ids, $locale);
         $terms = $this->repository->linkTerms($ids);
+        $defaultLeadTimeDays = $this->defaultLeadTimeDays();
 
         foreach ($shownGroups as $group) {
-            $groups[] = $this->group($group, $labels, $terms, $currencies, $showPrices);
+            $groups[] = $this->group($group, $labels, $terms, $currencies, $showPrices, null !== $defaultLeadTimeDays && $defaultLeadTimeDays > 0 ? $defaultLeadTimeDays : null);
         }
 
         return [
@@ -122,6 +123,7 @@ final readonly class ReplenishmentScreen
             'forecast_days' => $plan->forecastDays,
             'coverage_days' => $plan->coverageDays,
             'forecast_mode' => $plan->forecastMode->value,
+            'default_lead_time_days' => $defaultLeadTimeDays,
             'today' => $plan->today,
         ];
     }
@@ -158,6 +160,31 @@ final readonly class ReplenishmentScreen
     public function settings(): ReplenishmentSettings
     {
         return $this->settings;
+    }
+
+    /**
+     * The lead time the core counts when neither the link nor the supplier has one; null with a core
+     * that has no such setting yet, the field is then not offered.
+     */
+    public function defaultLeadTimeDays(): ?int
+    {
+        return method_exists($this->settings, 'defaultLeadTimeDays') ? $this->settings->defaultLeadTimeDays() : null;
+    }
+
+    /**
+     * @param int|null $defaultLeadTimeDays null: left as it is
+     *
+     * @throws \Thelia\Domain\Purchasing\Exception\InvalidReplenishmentSettingException a value out of its bounds; nothing is written then
+     */
+    public function saveSettings(int $forecastDays, int $coverageDays, ?int $defaultLeadTimeDays): void
+    {
+        if (null !== $defaultLeadTimeDays && null !== $this->defaultLeadTimeDays()) {
+            $this->settings->save($forecastDays, $coverageDays, $defaultLeadTimeDays);
+
+            return;
+        }
+
+        $this->settings->save($forecastDays, $coverageDays);
     }
 
     /**
@@ -208,15 +235,16 @@ final readonly class ReplenishmentScreen
      * @param array<int, array{product_title: string, label: string, quantity_decimals: int, unit_code: string|null}> $labels
      * @param array<int, array<int, array{price: float|null, minimum: float|null, pack: float|null, supplier_ref: string|null, lead_days: int|null}>> $terms
      * @param array<int, string>                                                                                      $currencies
+     * @param int|null                                                                                                $estimatedLeadDays the default lead time of the shop when it counts days, else null
      *
      * @return array<string, mixed>
      */
-    private function group(ReplenishmentGroup $group, array $labels, array $terms, array $currencies, bool $showPrices): array
+    private function group(ReplenishmentGroup $group, array $labels, array $terms, array $currencies, bool $showPrices, ?int $estimatedLeadDays): array
     {
         $lines = [];
 
         foreach ($group->items as $item) {
-            $lines[] = $this->line($item, $labels[$item->productSaleElementsId] ?? null, $terms[$item->productSaleElementsId] ?? [], $group->supplierId, $showPrices);
+            $lines[] = $this->line($item, $labels[$item->productSaleElementsId] ?? null, $terms[$item->productSaleElementsId] ?? [], $group->supplierId, $showPrices, $estimatedLeadDays);
         }
 
         return [
@@ -236,13 +264,16 @@ final readonly class ReplenishmentScreen
     /**
      * @param array{product_title: string, label: string, quantity_decimals: int, unit_code: string|null}|null $label
      * @param array<int, array{price: float|null, minimum: float|null, pack: float|null, supplier_ref: string|null, lead_days: int|null}> $terms the terms of each supplier it may be ordered from
+     * @param int|null $estimatedLeadDays the default lead time of the shop when it counts days, else null
      *
      * @return array<string, mixed>
      */
-    private function line(ReplenishmentItem $item, ?array $label, array $terms, ?int $supplierId, bool $showPrices): array
+    private function line(ReplenishmentItem $item, ?array $label, array $terms, ?int $supplierId, bool $showPrices, ?int $estimatedLeadDays): array
     {
         $decimals = $label['quantity_decimals'] ?? 0;
         $linked = [];
+        // The days come from the default of the shop: shown as an estimate, with a way to the supplier.
+        $estimated = method_exists($item->leadTime, 'isEstimated') && $item->leadTime->isEstimated();
 
         foreach ($item->linkedSuppliers as $id => $name) {
             $linked[] = ['id' => $id, 'name' => $name];
@@ -265,7 +296,8 @@ final readonly class ReplenishmentScreen
             'per_day' => $item->forecast->perDay,
             'forecast_method' => $item->forecast->method->value,
             'forecast_fallback' => $item->forecast->fallbackReason,
-            'lead_days' => $item->leadTime->known ? $item->leadTime->days : null,
+            'lead_days' => $item->leadTime->known || $estimated ? $item->leadTime->days : null,
+            'lead_estimated' => $estimated,
             'arrival_on' => $item->arrivalOn,
             'quantity' => $item->proposedQuantity,
             'minimum' => $item->minimumQuantity,
@@ -273,10 +305,38 @@ final readonly class ReplenishmentScreen
             'unit_price' => $showPrices && null !== $item->unitPrice ? (float) $item->unitPrice : null,
             'supplier_id' => $supplierId,
             'linked' => $linked,
-            'terms' => array_map(static fn (array $term): array => ['price' => $showPrices ? $term['price'] : null, 'minimum' => $term['minimum'], 'pack' => $term['pack'], 'supplierRef' => $term['supplier_ref'], 'leadDays' => $term['lead_days']], $terms),
+            'terms' => $this->termsOf($terms, $showPrices, $estimatedLeadDays),
             'needed_quantity' => self::neededQuantity($item, $decimals),
             'checked' => null !== $supplierId && $item->proposedQuantity > 0,
         ];
+    }
+
+    /**
+     * The terms of each supplier a line may be ordered from, by supplier id, as the screen script
+     * reads them when the supplier of the line changes.
+     *
+     * @param array<int, array{price: float|null, minimum: float|null, pack: float|null, supplier_ref: string|null, lead_days: int|null}> $terms
+     * @param int|null $estimatedLeadDays the default lead time of the shop when it counts days, else null
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function termsOf(array $terms, bool $showPrices, ?int $estimatedLeadDays): array
+    {
+        $shown = [];
+
+        foreach ($terms as $supplierId => $term) {
+            $shown[$supplierId] = [
+                'price' => $showPrices ? $term['price'] : null,
+                'minimum' => $term['minimum'],
+                'pack' => $term['pack'],
+                'supplierRef' => $term['supplier_ref'],
+                'leadDays' => $term['lead_days'] ?? $estimatedLeadDays,
+                'leadEstimated' => null === $term['lead_days'] && null !== $estimatedLeadDays,
+                'supplierUrl' => $this->router->generate('admin.supplier.view', ['id' => $supplierId]),
+            ];
+        }
+
+        return $shown;
     }
 
     /**

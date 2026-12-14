@@ -3,7 +3,8 @@ import { Controller } from '@hotwired/stimulus';
 /**
  * The "To order" form. A supplier card holds the lines the core proposed to order from it; the
  * supplier of a line can be changed in place. The line then takes the price, the minimum, the
- * pack, the reference and the lead time of the supplier chosen (carried by the line, no request), and its amount leaves the total
+ * pack, the reference and the lead time of the supplier chosen (carried by the line, no request; the default lead time of the
+ * shop, shown as an estimate linking to the supplier, when the supplier has none), and its amount leaves the total
  * and the free shipping left of the first supplier for those of the chosen one. The server
  * computes the orders again on submit: these figures are only a preview.
  *
@@ -20,7 +21,8 @@ import { Controller } from '@hotwired/stimulus';
  *               <td data-replenishment-terms data-minimum-template="min. %quantity%" data-pack-template="by %quantity%"></td>
  *               <td data-replenishment-unit-price></td>
  *               <span data-replenishment-supplier-ref data-label="Supplier ref."></span>
- *               <td data-replenishment-lead-time data-count-template="%count% day(s)" data-unknown-text="unknown lead time"></td>
+ *               <td data-replenishment-lead-time data-count-template="%count% day(s)" data-unknown-text="unknown lead time"
+ *                   data-estimated-template="%count% day(s) (estimated)" data-estimated-title="Enter the lead time on the supplier sheet"></td>
  *           </tr>
  *       </div>
  *   </form>
@@ -174,6 +176,18 @@ export default class extends Controller {
                 unknown.className = 'text-body-secondary';
                 unknown.textContent = leadTime.dataset.unknownText || 'unknown lead time';
                 leadTime.replaceChildren(unknown);
+            } else if (terms.leadEstimated) {
+                const estimate = document.createElement(terms.supplierUrl ? 'a' : 'span');
+                estimate.className = 'text-body-secondary';
+                estimate.textContent = (leadTime.dataset.estimatedTemplate || '%count% day(s) (estimated)').replace('%count%', terms.leadDays);
+                estimate.dataset.testid = 'replenishment-line-lead-time-estimated';
+
+                if (terms.supplierUrl) {
+                    estimate.href = terms.supplierUrl;
+                    estimate.title = leadTime.dataset.estimatedTitle || '';
+                }
+
+                leadTime.replaceChildren(estimate);
             } else {
                 leadTime.textContent = (leadTime.dataset.countTemplate || '%count% day(s)').replace('%count%', terms.leadDays);
             }

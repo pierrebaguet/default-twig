@@ -158,9 +158,13 @@
                                                     </div>
                                                 {% endif %}
                                             </td>
-                                            <td class="text-end" data-replenishment-lead-time data-count-template="{{ '%count% day(s)'|trans }}" data-unknown-text="{{ 'unknown lead time'|trans }}" data-testid="replenishment-line-lead-time">
+                                            <td class="text-end" data-replenishment-lead-time data-count-template="{{ '%count% day(s)'|trans }}" data-unknown-text="{{ 'unknown lead time'|trans }}" data-estimated-template="{{ '%count% day(s) (estimated)'|trans }}" data-estimated-title="{{ 'Enter the lead time on the supplier sheet'|trans }}" data-testid="replenishment-line-lead-time">
                                                 {% if line.lead_days is null %}
                                                     <span class="text-body-secondary">{{ 'unknown lead time'|trans }}</span>
+                                                {% elseif line.lead_estimated and line.supplier_id %}
+                                                    <a href="{{ path('admin.supplier.view', {id: line.supplier_id}) }}" class="text-body-secondary" title="{{ 'Enter the lead time on the supplier sheet'|trans }}" data-testid="replenishment-line-lead-time-estimated">{{ '%count% day(s) (estimated)'|trans({'%count%': line.lead_days}) }}</a>
+                                                {% elseif line.lead_estimated %}
+                                                    <span class="text-body-secondary" data-testid="replenishment-line-lead-time-estimated">{{ '%count% day(s) (estimated)'|trans({'%count%': line.lead_days}) }}</span>
                                                 {% else %}
                                                     {{ '%count% day(s)'|trans({'%count%': line.lead_days}) }}
                                                 {% endif %}
@@ -239,10 +243,19 @@
                             <label class="form-label" for="replenishment-coverage-days">{{ 'Days of sales covered after the delivery'|trans }}</label>
                             <input type="number" class="form-control" id="replenishment-coverage-days" name="coverage_days" value="{{ coverage_days }}" min="1" max="3650" step="1" required>
                         </div>
-                        <div class="col-md-3">
+                        {% if default_lead_time_days is not null %}
+                            <div class="col-md-3">
+                                <label class="form-label" for="replenishment-default-lead-time">{{ 'Default lead time (days)'|trans }}</label>
+                                <input type="number" class="form-control" id="replenishment-default-lead-time" name="default_lead_time_days" value="{{ default_lead_time_days }}" min="0" max="3650" step="1" required aria-describedby="replenishment-default-lead-time-help" data-testid="replenishment-default-lead-time">
+                            </div>
+                        {% endif %}
+                        <div class="col-12">
                             <button type="submit" class="btn btn-outline-primary" data-testid="replenishment-settings-save">{{ 'Save'|trans }}</button>
                         </div>
                         <div class="col-12 form-text mt-2" id="replenishment-forecast-mode-help">{{ 'Simple: the average of the last days. Seasonal: the same period last year, scaled by the trend.'|trans }}</div>
+                        {% if default_lead_time_days is not null %}
+                            <div class="col-12 form-text mt-0" id="replenishment-default-lead-time-help">{{ 'Default lead time: counted for an article when neither its supplier link nor its supplier has a lead time. 0: delivered the same day.'|trans }}</div>
+                        {% endif %}
                     </form>
                 </div>
             </div>
