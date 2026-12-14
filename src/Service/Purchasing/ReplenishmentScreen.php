@@ -168,7 +168,9 @@ final readonly class ReplenishmentScreen
      */
     public function defaultLeadTimeDays(): ?int
     {
-        return method_exists($this->settings, 'defaultLeadTimeDays') ? $this->settings->defaultLeadTimeDays() : null;
+        // Read from the methods of the object, not through method_exists(): the analysis of a theme
+        // checked against the published core would call it always false, then always true.
+        return \in_array('defaultLeadTimeDays', get_class_methods($this->settings), true) ? $this->settings->defaultLeadTimeDays() : null;
     }
 
     /**
@@ -273,7 +275,8 @@ final readonly class ReplenishmentScreen
         $decimals = $label['quantity_decimals'] ?? 0;
         $linked = [];
         // The days come from the default of the shop: shown as an estimate, with a way to the supplier.
-        $estimated = method_exists($item->leadTime, 'isEstimated') && $item->leadTime->isEstimated();
+        // As LeadTime::isEstimated() tells it; a core without the default never counts days unknown.
+        $estimated = !$item->leadTime->known && $item->leadTime->days > 0;
 
         foreach ($item->linkedSuppliers as $id => $name) {
             $linked[] = ['id' => $id, 'name' => $name];
