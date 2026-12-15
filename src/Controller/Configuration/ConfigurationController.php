@@ -16,6 +16,7 @@ namespace BackOfficeDefaultTwigBundle\Controller\Configuration;
 
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
 use BackOfficeDefaultTwigBundle\Service\Catalog\ProductDestinationRestrictionContext;
+use BackOfficeDefaultTwigBundle\Service\Configuration\FeatureFlagSupport;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Thelia\Core\Security\AccessManager;
@@ -40,6 +41,8 @@ final class ConfigurationController
         return new Response($this->twig->render('@BackOfficeDefaultTwig/configuration/index.html.twig', [
             // The menu offers the destination restrictions only on a core that carries them.
             'destination_restrictions' => ProductDestinationRestrictionContext::coreHasDestinationRestrictions(),
+            // The menu offers the feature flags only on a core that carries them.
+            'feature_flags' => FeatureFlagSupport::coreHasFeatureFlags(),
         ]));
     }
 }

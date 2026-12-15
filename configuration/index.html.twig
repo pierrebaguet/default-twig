@@ -137,6 +137,7 @@
             { route: 'admin.hook', label: 'Hooks'|trans, description: 'List the places in the pages where modules can add their content.'|trans, icon: 'bi-plug', resource: 'admin.hook' },
             { route: 'admin.configuration.system-logs.default', label: 'System logs'|trans, description: 'Choose what your shop records in its technical logs, to track down a problem.'|trans, icon: 'bi-bug', resource: 'admin.configuration.system-logs' },
             { route: 'admin.configuration.system-information', label: 'System information'|trans, description: 'Check the versions of Thelia, PHP and the server, to give them to support.'|trans, icon: 'bi-info-circle', resource: 'admin.configuration.advanced' },
+            { route: 'admin.configuration.feature-flags.default', label: 'Feature flags'|trans, description: 'See which features delivered ahead of time are on, and switch on the ones you may.'|trans, icon: 'bi-toggles', resource: 'admin.configuration', enabled: feature_flags ?? false },
         ],
     },
 ] %}

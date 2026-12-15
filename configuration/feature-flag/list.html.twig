@@ -1,0 +1,95 @@
+{% extends '@BackOfficeDefaultTwig/base.html.twig' %}
+
+{% block title %}{{ 'Feature flags'|trans }}{% endblock %}
+{% block body_testid %}configuration-feature-flags{% endblock %}
+
+{% block breadcrumb %}
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('admin.home') }}">{{ 'Home'|trans }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('admin.configuration.index') }}">{{ 'Configuration'|trans }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ 'Feature flags'|trans }}</li>
+        </ol>
+    </nav>
+{% endblock %}
+
+{% block content %}
+    {% set can_update = is_granted('UPDATE', 'admin.configuration') %}
+    {% set token = can_update ? assignToken() : null %}
+
+    <div class="container-fluid" data-testid="feature-flags-page">
+        <h1 class="h3 mb-2">{{ 'Feature flags'|trans }}</h1>
+        <p class="text-muted mb-4">{{ 'A feature flag switches on a feature delivered before it becomes the normal behaviour. Each flag goes in the version announced, with the feature it guarded becoming standard.'|trans }}</p>
+
+        <div class="card">
+            <div class="table-responsive">
+                <table class="table mb-0 align-middle bo-table-wrap" data-testid="feature-flags-table">
+                    <thead>
+                        <tr>
+                            <th>{{ 'Flag'|trans }}</th>
+                            <th>{{ 'Status'|trans }}</th>
+                            <th>{{ 'Source'|trans }}</th>
+                            <th>{{ 'Removed in'|trans }}</th>
+                            <th class="text-end">{{ 'Actions'|trans }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for state in states %}
+                            {% set flag = state.flag %}
+                            <tr data-testid="feature-flag-row-{{ flag.key }}">
+                                <td>
+                                    <div class="fw-semibold">{{ flag.description|trans({}, flag.translationDomain) }}</div>
+                                    <code class="small">{{ flag.key }}</code>
+                                    {% if not flag.editableByMerchant %}
+                                        <span class="badge bg-secondary ms-1" data-testid="feature-flag-technical-{{ flag.key }}">{{ 'Technical'|trans }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if state.enabled %}
+                                        <span class="badge bg-success" data-testid="feature-flag-state-{{ flag.key }}">{{ 'On'|trans }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary" data-testid="feature-flag-state-{{ flag.key }}">{{ 'Off'|trans }}</span>
+                                    {% endif %}
+                                </td>
+                                <td data-testid="feature-flag-source-{{ flag.key }}">
+                                    {% if state.source.value == 'environment' %}
+                                        {{ 'Environment variable'|trans }} <code class="small">{{ flag.environmentVariable() }}</code>
+                                    {% elseif state.source.value == 'store_setting' %}
+                                        {{ 'Store setting'|trans }}
+                                    {% else %}
+                                        {{ 'Default value'|trans }}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ flag.removedIn }}
+                                    {% if flag.isOverdueIn(current_version) %}
+                                        <span class="badge bg-danger ms-1" data-testid="feature-flag-overdue-{{ flag.key }}">{{ 'Overdue'|trans }}</span>
+                                    {% endif %}
+                                    <div class="small text-muted">{{ 'Since %version%'|trans({'%version%': flag.introducedIn}) }}</div>
+                                </td>
+                                <td class="text-end">
+                                    {% if can_update and state.switchableFromTheStore %}
+                                        <form action="{{ path('admin.configuration.feature-flags.switch') }}" method="post" class="d-inline" data-testid="feature-flag-switch-{{ flag.key }}">
+                                            <input type="hidden" name="_token" value="{{ token }}">
+                                            <input type="hidden" name="key" value="{{ flag.key }}">
+                                            <input type="hidden" name="enabled" value="{{ state.enabled ? '0' : '1' }}">
+                                            <button type="submit" class="btn btn-sm {{ state.enabled ? 'btn-outline-secondary' : 'btn-primary' }}">
+                                                {{ state.enabled ? 'Switch off'|trans : 'Switch on'|trans }}
+                                            </button>
+                                        </form>
+                                    {% elseif flag.editableByMerchant %}
+                                        <span class="small text-muted">{{ 'Decided by the environment'|trans }}</span>
+                                    {% else %}
+                                        <span class="small text-muted">{{ 'Environment only'|trans }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="5" class="text-muted text-center" data-testid="feature-flags-empty">{{ 'No feature flag is declared.'|trans }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}
