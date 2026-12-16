@@ -68,15 +68,17 @@
                                     <div class="small text-muted">{{ 'Since %version%'|trans({'%version%': flag.introducedIn}) }}</div>
                                 </td>
                                 <td class="text-end">
-                                    {% if can_update and state.switchableFromTheStore %}
-                                        <form action="{{ path('admin.configuration.feature-flags.switch') }}" method="post" class="d-inline" data-testid="feature-flag-switch-{{ flag.key }}">
-                                            <input type="hidden" name="_token" value="{{ token }}">
-                                            <input type="hidden" name="key" value="{{ flag.key }}">
-                                            <input type="hidden" name="enabled" value="{{ state.enabled ? '0' : '1' }}">
-                                            <button type="submit" class="btn btn-sm {{ state.enabled ? 'btn-outline-secondary' : 'btn-primary' }}">
-                                                {{ state.enabled ? 'Switch off'|trans : 'Switch on'|trans }}
-                                            </button>
-                                        </form>
+                                    {% if state.switchableFromTheStore %}
+                                        {% if can_update %}
+                                            <form action="{{ path('admin.configuration.feature-flags.switch') }}" method="post" class="d-inline" data-testid="feature-flag-switch-{{ flag.key }}">
+                                                <input type="hidden" name="_token" value="{{ token }}">
+                                                <input type="hidden" name="key" value="{{ flag.key }}">
+                                                <input type="hidden" name="enabled" value="{{ state.enabled ? '0' : '1' }}">
+                                                <button type="submit" class="btn btn-sm {{ state.enabled ? 'btn-outline-secondary' : 'btn-primary' }}">
+                                                    {{ state.enabled ? 'Switch off'|trans : 'Switch on'|trans }}
+                                                </button>
+                                            </form>
+                                        {% endif %}
                                     {% elseif flag.editableByMerchant %}
                                         <span class="small text-muted">{{ 'Decided by the environment'|trans }}</span>
                                     {% else %}

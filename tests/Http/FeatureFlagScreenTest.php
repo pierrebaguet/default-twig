@@ -185,8 +185,10 @@ final class FeatureFlagScreenTest extends WebIntegrationTestCase
         $crawler = $this->client->request('GET', self::URL);
 
         self::assertResponseIsSuccessful();
-        self::assertCount(1, $crawler->filter('[data-testid="feature-flag-row-test_merchant_flag"]'));
+        $row = $crawler->filter('[data-testid="feature-flag-row-test_merchant_flag"]');
+        self::assertCount(1, $row);
         self::assertCount(0, $crawler->filter('form[data-testid^="feature-flag-switch-"]'));
+        self::assertStringNotContainsString('Decided by the environment', $row->text(), 'No environment variable decides this flag.');
 
         $this->client->request('POST', self::SWITCH_URL, ['_token' => 'any', 'key' => TestFeatureFlags::MERCHANT_FLAG, 'enabled' => '1']);
 
