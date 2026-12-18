@@ -110,6 +110,7 @@ final class PurchasePriceFormTest extends WebIntegrationTestCase
         self::assertSame(4.0, (float) $this->stored($pse), 'the purchase price is written only with the right on the purchase prices');
         $crawler = $this->client->request('GET', '/admin/products/combinations/tab?product_id='.$product->getId());
         self::assertCount(0, $crawler->filter('[data-testid="combinations-purchase-price-'.$pse->getId().'"]'));
+        self::assertCount(0, $crawler->filter('[data-testid="combinations-purchase-price-help-'.$pse->getId().'"]'));
     }
 
     public function testWithTheViewRightOnlyTheFieldIsShownReadOnly(): void
@@ -127,6 +128,7 @@ final class PurchasePriceFormTest extends WebIntegrationTestCase
         $field = $this->client->request('GET', '/admin/products/combinations/tab?product_id='.$product->getId())->filter('[data-testid="combinations-purchase-price-'.$pse->getId().'"]');
         self::assertCount(1, $field);
         self::assertSame('4', $field->attr('value'));
+        self::assertStringContainsString('Recalculated at each reception', $this->client->getCrawler()->filter('[data-testid="combinations-purchase-price-help-'.$pse->getId().'"]')->text(), 'how the receptions move the cost');
         self::assertNotNull($field->attr('readonly'));
         self::assertNull($field->attr('name'), 'a read-only field posts nothing');
     }
