@@ -35,6 +35,7 @@
             <input type="number" step="any" min="0" id="{{ field_id }}-purchase-price"{% if purchase_price_editable|default(false) %} name="purchase_price[{{ row.id }}]"{% else %} readonly{% endif %} value="{{ row.purchase_price }}" class="form-control text-end bo-combinations-grid__number" data-testid="combinations-purchase-price-{{ row.id }}">
             <span class="input-group-text" data-testid="combinations-purchase-price-currency-{{ row.id }}">{{ purchase_price_currency_symbol }}</span>
         </div>
+        <div class="form-text" data-testid="combinations-purchase-price-help-{{ row.id }}">{{ 'Recalculated at each reception: the average of the stock and of what arrives.'|trans }}</div>
     </div>
     {% endif %}
 </div>

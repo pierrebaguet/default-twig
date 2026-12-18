@@ -309,6 +309,7 @@ final class SupplierOrderBackOfficeTest extends WebIntegrationTestCase
         $url = self::LIST_URL.'/'.$order->getId();
         $crawler = $this->client->request('GET', $url);
         self::assertCount(0, $crawler->filter('[data-testid="receive-update-price"]'), 'the box is for who may write purchase prices');
+        self::assertCount(0, $crawler->filter('[data-testid="receive-update-price-help"]'), 'its help goes with it');
         $this->client->request('POST', $url.'/receive-all', ['_token' => $this->sessionToken(), 'update_purchase_price' => '1']);
         self::assertSame('received', $this->reload($order)->getState());
         self::assertNull($this->purchasePriceOf($first), 'the posted value is ignored');
@@ -319,6 +320,9 @@ final class SupplierOrderBackOfficeTest extends WebIntegrationTestCase
         $otherUrl = self::LIST_URL.'/'.$other->getId();
         $crawler = $this->client->request('GET', $otherUrl);
         self::assertCount(1, $crawler->filter('[data-testid="receive-update-price"]'));
+        self::assertSame('Recalculate the average cost', trim($crawler->filter('label[for="supplier-order-update-price"]')->text()));
+        self::assertStringContainsString('average of its stock and of what arrives', $crawler->filter('[data-testid="receive-update-price-help"]')->text());
+        self::assertSame('supplier-order-update-price-help', $crawler->filter('[data-testid="receive-update-price"]')->attr('aria-describedby'), 'the help is read with the box');
         $this->client->request('POST', $otherUrl.'/receive-all', ['_token' => $this->sessionToken(), 'update_purchase_price' => '1']);
         self::assertSame('received', $this->reload($other)->getState());
         self::assertSame('1.000000', $this->purchasePriceOf($second), 'the price of the line is the purchase price now');

@@ -334,8 +334,9 @@
                     {% if can_update_purchase_price %}
                         <input type="hidden" name="update_purchase_price" value="0">
                         <div class="form-check mb-3">
-                            <input type="checkbox" class="form-check-input" id="supplier-order-update-price" name="update_purchase_price" value="1" checked data-testid="receive-update-price">
-                            <label class="form-check-label" for="supplier-order-update-price">{{ 'Update the purchase price of the articles'|trans }}</label>
+                            <input type="checkbox" class="form-check-input" id="supplier-order-update-price" name="update_purchase_price" value="1" checked aria-describedby="supplier-order-update-price-help" data-testid="receive-update-price">
+                            <label class="form-check-label" for="supplier-order-update-price">{{ 'Recalculate the average cost'|trans }}</label>
+                            <div class="form-text" id="supplier-order-update-price-help" data-testid="receive-update-price-help">{{ 'The cost of each article becomes the average of its stock and of what arrives, weighted by the quantities.'|trans }}</div>
                         </div>
                     {% endif %}
                     <div class="d-flex flex-wrap gap-2">
