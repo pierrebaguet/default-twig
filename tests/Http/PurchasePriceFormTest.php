@@ -128,7 +128,9 @@ final class PurchasePriceFormTest extends WebIntegrationTestCase
         $field = $this->client->request('GET', '/admin/products/combinations/tab?product_id='.$product->getId())->filter('[data-testid="combinations-purchase-price-'.$pse->getId().'"]');
         self::assertCount(1, $field);
         self::assertSame('4', $field->attr('value'));
-        self::assertStringContainsString('Recalculated at each reception', $this->client->getCrawler()->filter('[data-testid="combinations-purchase-price-help-'.$pse->getId().'"]')->text(), 'how the receptions move the cost');
+        $help = $this->client->getCrawler()->filter('[data-testid="combinations-purchase-price-help-'.$pse->getId().'"]');
+        self::assertStringContainsString('Recalculated at each reception', $help->text(), 'how the receptions move the cost');
+        self::assertSame($help->attr('id'), $field->attr('aria-describedby'), 'the help is read with the field');
         self::assertNotNull($field->attr('readonly'));
         self::assertNull($field->attr('name'), 'a read-only field posts nothing');
     }
