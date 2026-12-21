@@ -135,6 +135,39 @@ final readonly class SupplierOrderRepository
         return $rows;
     }
 
+    /**
+     * The customer orders that asked for each line, for the lines of one supplier order, in one
+     * query: the reference and the quantity each asked, never anything about the customer. Only
+     * on a core that links the lines to the customer orders.
+     *
+     * @param list<int> $lineIds
+     *
+     * @return array<int, list<array{id: int, ref: string, quantity: float}>> by supplier order line id
+     */
+    public function customerOrdersOfLines(array $lineIds): array
+    {
+        if ([] === $lineIds) {
+            return [];
+        }
+
+        $placeholders = implode(',', array_fill(0, \count($lineIds), '?'));
+        $statement = Propel::getReadConnection(SupplierOrderTableMap::DATABASE_NAME)->prepare(
+            'SELECT lo.`supplier_order_line_id` AS line_id, o.`id` AS order_id, o.`ref`, lo.`quantity`
+             FROM `supplier_order_line_order` lo
+             INNER JOIN `order` o ON o.`id` = lo.`order_id`
+             WHERE lo.`supplier_order_line_id` IN ('.$placeholders.')
+             ORDER BY o.`id`',
+        );
+        $statement->execute($lineIds);
+
+        $byLine = [];
+        foreach ($statement->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+            $byLine[(int) $row['line_id']][] = ['id' => (int) $row['order_id'], 'ref' => (string) $row['ref'], 'quantity' => (float) $row['quantity']];
+        }
+
+        return $byLine;
+    }
+
     /** The orders passed to a supplier; null on a core without the supplier orders. */
     public function countOfSupplier(int $supplierId): ?int
     {

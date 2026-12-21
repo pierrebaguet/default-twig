@@ -20,6 +20,7 @@ use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFlash;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFormToken;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminLogger;
+use BackOfficeDefaultTwigBundle\Service\Purchasing\PurchasingSupport;
 use BackOfficeDefaultTwigBundle\Service\Purchasing\SupplierInput;
 use BackOfficeDefaultTwigBundle\Service\Purchasing\SupplierOrderWriteGate;
 use BackOfficeDefaultTwigBundle\Service\Purchasing\SupplierPresenter;
@@ -67,6 +68,7 @@ final class SupplierController
         private readonly UrlGeneratorInterface $urls,
         private readonly TranslatorInterface $translator,
         private readonly SupplierOrderRepository $orders,
+        private readonly PurchasingSupport $purchasing,
     ) {
     }
 
@@ -175,7 +177,7 @@ final class SupplierController
         return $this->gate->run($request, AccessManager::UPDATE, 'Supplier update', $this->viewUrl($id), $id, 'Supplier saved.', function () use ($id, $request): string {
             $supplier = $this->suppliers->find($id) ?? throw SupplierNotFoundException::withId($id);
             $previousCurrencyId = (int) $supplier->getCurrencyId();
-            $data = SupplierInput::supplier($request, 1 === (int) $supplier->getActive(), $this->access->canView(ProductSupplierController::PRICE_RESOURCE), $supplier->getMinimumOrderAmount(), $supplier->getFreeShippingAmount());
+            $data = SupplierInput::supplier($request, 1 === (int) $supplier->getActive(), $this->access->canView(ProductSupplierController::PRICE_RESOURCE), $supplier->getMinimumOrderAmount(), $supplier->getFreeShippingAmount(), $this->purchasing->hasSaleLineLinks());
 
             $this->service->update($id, $data);
 

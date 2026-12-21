@@ -38,6 +38,7 @@ final readonly class SupplierPresenter
         private SupplierCalendar $calendar,
         private UrlGeneratorInterface $urls,
         private TranslatorInterface $translator,
+        private PurchasingSupport $purchasing,
     ) {
     }
 
@@ -84,9 +85,12 @@ final readonly class SupplierPresenter
     public function sheet(Supplier $supplier, string $locale): array
     {
         $id = (int) $supplier->getId();
+        $hasSendingTime = $this->purchasing->hasSaleLineLinks();
 
         return [
             'supplier' => $supplier,
+            'has_sending_time' => $hasSendingTime,
+            'sending_time' => $hasSendingTime ? $this->suppliers->sendingTime($id) : null,
             'contacts' => $this->suppliers->contacts($id),
             'closures' => $this->suppliers->closures($id),
             'next_closure' => $this->calendar->nextClosure($id, new \DateTimeImmutable()),

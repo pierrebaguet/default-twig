@@ -136,10 +136,20 @@
                                     <label class="form-label" for="supplier-sending-mode">{{ 'Orders created at a sale'|trans }}</label>
                                     <select name="sending_mode" id="supplier-sending-mode" class="form-select"{{ disabled }}>
                                         {% for mode in sending_modes %}
-                                            <option value="{{ mode.value }}"{% if mode.value == supplier.sendingMode %} selected{% endif %}>{{ (mode.value == 'manual' ? 'Left as drafts' : 'Sent at once')|trans }}</option>
+                                            <option value="{{ mode.value }}"{% if mode.value == supplier.sendingMode %} selected{% endif %}>{{ (mode.value == 'manual' ? 'Left as drafts' : (has_sending_time ? 'Sent once a day' : 'Sent at once'))|trans }}</option>
                                         {% endfor %}
                                     </select>
+                                    {% if has_sending_time %}
+                                        <div class="form-text">{{ 'The sales gather in one draft per supplier. An automatic supplier gets it once a day, at its sending time.'|trans }}</div>
+                                    {% endif %}
                                 </div>
+                                {% if has_sending_time and supplier.sendingMode == 'automatic' %}
+                                    <div class="col-md-4">
+                                        <label class="form-label" for="supplier-sending-time">{{ 'Sending time'|trans }}</label>
+                                        <input type="time" name="sending_time" id="supplier-sending-time" class="form-control" value="{{ sending_time }}" step="60" data-testid="supplier-sending-time"{{ disabled }}>
+                                        <div class="form-text">{{ 'The draft of the sales leaves at this hour; a sale after it opens the next draft.'|trans }}</div>
+                                    </div>
+                                {% endif %}
                                 {% if can_see_prices %}
                                     <div class="col-md-4">
                                         <label class="form-label" for="supplier-minimum">{{ 'Minimum order excl. tax'|trans }}</label>

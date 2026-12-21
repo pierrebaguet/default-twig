@@ -17,6 +17,7 @@ namespace BackOfficeDefaultTwigBundle\Repository;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 use Thelia\Model\Map\ProductSaleElementsSupplierTableMap;
+use Thelia\Model\Map\SupplierTableMap;
 use Thelia\Model\ProductSaleElementsSupplier;
 use Thelia\Model\ProductSaleElementsSupplierQuery;
 use Thelia\Model\Supplier;
@@ -41,6 +42,19 @@ final readonly class SupplierRepository
     public function find(int $supplierId): ?Supplier
     {
         return $supplierId > 0 ? SupplierQuery::create()->findPk($supplierId) : null;
+    }
+
+    /**
+     * The hour the draft of the sales leaves at, as `H:i`; null on a core without the column.
+     * Read in SQL: the column only exists on a core that sends the sales once a day.
+     */
+    public function sendingTime(int $supplierId): ?string
+    {
+        $statement = Propel::getReadConnection(SupplierTableMap::DATABASE_NAME)->prepare('SELECT TIME_FORMAT(`sending_time`, \'%H:%i\') FROM `supplier` WHERE `id` = :id');
+        $statement->execute(['id' => $supplierId]);
+        $time = $statement->fetchColumn();
+
+        return \is_string($time) ? $time : null;
     }
 
     /**

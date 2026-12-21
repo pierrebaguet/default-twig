@@ -45,8 +45,8 @@
                 <div class="text-muted">
                     <a href="{{ path('admin.supplier.view', { id: supplier.id }) }}" data-testid="supplier-order-supplier">{{ supplier.name }}</a>
                     &middot; {{ 'Currency'|trans }} <span data-testid="supplier-order-currency">{{ currency_code }}</span>
-                    {% if order.orderId %}
-                        &middot; {{ 'For the customer order'|trans }} <a href="{{ path('admin.order.update.view', { order_id: order.orderId }) }}" data-testid="supplier-order-source-order">{{ order.order.ref|default(order.orderId) }}</a>
+                    {% if source_order %}
+                        &middot; {{ 'For the customer order'|trans }} <a href="{{ path('admin.order.update.view', { order_id: source_order.id }) }}" data-testid="supplier-order-source-order">{{ source_order.ref }}</a>
                     {% endif %}
                 </div>
             </div>
@@ -165,7 +165,15 @@
                                 <tr data-so-line data-line-id="{{ line.id }}" data-testid="supplier-order-line-{{ line.id }}">
                                     <td>{{ line.ref }}{% if line.deleted %} <span class="badge text-bg-secondary" data-testid="line-deleted">{{ 'Article deleted'|trans }}</span>{% endif %}</td>
                                     <td>{{ line.supplier_ref ?: '-' }}</td>
-                                    <td>{{ line.title }}</td>
+                                    <td>
+                                        {{ line.title }}
+                                        {% if line.customer_orders %}
+                                            <div class="small text-muted text-wrap" data-testid="line-customer-orders">
+                                                {{ 'Asked by'|trans }}
+                                                {% for asked in line.customer_orders %}<a href="{{ asked.url }}" data-testid="line-customer-order">{{ asked.ref }}</a> <span class="text-muted" data-testid="line-customer-order-quantity">&times;{{ asked.quantity_label }}</span>{% if not loop.last %}, {% endif %}{% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </td>
                                     <td class="text-end">
                                         {% if editable %}
                                             <form method="post" id="so-line-form-{{ line.id }}" action="{{ path('admin.supplier_order.line.save', { id: order_id, lineId: line.id }) }}" data-bo-supplier-order-target="lineForm">{{ ui.token() }}</form>

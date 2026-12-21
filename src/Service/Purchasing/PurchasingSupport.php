@@ -39,6 +39,17 @@ class PurchasingSupport implements ResetInterface
         return class_exists(ReplenishmentCalculator::class);
     }
 
+    /**
+     * Whether the core links each supplier order line to the customer orders that asked for it
+     * (the sales gather in one draft per supplier, sent once a day at the hour of the supplier).
+     * The one guard of these screens: a published core without it still carries the source
+     * customer order on the supplier order itself.
+     */
+    public function hasSaleLineLinks(): bool
+    {
+        return class_exists('Thelia\\Model\\SupplierOrderLineOrder');
+    }
+
     public function hasSuppliers(): bool
     {
         return $this->hasSuppliers ??= $this->isAvailable() && SupplierQuery::create()->exists();

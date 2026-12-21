@@ -18,6 +18,7 @@ use BackOfficeDefaultTwigBundle\Service\Purchasing\PurchasingSupport;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
+use Thelia\Domain\Purchasing\Enum\SupplierSendingMode;
 use Thelia\Domain\Purchasing\Supplier\SupplierData;
 use Thelia\Domain\Purchasing\Supplier\SupplierLinkData;
 use Thelia\Domain\Purchasing\Supplier\SupplierLinkService;
@@ -148,6 +149,62 @@ final class SupplierBackOfficeTest extends WebIntegrationTestCase
         $crawler = $this->client->request('GET', self::LIST_URL.'/'.$supplier->getId());
         self::assertSame(200, $this->client->getResponse()->getStatusCode());
         self::assertSame('Textiles Martin', $crawler->filter('[data-testid="supplier-name"]')->attr('value'));
+    }
+
+    public function testTheSendingTimeShowsForAnAutomaticSupplierAndNotForAManualOneAndIsSaved(): void
+    {
+        if (!class_exists('Thelia\\Model\\SupplierOrderLineOrder')) {
+            self::markTestSkipped('The core does not send the sales once a day yet: its suppliers have no sending time.');
+        }
+
+        $token = $this->sessionToken();
+        $manual = $this->suppliers->create(new SupplierData(name: 'Manual '.uniqid('', false), currencyId: (int) Currency::getDefaultCurrency()->getId()));
+        $automatic = $this->suppliers->create(new SupplierData(name: 'Automatic '.uniqid('', false), orderEmail: 'achats@auto.example', currencyId: (int) Currency::getDefaultCurrency()->getId(), sendingMode: SupplierSendingMode::Automatic));
+
+        $sheet = $this->client->request('GET', self::LIST_URL.'/'.$manual->getId());
+        self::assertCount(0, $sheet->filter('[data-testid="supplier-sending-time"]'));
+        self::assertStringNotContainsString('Sent at once', $sheet->html(), 'The automatic mode no longer sends at once.');
+
+        $sheet = $this->client->request('GET', self::LIST_URL.'/'.$automatic->getId());
+        self::assertSame('17:00', $sheet->filter('[data-testid="supplier-sending-time"]')->attr('value'), 'The default hour of a supplier.');
+        self::assertStringContainsString('Sent once a day', $sheet->filter('#supplier-sending-mode')->text());
+
+        $this->client->request('POST', self::LIST_URL.'/'.$automatic->getId().'/save', [
+            '_token' => $token,
+            'name' => (string) $automatic->getName(),
+            'order_email' => 'achats@auto.example',
+            'currency_id' => (string) Currency::getDefaultCurrency()->getId(),
+            'sending_mode' => 'automatic',
+            'sending_time' => '09:30',
+        ]);
+
+        self::assertSame('09:30', $this->client->request('GET', self::LIST_URL.'/'.$automatic->getId())->filter('[data-testid="supplier-sending-time"]')->attr('value'));
+        SupplierTableMap::clearInstancePool();
+        self::assertSame('09:30:00', SupplierQuery::create()->findPk($automatic->getId())?->getSendingTime('H:i:s'));
+    }
+
+    public function testAnHourThatIsNotOneIsRefusedAndNothingIsWritten(): void
+    {
+        if (!class_exists('Thelia\\Model\\SupplierOrderLineOrder')) {
+            self::markTestSkipped('The core does not send the sales once a day yet: its suppliers have no sending time.');
+        }
+
+        $token = $this->sessionToken();
+        $supplier = $this->suppliers->create(new SupplierData(name: 'Refused '.uniqid('', false), orderEmail: 'achats@refused.example', currencyId: (int) Currency::getDefaultCurrency()->getId(), sendingMode: SupplierSendingMode::Automatic));
+
+        $this->client->request('POST', self::LIST_URL.'/'.$supplier->getId().'/save', [
+            '_token' => $token,
+            'name' => 'Renamed',
+            'order_email' => 'achats@refused.example',
+            'currency_id' => (string) Currency::getDefaultCurrency()->getId(),
+            'sending_mode' => 'automatic',
+            'sending_time' => '25:99',
+        ]);
+
+        SupplierTableMap::clearInstancePool();
+        $stored = SupplierQuery::create()->findPk($supplier->getId());
+        self::assertSame('17:00:00', $stored?->getSendingTime('H:i:s'));
+        self::assertNotSame('Renamed', $stored?->getName(), 'A refused sheet writes nothing.');
     }
 
     public function testAnAmountTooLargeIsRefusedWithAMessageNotAServerError(): void
