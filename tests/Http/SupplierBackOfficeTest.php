@@ -167,7 +167,7 @@ final class SupplierBackOfficeTest extends WebIntegrationTestCase
 
         $sheet = $this->client->request('GET', self::LIST_URL.'/'.$automatic->getId());
         self::assertSame('17:00', $sheet->filter('[data-testid="supplier-sending-time"]')->attr('value'), 'The default hour of a supplier.');
-        self::assertStringContainsString('Sent once a day', $sheet->filter('#supplier-sending-mode')->text());
+        self::assertStringContainsString('Sent daily', $sheet->filter('#supplier-sending-mode')->text());
 
         $this->client->request('POST', self::LIST_URL.'/'.$automatic->getId().'/save', [
             '_token' => $token,

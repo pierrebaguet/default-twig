@@ -4857,7 +4857,7 @@ return [
     'Remove this contact' => 'Supprimer ce contact',
     'Remove this supplier from the combination' => 'Retirer ce fournisseur de la combinaison',
     'Sent at once' => 'Envoyées aussitôt',
-    'Sent once a day' => 'Envoyées une fois par jour',
+    'Sent daily' => 'Envoi quotidien',
     'Sending time' => 'Heure d\'envoi',
     'Asked by' => 'Demandé par',
     'The sales gather in one draft per supplier. An automatic supplier gets it once a day, at its sending time.' => 'Les ventes se regroupent dans un seul brouillon par fournisseur. Un fournisseur en envoi automatique le reçoit une fois par jour, à son heure d\'envoi.',

@@ -1592,7 +1592,7 @@ return [
     'Remove this contact' => 'Remove this contact',
     'Remove this supplier from the combination' => 'Remove this supplier from the combination',
     'Sent at once' => 'Sent at once',
-    'Sent once a day' => 'Sent once a day',
+    'Sent daily' => 'Sent daily',
     'Sending time' => 'Sending time',
     'Asked by' => 'Asked by',
     'The sales gather in one draft per supplier. An automatic supplier gets it once a day, at its sending time.' => 'The sales gather in one draft per supplier. An automatic supplier gets it once a day, at its sending time.',

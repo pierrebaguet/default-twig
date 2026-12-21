@@ -170,7 +170,7 @@
                                         {% if line.customer_orders %}
                                             <div class="small text-muted text-wrap" data-testid="line-customer-orders">
                                                 {{ 'Asked by'|trans }}
-                                                {% for asked in line.customer_orders %}<a href="{{ asked.url }}" data-testid="line-customer-order">{{ asked.ref }}</a> <span class="text-muted" data-testid="line-customer-order-quantity">&times;{{ asked.quantity_label }}</span>{% if not loop.last %}, {% endif %}{% endfor %}
+                                                {% for asked in line.customer_orders %}<span class="text-nowrap"><a href="{{ asked.url }}" data-testid="line-customer-order">{{ asked.ref }}</a> <span class="text-muted" data-testid="line-customer-order-quantity">&times;{{ asked.quantity_label }}</span>{% if not loop.last %},{% endif %}</span>{% if not loop.last %} {% endif %}{% endfor %}
                                             </div>
                                         {% endif %}
                                     </td>

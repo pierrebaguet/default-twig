@@ -136,7 +136,7 @@
                                     <label class="form-label" for="supplier-sending-mode">{{ 'Orders created at a sale'|trans }}</label>
                                     <select name="sending_mode" id="supplier-sending-mode" class="form-select"{{ disabled }}>
                                         {% for mode in sending_modes %}
-                                            <option value="{{ mode.value }}"{% if mode.value == supplier.sendingMode %} selected{% endif %}>{{ (mode.value == 'manual' ? 'Left as drafts' : (has_sending_time ? 'Sent once a day' : 'Sent at once'))|trans }}</option>
+                                            <option value="{{ mode.value }}"{% if mode.value == supplier.sendingMode %} selected{% endif %}>{{ (mode.value == 'manual' ? 'Left as drafts' : (has_sending_time ? 'Sent daily' : 'Sent at once'))|trans }}</option>
                                         {% endfor %}
                                     </select>
                                     {% if has_sending_time %}
