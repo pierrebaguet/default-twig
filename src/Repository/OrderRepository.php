@@ -120,8 +120,29 @@ final class OrderRepository implements ResetInterface
         $sortColumn = self::SORT_FIELDS[$filters->sort] ?? self::SORT_FIELDS[OrderFilters::DEFAULT_SORT];
         $sortDirection = $filters->direction === 'asc' ? Criteria::ASC : Criteria::DESC;
 
+        // The page is chosen on the orders alone, by the index of their creation date, then read
+        // with its joins: joined from the start, the database walks and sorts every order of the
+        // shop for the rows of one page (over three seconds at 200,000 orders).
+        $ids = array_map('intval', $query
+            ->orderBy('order.'.$sortColumn, $sortDirection)
+            ->orderBy('order.id', $sortDirection)
+            ->offset(($page - 1) * $perPage)
+            ->limit($perPage)
+            ->select(['Id'])
+            ->find()
+            ->getData());
+
+        if ($ids === []) {
+            /** @var ObjectCollection<int, Order> $none */
+            $none = new ObjectCollection();
+            $none->setModel(Order::class);
+
+            return ['rows' => $none, 'total' => $total, 'lastPage' => $lastPage];
+        }
+
         /** @var ObjectCollection<int, Order> $rows */
-        $rows = $query
+        $rows = OrderQuery::create()
+            ->filterById($ids, Criteria::IN)
             ->joinWithCustomer()
             ->joinWithOrderAddressRelatedByDeliveryOrderAddressId()
             // Left joins: an order whose module has been deleted names it through the frozen
@@ -132,8 +153,7 @@ final class OrderRepository implements ResetInterface
             ->joinModuleRelatedByDeliveryModuleId('DeliveryModule', Criteria::LEFT_JOIN)
             ->with('DeliveryModule')
             ->orderBy('order.'.$sortColumn, $sortDirection)
-            ->offset(($page - 1) * $perPage)
-            ->limit($perPage)
+            ->orderBy('order.id', $sortDirection)
             ->find();
 
         return ['rows' => $rows, 'total' => $total, 'lastPage' => $lastPage];
@@ -1059,12 +1079,25 @@ final class OrderRepository implements ResetInterface
      */
     public function findReferencedDeliveryCountryIds(): array
     {
-        $sql = '
-            SELECT DISTINCT oa.country_id
-            FROM `order` o
-            JOIN order_address oa ON oa.id = o.delivery_order_address_id
-            WHERE oa.country_id IS NOT NULL'.$this->access->sqlCondition('o.sale_unit_id').'
-        ';
+        $restriction = $this->access->sqlCondition('o.sale_unit_id');
+
+        // Without a restriction, one delivery is looked for per country of the address book, on the
+        // index of the countries, instead of reading every order of the shop. A restricted
+        // administrator may reach a few orders only, and those are read directly.
+        $sql = '' === $restriction
+            ? 'SELECT used.country_id
+                FROM (SELECT DISTINCT country_id FROM order_address) AS used
+                WHERE (
+                    SELECT 1
+                    FROM order_address oa
+                    JOIN `order` o ON o.delivery_order_address_id = oa.id
+                    WHERE oa.country_id = used.country_id
+                    LIMIT 1
+                ) = 1'
+            : 'SELECT DISTINCT oa.country_id
+                FROM `order` o
+                JOIN order_address oa ON oa.id = o.delivery_order_address_id
+                WHERE oa.country_id IS NOT NULL'.$restriction;
 
         $statement = Propel::getConnection()->prepare($sql);
         $statement->execute();

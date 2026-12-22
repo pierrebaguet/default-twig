@@ -139,21 +139,41 @@ final readonly class CustomerRepository
                 : self::orderCountSqlExpression('customer.id', $revenueStatuses);
             $rowsQuery->withColumn($expression, $alias);
             $rowsQuery->orderBy($alias, $direction);
+            $rowsQuery->orderBy('customer.id', $direction);
+            $selected = ['Id', $alias];
         } elseif ($filters->sort === self::GROUP_SORT) {
             // The column shows the title of the group: that is what it sorts on.
             $rowsQuery->withColumn(self::groupTitleSqlExpression($locale), 'group_title_sort');
             $rowsQuery->orderBy('group_title_sort', $direction);
             $rowsQuery->orderBy('customer.id', $direction);
+            $selected = ['Id', 'group_title_sort'];
         } else {
             $column = self::SORT_FIELDS[$filters->sort] ?? self::SORT_FIELDS[CustomerFilters::DEFAULT_SORT];
             $rowsQuery->orderBy('customer.'.$column, $direction);
+            $rowsQuery->orderBy('customer.id', $direction);
+            $selected = ['Id', 'CreatedAt'];
+        }
+
+        // The page is chosen on the ids alone, then read whole: sorting every customer with all
+        // their columns is what the last pages of a large shop paid for.
+        $ids = array_map(
+            static fn (array $row): int => (int) $row['Id'],
+            $rowsQuery
+                ->offset(($page - 1) * $perPage)
+                ->limit($perPage)
+                ->select($selected)
+                ->find()
+                ->getData(),
+        );
+
+        $pageQuery = CustomerQuery::create()->filterById($ids, Criteria::IN);
+        if ($ids !== []) {
+            // The order of the page, whatever it was sorted on.
+            $pageQuery->addAscendingOrderByColumn('FIELD('.CustomerTableMap::COL_ID.', '.implode(', ', $ids).')');
         }
 
         /** @var ObjectCollection<int, Customer> $rows */
-        $rows = $rowsQuery
-            ->offset(($page - 1) * $perPage)
-            ->limit($perPage)
-            ->find();
+        $rows = $pageQuery->find();
 
         return ['rows' => $rows, 'total' => $total, 'lastPage' => $lastPage];
     }
