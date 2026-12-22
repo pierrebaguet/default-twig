@@ -89,8 +89,12 @@ export default class extends Controller {
     sync() {
         const minInput = this.parseInput(this.minInputTarget.value);
         const maxInput = this.parseInput(this.maxInputTarget.value);
-        this.minRangeTarget.value = minInput !== null ? this.clamp(minInput) : this.minValue;
-        this.maxRangeTarget.value = maxInput !== null ? this.clamp(maxInput) : this.maxValue;
+        const min = minInput !== null ? this.clamp(minInput) : this.minValue;
+        const max = maxInput !== null ? this.clamp(maxInput) : this.maxValue;
+        // Typed the wrong way round while the bounds were pending: the thumbs never cross, and the
+        // server reads the two values in the right order.
+        this.minRangeTarget.value = Math.min(min, max);
+        this.maxRangeTarget.value = Math.max(min, max);
         this.updateFill();
     }
 

@@ -52,7 +52,8 @@ export default class extends Controller {
                 }
             });
         } catch (error) {
-            // The next opening tries again.
+            // The fields work without the sliders, and the next opening tries again.
+            console.warn('The bounds of the filters could not be read.', error);
             this.loaded = false;
         } finally {
             this.markBusy(false);

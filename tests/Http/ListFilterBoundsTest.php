@@ -123,15 +123,18 @@ final class ListFilterBoundsTest extends WebIntegrationTestCase
 
     public function testTheBoundsAskForTheRightOfTheirList(): void
     {
-        $admin = $this->factory->restrictedAdmin([AdminResources::ORDER => [AccessManager::VIEW]]);
-        $admin->eraseCredentials();
-        $this->injector->setAdmin($admin);
+        $addresses = [AdminResources::ORDER => '/admin/orders/filter-bounds', AdminResources::CUSTOMER => '/admin/customers/filter-bounds'];
 
-        $this->client->request('GET', '/admin/orders/filter-bounds');
-        self::assertResponseIsSuccessful();
+        foreach (array_keys($addresses) as $granted) {
+            $admin = $this->factory->restrictedAdmin([$granted => [AccessManager::VIEW]]);
+            $admin->eraseCredentials();
+            $this->injector->setAdmin($admin);
 
-        $this->client->request('GET', '/admin/customers/filter-bounds');
-        self::assertResponseStatusCodeSame(403);
+            foreach ($addresses as $resource => $address) {
+                $this->client->request('GET', $address);
+                self::assertResponseStatusCodeSame($resource === $granted ? 200 : 403, $address.' with '.$granted);
+            }
+        }
     }
 
     /**
