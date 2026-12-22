@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace BackOfficeDefaultTwigBundle\Tests\Http;
 
 use BackOfficeDefaultTwigBundle\Twig\SidebarCountersExtension;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Thelia\Core\Event\Administrator\AdministratorSaleUnitsEvent;
 use Thelia\Core\Event\TheliaEvents;
@@ -25,8 +26,10 @@ use Thelia\Domain\SaleUnit\SaleUnitActivityChecker;
 use Thelia\Model\Admin;
 use Thelia\Model\AdminSaleUnitQuery;
 use Thelia\Model\ConfigQuery;
+use Thelia\Model\CountryQuery;
 use Thelia\Model\Customer;
 use Thelia\Model\Order;
+use Thelia\Model\OrderAddressQuery;
 use Thelia\Model\OrderHistoryQuery;
 use Thelia\Model\OrderPaymentTransactionQuery;
 use Thelia\Model\OrderQuery;
@@ -105,6 +108,21 @@ final class SaleUnitAdminRestrictionTest extends WebIntegrationTestCase
         $refs = $crawler->filter('[data-testid="bo-order-ref-link"]')->each(static fn ($link): string => trim($link->text()));
         self::assertContains($southOrder->getRef(), $refs, 'An administrator attached to no unit reaches every order.');
         self::assertContains($nationalOrder->getRef(), $refs);
+    }
+
+    public function testTheCountryFilterOffersALimitedAdministratorTheCountriesOfItsOrdersOnly(): void
+    {
+        [$northOrder, $southOrder] = $this->ordersOfTwoUnitsAndANationalOne();
+        $used = OrderAddressQuery::create()->select(['CountryId'])->distinct()->find()->getData();
+        $unused = CountryQuery::create()->filterById($used, Criteria::NOT_IN)->orderById()->limit(2)->find();
+        [$northCountry, $southCountry] = [(string) $unused[0]->getId(), (string) $unused[1]->getId()];
+        OrderAddressQuery::create()->findPk($northOrder->getDeliveryOrderAddressId())->setCountryId((int) $northCountry)->save();
+        OrderAddressQuery::create()->findPk($southOrder->getDeliveryOrderAddressId())->setCountryId((int) $southCountry)->save();
+
+        $this->actAs($this->limitedAdmin([$this->north]));
+        $countries = $this->client->request('GET', '/admin/orders')->filter('select[name="country_id"] option')->each(static fn ($option): string => (string) $option->attr('value'));
+        self::assertContains($northCountry, $countries);
+        self::assertNotContains($southCountry, $countries, 'An order of another unit is delivered there.');
     }
 
     /**

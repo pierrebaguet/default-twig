@@ -151,6 +151,7 @@ final readonly class CustomerRepository
             $column = self::SORT_FIELDS[$filters->sort] ?? self::SORT_FIELDS[CustomerFilters::DEFAULT_SORT];
             $rowsQuery->orderBy('customer.'.$column, $direction);
             $rowsQuery->orderBy('customer.id', $direction);
+            // A second column, so that select() gives rows here too, not a flat list of ids.
             $selected = ['Id', 'CreatedAt'];
         }
 

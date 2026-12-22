@@ -1079,25 +1079,19 @@ final class OrderRepository implements ResetInterface
      */
     public function findReferencedDeliveryCountryIds(): array
     {
-        $restriction = $this->access->sqlCondition('o.sale_unit_id');
-
-        // Without a restriction, one delivery is looked for per country of the address book, on the
-        // index of the countries, instead of reading every order of the shop. A restricted
-        // administrator may reach a few orders only, and those are read directly.
-        $sql = '' === $restriction
-            ? 'SELECT used.country_id
-                FROM (SELECT DISTINCT country_id FROM order_address) AS used
-                WHERE (
-                    SELECT 1
-                    FROM order_address oa
-                    JOIN `order` o ON o.delivery_order_address_id = oa.id
-                    WHERE oa.country_id = used.country_id
-                    LIMIT 1
-                ) = 1'
-            : 'SELECT DISTINCT oa.country_id
-                FROM `order` o
-                JOIN order_address oa ON oa.id = o.delivery_order_address_id
-                WHERE oa.country_id IS NOT NULL'.$restriction;
+        // One order is looked for per country of the address book, on the index of the countries,
+        // instead of reading every order the administrator reaches.
+        $sql = '
+            SELECT used.country_id
+            FROM (SELECT DISTINCT country_id FROM order_address) AS used
+            WHERE (
+                SELECT 1
+                FROM order_address oa
+                JOIN `order` o ON o.delivery_order_address_id = oa.id
+                WHERE oa.country_id = used.country_id'.$this->access->sqlCondition('o.sale_unit_id').'
+                LIMIT 1
+            ) = 1
+        ';
 
         $statement = Propel::getConnection()->prepare($sql);
         $statement->execute();
