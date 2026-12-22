@@ -2263,6 +2263,11 @@ tr.bo-order-row--urgent {
     position: relative;
     height: 1.75rem;
     padding: 0;
+
+    // Its bounds have not arrived yet.
+    &:has(:disabled) {
+        opacity: 0.45;
+    }
 }
 
 .bo-range-slider__track {

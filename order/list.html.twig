@@ -30,7 +30,8 @@
             {% endblock %}
         {% endembed %}
 
-        <form method="get" action="{{ path('admin.order.list') }}" class="bo-order-filters" data-testid="order-search-form">
+        <form method="get" action="{{ path('admin.order.list') }}" class="bo-order-filters" data-testid="order-search-form"
+              data-controller="bo-lazy-bounds" data-bo-lazy-bounds-url-value="{{ filters.bounds_url }}">
             <div class="row g-2 align-items-end">
                 <div class="col-md-9">
                     <label class="form-label" for="order-search-q">{{ 'Search'|trans }}</label>
@@ -113,9 +114,9 @@
                                    title="{{ 'Includes postage and discount'|trans }}"></i>
                             </legend>
                             <div class="bo-range-slider" data-controller="bo-range-slider"
-                                 data-bo-range-slider-min-value="{{ filters.amount_slider.min }}"
-                                 data-bo-range-slider-max-value="{{ filters.amount_slider.max }}"
-                                 data-bo-range-slider-step-value="{{ filters.amount_slider.step }}">
+                                 data-bo-range-slider-min-value="0" data-bo-range-slider-max-value="100"
+                                 data-bo-range-slider-pending-value="true"
+                                 data-bo-lazy-bounds-target="slider" data-bounds="amount">
                                 <div class="bo-range-slider__rail">
                                     <div class="bo-range-slider__track">
                                         <div class="bo-range-slider__fill" data-bo-range-slider-target="fill"></div>
@@ -123,16 +124,12 @@
                                     <input type="range" class="bo-range-slider__handle"
                                            data-bo-range-slider-target="minRange"
                                            data-action="input->bo-range-slider#onMinRange"
-                                           min="{{ filters.amount_slider.min }}" max="{{ filters.amount_slider.max }}"
-                                           step="{{ filters.amount_slider.step }}"
-                                           value="{{ filters.amount_slider.min }}"
+                                           min="0" max="100" value="0" disabled
                                            aria-label="{{ 'Min'|trans }}">
                                     <input type="range" class="bo-range-slider__handle"
                                            data-bo-range-slider-target="maxRange"
                                            data-action="input->bo-range-slider#onMaxRange"
-                                           min="{{ filters.amount_slider.min }}" max="{{ filters.amount_slider.max }}"
-                                           step="{{ filters.amount_slider.step }}"
-                                           value="{{ filters.amount_slider.max }}"
+                                           min="0" max="100" value="100" disabled
                                            aria-label="{{ 'Max'|trans }}">
                                 </div>
                                 <div class="row g-1 mt-1">
@@ -239,9 +236,9 @@
                         <fieldset>
                             <legend class="form-label">{{ 'Number of items'|trans }}</legend>
                             <div class="bo-range-slider" data-controller="bo-range-slider"
-                                 data-bo-range-slider-min-value="{{ filters.items_slider.min }}"
-                                 data-bo-range-slider-max-value="{{ filters.items_slider.max }}"
-                                 data-bo-range-slider-step-value="{{ filters.items_slider.step }}">
+                                 data-bo-range-slider-min-value="0" data-bo-range-slider-max-value="100"
+                                 data-bo-range-slider-pending-value="true"
+                                 data-bo-lazy-bounds-target="slider" data-bounds="items">
                                 <div class="bo-range-slider__rail">
                                     <div class="bo-range-slider__track">
                                         <div class="bo-range-slider__fill" data-bo-range-slider-target="fill"></div>
@@ -249,16 +246,12 @@
                                     <input type="range" class="bo-range-slider__handle"
                                            data-bo-range-slider-target="minRange"
                                            data-action="input->bo-range-slider#onMinRange"
-                                           min="{{ filters.items_slider.min }}" max="{{ filters.items_slider.max }}"
-                                           step="{{ filters.items_slider.step }}"
-                                           value="{{ filters.items_slider.min }}"
+                                           min="0" max="100" value="0" disabled
                                            aria-label="{{ 'Min'|trans }}">
                                     <input type="range" class="bo-range-slider__handle"
                                            data-bo-range-slider-target="maxRange"
                                            data-action="input->bo-range-slider#onMaxRange"
-                                           min="{{ filters.items_slider.min }}" max="{{ filters.items_slider.max }}"
-                                           step="{{ filters.items_slider.step }}"
-                                           value="{{ filters.items_slider.max }}"
+                                           min="0" max="100" value="100" disabled
                                            aria-label="{{ 'Max'|trans }}">
                                 </div>
                                 <div class="row g-1 mt-1">

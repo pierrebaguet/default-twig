@@ -95,8 +95,7 @@ final readonly class CustomerFilterPresenter
             'max_total_input' => $this->formatNumber($filters->maxTotalSpent),
             'min_orders_input' => $filters->minOrderCount !== null ? (string) $filters->minOrderCount : '',
             'max_orders_input' => $filters->maxOrderCount !== null ? (string) $filters->maxOrderCount : '',
-            'total_slider' => $this->catalog->totalSpentBounds(),
-            'orders_slider' => $this->catalog->orderCountBounds(),
+            'bounds_url' => $this->urls->generate('admin.customers.filter_bounds'),
             'phone_input' => $filters->phone,
             'search_input' => $filters->search,
 
