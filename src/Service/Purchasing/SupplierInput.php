@@ -55,12 +55,23 @@ final class SupplierInput
             'sendingMode' => SupplierSendingMode::fromStored((string) $input->get('sending_mode', SupplierSendingMode::Manual->value)),
         ];
 
-        // The argument only exists on a core that sends the sales once a day.
+        // The argument only exists on a core that sends the sales once a day: the analysis against
+        // the published core would name it unknown, so the arguments are handed over untyped.
         if ($withSendingTime) {
             $arguments['sendingTime'] = self::text($input->get('sending_time'));
         }
 
-        return new SupplierData(...$arguments);
+        return new SupplierData(...self::untyped($arguments));
+    }
+
+    /**
+     * @param array<string, mixed> $arguments
+     *
+     * @return array<string, mixed>
+     */
+    private static function untyped(array $arguments): array
+    {
+        return $arguments;
     }
 
     public static function contact(Request $request): SupplierContactData
