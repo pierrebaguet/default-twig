@@ -212,7 +212,7 @@
                         lastPage: orders_last_page,
                         pageParam: 'orders_page',
                         fragment: 'account-orders',
-                        routeParams: { customer_id: customer.id },
+                        routeParams: { customer_id: customer.id, settlements_page: settlements_page > 1 ? settlements_page : null },
                         ariaLabel: 'Orders of the outstanding pagination'|trans,
                         testid: 'account-orders-pagination',
                     }) }}
@@ -255,7 +255,7 @@
                         lastPage: settlements_last_page,
                         pageParam: 'settlements_page',
                         fragment: 'account-settlements',
-                        routeParams: { customer_id: customer.id },
+                        routeParams: { customer_id: customer.id, orders_page: orders_page > 1 ? orders_page : null },
                         ariaLabel: 'Settlements pagination'|trans,
                         testid: 'account-settlements-pagination',
                     }) }}

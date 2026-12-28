@@ -357,6 +357,10 @@ final class PriceListBackOfficeTest extends WebIntegrationTestCase
         $crawler = $this->client->request('GET', $url.'&assigned_page=2');
         self::assertCount(2, $crawler->filter('[data-testid^="price-list-customer-remove-"]'));
         self::assertCount(1, $crawler->filter(\sprintf('[data-testid="price-list-customer-remove-%d"]', $customerIds[0])), 'The oldest assignment can be reached and removed.');
+
+        $crawler = $this->client->request('GET', $url.'&customer_search=Paged');
+        $next = (string) $crawler->filter('[data-testid="price-list-customers-pagination"] a')->last()->attr('href');
+        self::assertStringContainsString('customer_search=Paged', $next, 'Turning the page keeps the search typed.');
     }
 
     public function testTheCustomerSearchOfTheAssignmentsFindsACustomerByReferenceAndLeavesTheAssignedOnesOut(): void

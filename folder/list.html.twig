@@ -151,7 +151,7 @@
                         route: 'admin.folders.default',
                         currentPage: content_current_page,
                         lastPage: content_pages,
-                        routeParams: { folder_id: parent_id, publication_state: publication_state|default(null) },
+                        routeParams: { folder_id: parent_id, publication_state: publication_state|default(null), order: sort_field, direction: sort_direction },
                         pageParam: 'content_page',
                         ariaLabel: 'Folder contents pagination'|trans,
                         testid: 'folder-contents-pagination',

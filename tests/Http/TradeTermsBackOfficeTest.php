@@ -365,6 +365,21 @@ final class TradeTermsBackOfficeTest extends WebIntegrationTestCase
         return [(int) $payments[0]->getId(), (int) $payments[1]->getId(), (int) $delivery->getId()];
     }
 
+    public function testTurningThePageOfTheAssignmentsKeepsTheSearchesTyped(): void
+    {
+        $set = $this->terms('many-assigned');
+        foreach (range(1, 26) as $i) {
+            $customer = $this->factory->customer($this->factory->customerTitle());
+            (new \Thelia\Model\TradeTermsAssignment())->setTradeTermsId($set->getId())->setCustomerId($customer->getId())->save($this->getPropelConnection());
+        }
+
+        $page = $this->client->request('GET', self::LIST_URL.'/'.$set->getId().'?tab=assignments&customer_search=Typed&company_search=Acme');
+        $next = (string) $page->filter('[data-testid$="pagination"] a')->last()->attr('href');
+
+        self::assertStringContainsString('customer_search=Typed', $next);
+        self::assertStringContainsString('company_search=Acme', $next);
+    }
+
     /**
      * @param array<string, mixed> $values
      */
