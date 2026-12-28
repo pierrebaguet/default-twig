@@ -83,7 +83,7 @@ final class CompanyBuyerController
             $this->facade->attach($company, $customer, (string) $request->request->get('role_code', ''), $orderLimit, $periodLimit, $period);
 
             return \sprintf('Customer %d attached to company %d', (int) $customer->getId(), $company_id);
-        });
+        }, keepInput: true);
     }
 
     #[Route('/buyers/create', name: 'buyer.create', methods: ['POST'])]
@@ -109,7 +109,7 @@ final class CompanyBuyerController
             );
 
             return \sprintf('Customer %d created and attached to company %d', $customerId, $company_id);
-        });
+        }, keepInput: true);
     }
 
     #[Route('/buyers/{customer_id}/update', name: 'buyer.update', methods: ['POST'], requirements: ['customer_id' => '\d+'])]

@@ -8,22 +8,23 @@
     today       the day the date field starts at, and its latest value
     testid      prefix of the data-testid of the form
 #}
-<details class="d-inline-block text-start" data-testid="{{ testid }}">
+{% set input = bo_refused_input(path('admin.credit.settlement.record', { order_id: order_id })) %}
+<details class="d-inline-block text-start" data-testid="{{ testid }}"{% if input is not null %} open{% endif %}>
     <summary class="btn btn-sm btn-outline-primary" data-testid="{{ testid }}-open"><i class="bi bi-cash-coin" aria-hidden="true"></i> {{ 'Enter a settlement'|trans }}</summary>
     <form method="post" action="{{ path('admin.credit.settlement.record', { order_id: order_id }) }}" class="border rounded p-3 mt-2 bg-body" data-testid="{{ testid }}-form">
         <input type="hidden" name="_token" value="{{ assignToken() }}">
         <input type="hidden" name="return" value="{{ return_to }}">
         <div class="mb-2">
             <label class="form-label small mb-1" for="{{ testid }}-amount">{{ 'Amount'|trans }}</label>
-            <input type="text" inputmode="decimal" id="{{ testid }}-amount" name="amount" class="form-control form-control-sm" value="{{ balance|number_format(2, '.', '') }}" required dir="ltr" data-testid="{{ testid }}-amount">
+            <input type="text" inputmode="decimal" id="{{ testid }}-amount" name="amount" class="form-control form-control-sm" value="{{ input.amount ?? balance|number_format(2, '.', '') }}" required dir="ltr" data-testid="{{ testid }}-amount">
         </div>
         <div class="mb-2">
             <label class="form-label small mb-1" for="{{ testid }}-paid-at">{{ 'Paid on'|trans }}</label>
-            <input type="date" id="{{ testid }}-paid-at" name="paid_at" class="form-control form-control-sm" value="{{ today|date('Y-m-d') }}" max="{{ today|date('Y-m-d') }}" required>
+            <input type="date" id="{{ testid }}-paid-at" name="paid_at" class="form-control form-control-sm" value="{{ input.paid_at ?? today|date('Y-m-d') }}" max="{{ today|date('Y-m-d') }}" required>
         </div>
         <div class="mb-2">
             <label class="form-label small mb-1" for="{{ testid }}-method">{{ 'Method'|trans }}</label>
-            <input type="text" id="{{ testid }}-method" name="method" class="form-control form-control-sm" maxlength="100" required list="{{ testid }}-methods">
+            <input type="text" id="{{ testid }}-method" name="method" class="form-control form-control-sm" value="{{ input.method ?? '' }}" maxlength="100" required list="{{ testid }}-methods">
             <datalist id="{{ testid }}-methods">
                 <option value="{{ 'Bank transfer'|trans }}">
                 <option value="{{ 'Cheque'|trans }}">
@@ -33,11 +34,11 @@
         </div>
         <div class="mb-2">
             <label class="form-label small mb-1" for="{{ testid }}-reference">{{ 'Reference'|trans }}</label>
-            <input type="text" id="{{ testid }}-reference" name="reference" class="form-control form-control-sm" maxlength="255">
+            <input type="text" id="{{ testid }}-reference" name="reference" class="form-control form-control-sm" value="{{ input.reference ?? '' }}" maxlength="255">
         </div>
         <div class="mb-2">
             <label class="form-label small mb-1" for="{{ testid }}-note">{{ 'Note'|trans }}</label>
-            <textarea id="{{ testid }}-note" name="note" class="form-control form-control-sm" rows="2"></textarea>
+            <textarea id="{{ testid }}-note" name="note" class="form-control form-control-sm" rows="2">{{ input.note ?? '' }}</textarea>
         </div>
         <button type="submit" class="btn btn-sm btn-primary" data-testid="{{ testid }}-submit"><i class="bi bi-check2" aria-hidden="true"></i> {{ 'Enter the settlement'|trans }}</button>
     </form>

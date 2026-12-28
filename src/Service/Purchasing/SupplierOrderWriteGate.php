@@ -19,6 +19,7 @@ use BackOfficeDefaultTwigBundle\Service\Admin\AdminFlash;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFormErrorRenderer;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFormToken;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminLogger;
+use BackOfficeDefaultTwigBundle\Service\Admin\RefusedSubmission;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -47,13 +48,15 @@ final readonly class SupplierOrderWriteGate
         private AdminLogger $adminLogger,
         private AdminFlash $flash,
         private TranslatorInterface $translator,
+        private RefusedSubmission $refusedSubmission,
     ) {
     }
 
     /**
+     * @param bool $keepInput on a refusal, shows the screen again with what was typed and a 422 instead of redirecting to it
      * @param callable(): (string|array{0: string, 1: string}|array{0: string, 1: null, 2: array<string, mixed>}) $write returns the line of the admin log, with the address to land on when it is not the screen the action came from, and the data a JSON request gets back
      */
-    public function run(Request $request, string $access, string $actionLabel, string $redirectUrl, ?int $resourceId, string $successMessage, callable $write): Response
+    public function run(Request $request, string $access, string $actionLabel, string $redirectUrl, ?int $resourceId, string $successMessage, callable $write, bool $keepInput = false): Response
     {
         $json = $this->wantsJson($request);
 
@@ -75,7 +78,10 @@ final readonly class SupplierOrderWriteGate
             }
             $this->errorRenderer->refuse($this->translator->trans($actionLabel), $this->refusalMessage($refusal));
 
-            return $redirect;
+            // Goods received meanwhile: the quantities typed for the former state are not offered again.
+            $stale = $refusal instanceof SupplierOrderRefusedException && SupplierOrderRefusedException::RECEPTION_CHANGED === $refusal->getReason();
+
+            return $keepInput && !$stale ? $this->refusedSubmission->redisplay($request, $redirectUrl) : $redirect;
         } catch (\Throwable $failure) {
             if ($json) {
                 $this->errorRenderer->refuse($this->translator->trans($actionLabel), $this->translator->trans(self::GENERIC_FAILURE), null, $failure);
@@ -84,7 +90,7 @@ final readonly class SupplierOrderWriteGate
             }
             $this->errorRenderer->refuse($this->translator->trans($actionLabel), $this->translator->trans(self::GENERIC_FAILURE), null, $failure);
 
-            return $redirect;
+            return $keepInput ? $this->refusedSubmission->redisplay($request, $redirectUrl) : $redirect;
         }
 
         $logLine = \is_array($written) ? $written[0] : $written;

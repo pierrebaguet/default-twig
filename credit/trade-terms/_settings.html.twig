@@ -16,6 +16,10 @@
     </div>
 {% endmacro %}
 
+{% set input = bo_refused_input(path('admin.trade_terms.save', { trade_terms_id: terms.id, edit_language_id: edit_language_id })) %}
+{% if input is not null %}
+    {% set module_access = input.module_access ?? [] %}
+{% endif %}
 <div class="card" data-testid="trade-terms-settings">
     <div class="card-body">
         <form method="post" action="{{ path('admin.trade_terms.save', { trade_terms_id: terms.id, edit_language_id: edit_language_id }) }}" data-testid="trade-terms-edit-form">
@@ -24,47 +28,47 @@
                 <div class="row g-3">
                     <div class="col-md-4">
                         <label class="form-label" for="trade-terms-code">{{ 'Code'|trans }}</label>
-                        <input type="text" id="trade-terms-code" name="code" class="form-control" value="{{ terms.code }}" required maxlength="64">
+                        <input type="text" id="trade-terms-code" name="code" class="form-control" value="{{ input.code ?? terms.code }}" required maxlength="64">
                     </div>
                     <div class="col-md-8">
                         <label class="form-label" for="trade-terms-title">{{ 'Title'|trans }}</label>
-                        <input type="text" id="trade-terms-title" name="title" class="form-control" value="{{ terms.title }}" maxlength="255">
+                        <input type="text" id="trade-terms-title" name="title" class="form-control" value="{{ input.title ?? terms.title }}" maxlength="255">
                     </div>
                     <div class="col-md-4">
                         <label class="form-label" for="trade-terms-delay">{{ 'Payment delay (days)'|trans }}</label>
-                        <input type="number" id="trade-terms-delay" name="payment_delay_days" class="form-control" value="{{ terms.paymentDelayDays }}" min="0" max="3650" required>
+                        <input type="number" id="trade-terms-delay" name="payment_delay_days" class="form-control" value="{{ input.payment_delay_days ?? terms.paymentDelayDays }}" min="0" max="3650" required>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label" for="trade-terms-start">{{ 'The delay starts at'|trans }}</label>
                         <select id="trade-terms-start" name="payment_delay_start" class="form-select">
-                            <option value="invoice_date"{% if terms.paymentDelayStart == 'invoice_date' %} selected{% endif %}>{{ 'The invoice date'|trans }}</option>
-                            <option value="end_of_month"{% if terms.paymentDelayStart == 'end_of_month' %} selected{% endif %}>{{ 'The end of the month'|trans }}</option>
+                            <option value="invoice_date"{% if (input.payment_delay_start ?? terms.paymentDelayStart) == 'invoice_date' %} selected{% endif %}>{{ 'The invoice date'|trans }}</option>
+                            <option value="end_of_month"{% if (input.payment_delay_start ?? terms.paymentDelayStart) == 'end_of_month' %} selected{% endif %}>{{ 'The end of the month'|trans }}</option>
                         </select>
                         <div class="form-text">{{ 'End of month: the due date is the end of the month the invoice date plus the delay falls in.'|trans }}</div>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label" for="trade-terms-priority">{{ 'Priority'|trans }}</label>
-                        <input type="number" id="trade-terms-priority" name="priority" class="form-control" value="{{ terms.priority }}" min="0" max="100000" required>
+                        <input type="number" id="trade-terms-priority" name="priority" class="form-control" value="{{ input.priority ?? terms.priority }}" min="0" max="100000" required>
                         <div class="form-text">{{ 'The lowest comes first. On a tie, the set assigned to the customer wins, then their company, then their group.'|trans }}</div>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label" for="trade-terms-credit">{{ 'Credit limit'|trans }}</label>
-                        <input type="text" inputmode="decimal" id="trade-terms-credit" name="credit_limit" class="form-control" value="{{ amounts.credit_limit }}" dir="ltr">
+                        <input type="text" inputmode="decimal" id="trade-terms-credit" name="credit_limit" class="form-control" value="{{ input.credit_limit ?? amounts.credit_limit }}" dir="ltr">
                         <div class="form-text">{{ 'In the currency of the shop. Blank: no right to pay on account.'|trans }}</div>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label" for="trade-terms-free-shipping">{{ 'Free delivery from'|trans }}</label>
-                        <input type="text" inputmode="decimal" id="trade-terms-free-shipping" name="free_shipping_from" class="form-control" value="{{ amounts.free_shipping_from }}" dir="ltr">
+                        <input type="text" inputmode="decimal" id="trade-terms-free-shipping" name="free_shipping_from" class="form-control" value="{{ input.free_shipping_from ?? amounts.free_shipping_from }}" dir="ltr">
                         <div class="form-text">{{ 'Blank: the free delivery threshold of the shop.'|trans }}</div>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label" for="trade-terms-discount">{{ 'Early payment discount (%)'|trans }}</label>
-                        <input type="text" inputmode="decimal" id="trade-terms-discount" name="early_payment_discount" class="form-control" value="{{ amounts.early_payment_discount }}" dir="ltr">
+                        <input type="text" inputmode="decimal" id="trade-terms-discount" name="early_payment_discount" class="form-control" value="{{ input.early_payment_discount ?? amounts.early_payment_discount }}" dir="ltr">
                         <div class="form-text">{{ 'Shown to the customer, never applied by the shop.'|trans }}</div>
                     </div>
                     <div class="col-12">
                         <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" role="switch" id="trade-terms-active" name="active" value="1"{% if terms.active %} checked{% endif %}>
+                            <input class="form-check-input" type="checkbox" role="switch" id="trade-terms-active" name="active" value="1"{% if input is null ? terms.active : input.active is defined %} checked{% endif %}>
                             <label class="form-check-label" for="trade-terms-active">{{ 'Active'|trans }}</label>
                         </div>
                         <div class="form-text">{{ 'A set turned off applies to nobody and keeps its assignments.'|trans }}</div>

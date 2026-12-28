@@ -91,6 +91,7 @@
 
         <div class="card mb-3" data-testid="supplier-order-header">
             <div class="card-body">
+                {% set input = bo_refused_input(path('admin.supplier_order.settings', { id: order_id })) %}
                 <form method="post" action="{{ path('admin.supplier_order.settings', { id: order_id }) }}" class="row g-3 align-items-end">
                     {{ ui.token() }}
                     <div class="col-md-3">
@@ -99,12 +100,12 @@
                     </div>
                     <div class="col-md-3">
                         <label class="form-label" for="supplier-order-expected-on">{{ 'Expected on'|trans }}</label>
-                        <input type="date" class="form-control" id="supplier-order-expected-on" name="expected_on" value="{{ expected_on }}" data-testid="supplier-order-expected-on"{% if not editable %} disabled{% endif %}>
+                        <input type="date" class="form-control" id="supplier-order-expected-on" name="expected_on" value="{{ input.expected_on ?? expected_on }}" data-testid="supplier-order-expected-on"{% if not editable %} disabled{% endif %}>
                     </div>
                     <div class="col-md-4">
                         <input type="hidden" name="updates_restock_date" value="0">
                         <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="supplier-order-updates-restock" name="updates_restock_date" value="1"{% if updates_restock_date %} checked{% endif %}{% if not can_update %} disabled{% endif %} data-testid="supplier-order-updates-restock">
+                            <input type="checkbox" class="form-check-input" id="supplier-order-updates-restock" name="updates_restock_date" value="1"{% if input.updates_restock_date is defined ? input.updates_restock_date == '1' : updates_restock_date %} checked{% endif %}{% if not can_update %} disabled{% endif %} data-testid="supplier-order-updates-restock">
                             <label class="form-check-label" for="supplier-order-updates-restock">{{ 'Update the restock date of the preorder articles'|trans }}</label>
                         </div>
                     </div>
@@ -244,17 +245,18 @@
                     </h2>
                     <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#supplier-order-confirmation" aria-expanded="false" aria-controls="supplier-order-confirmation" data-testid="supplier-order-confirmation-toggle">{{ 'Show'|trans }}</button>
                 </div>
-                <div class="collapse" id="supplier-order-confirmation" data-testid="supplier-order-confirmation">
+                {% set input = bo_refused_input(path('admin.supplier_order.confirm', { id: order_id })) %}
+                <div class="collapse{{ input is not null ? ' show' : '' }}" id="supplier-order-confirmation" data-testid="supplier-order-confirmation">
                     <form method="post" action="{{ path('admin.supplier_order.confirm', { id: order_id }) }}" class="card-body">
                         {{ ui.token() }}
                         <div class="row g-3 mb-3">
                             <div class="col-md-3">
                                 <label class="form-label" for="supplier-order-ack-date">{{ 'Date of the acknowledgement'|trans }}</label>
-                                <input type="date" class="form-control" id="supplier-order-ack-date" name="acknowledged_on" value="{{ acknowledged_on }}" data-testid="ack-date"{% if not awaits_goods or not can_update %} disabled{% endif %}>
+                                <input type="date" class="form-control" id="supplier-order-ack-date" name="acknowledged_on" value="{{ input.acknowledged_on ?? acknowledged_on }}" data-testid="ack-date"{% if not awaits_goods or not can_update %} disabled{% endif %}>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label" for="supplier-order-ack-ref">{{ 'Reference of the acknowledgement'|trans }}</label>
-                                <input type="text" class="form-control" id="supplier-order-ack-ref" name="acknowledgement_ref" maxlength="255" value="{{ acknowledgement_ref }}" data-testid="ack-ref"{% if not awaits_goods or not can_update %} disabled{% endif %}>
+                                <input type="text" class="form-control" id="supplier-order-ack-ref" name="acknowledgement_ref" maxlength="255" value="{{ input.acknowledgement_ref ?? acknowledgement_ref }}" data-testid="ack-ref"{% if not awaits_goods or not can_update %} disabled{% endif %}>
                             </div>
                         </div>
                         <div class="table-responsive">
@@ -273,9 +275,9 @@
                                         <tr data-testid="confirm-line-{{ line.id }}">
                                             <td>{{ line.ref }}</td>
                                             <td class="text-end">{{ line.quantity_label }}</td>
-                                            <td class="text-end"><input type="number" min="0" step="any" class="form-control form-control-sm text-end ms-auto" style="max-width: 7rem;" name="lines[{{ line.id }}][quantity]" value="{{ line.confirmed_quantity_label }}" data-testid="confirm-quantity"{% if not awaits_goods or not can_update %} disabled{% endif %}></td>
+                                            <td class="text-end"><input type="number" min="0" step="any" class="form-control form-control-sm text-end ms-auto" style="max-width: 7rem;" name="lines[{{ line.id }}][quantity]" value="{{ input.lines[line.id].quantity ?? line.confirmed_quantity_label }}" data-testid="confirm-quantity"{% if not awaits_goods or not can_update %} disabled{% endif %}></td>
                                             <td>{{ line.planned_on_label }}</td>
-                                            <td><input type="date" class="form-control form-control-sm" style="max-width: 11rem;" name="lines[{{ line.id }}][date]" value="{{ line.confirmed_on }}" data-testid="confirm-date"{% if not awaits_goods or not can_update %} disabled{% endif %}></td>
+                                            <td><input type="date" class="form-control form-control-sm" style="max-width: 11rem;" name="lines[{{ line.id }}][date]" value="{{ input.lines[line.id].date ?? line.confirmed_on }}" data-testid="confirm-date"{% if not awaits_goods or not can_update %} disabled{% endif %}></td>
                                         </tr>
                                     {% endfor %}
                                 </tbody>
@@ -290,6 +292,7 @@
         {% endif %}
 
         {% if awaits_goods and can_update %}
+            {% set input = bo_refused_input(path('admin.supplier_order.receive', { id: order_id })) %}
             <form method="post" action="{{ path('admin.supplier_order.receive', { id: order_id }) }}" class="card mb-3" data-testid="supplier-order-receive" data-controller="bo-submit-once" data-action="submit->bo-submit-once#lock pageshow@window->bo-submit-once#unlock">
                 {{ ui.token() }}
                 <div class="card-header"><h2 class="h6 mb-0">{{ 'Reception'|trans }}</h2></div>
@@ -323,7 +326,7 @@
                                             {% if line.deleted %}
                                                 <span class="text-muted small" data-testid="receive-deleted">{{ 'Article deleted: close the order to give it up.'|trans }}</span>
                                             {% else %}
-                                                <input type="number" min="0" step="any" class="form-control form-control-sm text-end ms-auto" style="max-width: 7rem;" name="received[{{ line.id }}]" value="" data-so-received data-line-id="{{ line.id }}" data-expected="{{ line.still_expected }}" data-action="input->bo-supplier-order#checkSurplus" data-testid="receive-quantity" aria-label="{{ 'Received now'|trans }}">
+                                                <input type="number" min="0" step="any" class="form-control form-control-sm text-end ms-auto" style="max-width: 7rem;" name="received[{{ line.id }}]" value="{{ input.received[line.id] ?? '' }}" data-so-received data-line-id="{{ line.id }}" data-expected="{{ line.still_expected }}" data-action="input->bo-supplier-order#checkSurplus" data-testid="receive-quantity" aria-label="{{ 'Received now'|trans }}">
                                                 <input type="hidden" name="received_seen[{{ line.id }}]" value="{{ line.received }}" data-testid="receive-seen">
                                                 <div class="text-warning small d-none" data-so-surplus data-testid="receive-surplus"></div>
                                             {% endif %}
@@ -377,6 +380,10 @@
     </div>
 
     {% if can_update and (is_draft or resend_needed) %}
+        {% set input = bo_refused_input(path('admin.supplier_order.send', { id: order_id })) %}
+        {% if input is not null %}
+            <div hidden data-controller="bo-auto-open-modal" data-bo-auto-open-modal-target-value="#supplier-order-send-modal"></div>
+        {% endif %}
         <div class="modal fade" id="supplier-order-send-modal" tabindex="-1" aria-labelledby="supplier-order-send-title" aria-hidden="true" data-testid="supplier-order-send-modal">
             <div class="modal-dialog">
                 <form method="post" action="{{ path('admin.supplier_order.send', { id: order_id }) }}" class="modal-content" data-controller="bo-submit-once" data-action="submit->bo-submit-once#lock pageshow@window->bo-submit-once#unlock">
@@ -388,10 +395,10 @@
                     <div class="modal-body">
                         <p class="text-muted small">{{ 'The purchase order goes in PDF to the order e-mail address of the supplier.'|trans }}</p>
                         <label class="form-label" for="supplier-order-message">{{ 'Message'|trans }}</label>
-                        <textarea class="form-control mb-3" id="supplier-order-message" name="message" rows="5" placeholder="{{ 'Optional. The e-mail already carries the greeting and the sentence announcing the purchase order; add only what is specific to this order.'|trans }}" data-testid="supplier-order-message"></textarea>
+                        <textarea class="form-control mb-3" id="supplier-order-message" name="message" rows="5" placeholder="{{ 'Optional. The e-mail already carries the greeting and the sentence announcing the purchase order; add only what is specific to this order.'|trans }}" data-testid="supplier-order-message">{{ input.message ?? '' }}</textarea>
                         {% if store_email %}
                             <div class="form-check">
-                                <input type="checkbox" class="form-check-input" id="supplier-order-copy" name="copy_to_store" value="1" checked data-testid="supplier-order-copy">
+                                <input type="checkbox" class="form-check-input" id="supplier-order-copy" name="copy_to_store" value="1"{% if input is null or input.copy_to_store is defined %} checked{% endif %} data-testid="supplier-order-copy">
                                 <label class="form-check-label" for="supplier-order-copy">{{ 'Send a copy to the shop (%email%)'|trans({ '%email%': store_email }) }}</label>
                             </div>
                         {% endif %}

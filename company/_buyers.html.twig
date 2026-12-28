@@ -94,14 +94,15 @@
                     <div class="card h-100">
                         <div class="card-header"><h2 class="h5 mb-0">{{ 'Attach an existing account'|trans }}</h2></div>
                         <div class="card-body">
+                            {% set input = bo_refused_input(path('admin.company.buyer.attach', { company_id: company.id })) %}
                             <form method="post" action="{{ path('admin.company.buyer.attach', { company_id: company.id }) }}" data-testid="company-buyer-attach-form">
                                 <input type="hidden" name="_token" value="{{ assignToken() }}">
                                 <div class="mb-3">
                                     <label class="form-label" for="company-attach-lookup">{{ 'E-mail address or reference of the customer'|trans }}</label>
-                                    <input type="text" id="company-attach-lookup" name="lookup" class="form-control" required autocomplete="off">
+                                    <input type="text" id="company-attach-lookup" name="lookup" class="form-control" value="{{ input.lookup ?? '' }}" required autocomplete="off">
                                     <div class="form-text">{{ 'The exact e-mail address or the exact reference: a part of a name or of an address finds nothing.'|trans }}</div>
                                 </div>
-                                {{ include('@BackOfficeDefaultTwig/company/_buyer_fields.html.twig', { prefix: 'attach', role_options: role_options }) }}
+                                {{ include('@BackOfficeDefaultTwig/company/_buyer_fields.html.twig', { prefix: 'attach', role_options: role_options, input: input }) }}
                                 <div class="d-flex justify-content-end mt-3">
                                     <button type="submit" class="btn btn-primary" data-testid="company-buyer-attach-submit">{{ 'Attach'|trans }}</button>
                                 </div>
@@ -115,24 +116,25 @@
                     <div class="card h-100">
                         <div class="card-header"><h2 class="h5 mb-0">{{ 'Create a buyer'|trans }}</h2></div>
                         <div class="card-body">
+                            {% set input = bo_refused_input(path('admin.company.buyer.create', { company_id: company.id })) %}
                             <form method="post" action="{{ path('admin.company.buyer.create', { company_id: company.id }) }}" data-testid="company-buyer-create-form">
                                 <input type="hidden" name="_token" value="{{ assignToken() }}">
                                 <div class="row g-3 mb-3">
                                     <div class="col-md-6">
                                         <label class="form-label" for="company-create-firstname">{{ 'First name'|trans }}</label>
-                                        <input type="text" id="company-create-firstname" name="firstname" class="form-control" required maxlength="255">
+                                        <input type="text" id="company-create-firstname" name="firstname" class="form-control" value="{{ input.firstname ?? '' }}" required maxlength="255">
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label" for="company-create-lastname">{{ 'Last name'|trans }}</label>
-                                        <input type="text" id="company-create-lastname" name="lastname" class="form-control" required maxlength="255">
+                                        <input type="text" id="company-create-lastname" name="lastname" class="form-control" value="{{ input.lastname ?? '' }}" required maxlength="255">
                                     </div>
                                     <div class="col-12">
                                         <label class="form-label" for="company-create-email">{{ 'E-mail address'|trans }}</label>
-                                        <input type="email" id="company-create-email" name="email" class="form-control" required maxlength="255">
+                                        <input type="email" id="company-create-email" name="email" class="form-control" value="{{ input.email ?? '' }}" required maxlength="255">
                                         <div class="form-text">{{ 'The account is created, then attached. The buyer chooses a password with the lost password link.'|trans }}</div>
                                     </div>
                                 </div>
-                                {{ include('@BackOfficeDefaultTwig/company/_buyer_fields.html.twig', { prefix: 'create', role_options: role_options }) }}
+                                {{ include('@BackOfficeDefaultTwig/company/_buyer_fields.html.twig', { prefix: 'create', role_options: role_options, input: input }) }}
                                 <div class="d-flex justify-content-end mt-3">
                                     <button type="submit" class="btn btn-primary" data-testid="company-buyer-create-submit">{{ 'Create the buyer'|trans }}</button>
                                 </div>

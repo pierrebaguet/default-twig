@@ -93,6 +93,10 @@
     </div>
 
     {% if is_granted('CREATE', 'admin.company') %}
+        {% set input = bo_refused_input(path('admin.company.create')) %}
+        {% if input is not null %}
+            <div hidden data-controller="bo-auto-open-modal" data-bo-auto-open-modal-target-value="#company-create-modal"></div>
+        {% endif %}
         <div class="modal fade" id="company-create-modal" tabindex="-1" aria-labelledby="company-create-title" aria-hidden="true" data-testid="company-create">
             <div class="modal-dialog">
                 <form method="post" action="{{ path('admin.company.create') }}" class="modal-content" data-testid="company-create-form">
@@ -104,16 +108,16 @@
                     <div class="modal-body">
                         <div class="mb-3">
                             <label class="form-label" for="company-create-name">{{ 'Name'|trans }}</label>
-                            <input type="text" name="name" id="company-create-name" class="form-control" required maxlength="255">
+                            <input type="text" name="name" id="company-create-name" class="form-control" value="{{ input.name ?? '' }}" required maxlength="255">
                         </div>
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label" for="company-create-siret">{{ 'SIRET'|trans }}</label>
-                                <input type="text" name="siret" id="company-create-siret" class="form-control" maxlength="20">
+                                <input type="text" name="siret" id="company-create-siret" class="form-control" value="{{ input.siret ?? '' }}" maxlength="20">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label" for="company-create-vat">{{ 'VAT number'|trans }}</label>
-                                <input type="text" name="vat_number" id="company-create-vat" class="form-control" maxlength="20">
+                                <input type="text" name="vat_number" id="company-create-vat" class="form-control" value="{{ input.vat_number ?? '' }}" maxlength="20">
                             </div>
                         </div>
                     </div>

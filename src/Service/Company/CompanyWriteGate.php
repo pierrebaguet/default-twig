@@ -19,6 +19,7 @@ use BackOfficeDefaultTwigBundle\Service\Admin\AdminFlash;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFormErrorRenderer;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFormToken;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminLogger;
+use BackOfficeDefaultTwigBundle\Service\Admin\RefusedSubmission;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -45,13 +46,15 @@ final readonly class CompanyWriteGate
         private AdminFlash $flash,
         private TranslatorInterface $translator,
         private CompanyRefusal $refusal,
+        private RefusedSubmission $refusedSubmission,
     ) {
     }
 
     /**
+     * @param bool $keepInput on a refusal, shows the screen again with what was typed and a 422 instead of redirecting to it
      * @param callable(): (string|array{0: string, 1: string}) $write returns the line of the admin log, with the address to land on when it is not the screen the action came from
      */
-    public function run(Request $request, string $access, string $actionLabel, string $redirectUrl, ?int $resourceId, string $successMessage, callable $write): Response
+    public function run(Request $request, string $access, string $actionLabel, string $redirectUrl, ?int $resourceId, string $successMessage, callable $write, bool $keepInput = false): Response
     {
         if ($denied = $this->access->check(self::RESOURCE, [], $access)) {
             return $denied;
@@ -68,15 +71,15 @@ final readonly class CompanyWriteGate
         } catch (CompanyRefusedException $refusal) {
             $this->errorRenderer->refuse($this->translator->trans($actionLabel), $refusal->getMessage());
 
-            return null === $refusal->redirectUrl ? $redirect : new RedirectResponse($refusal->redirectUrl);
+            return null === $refusal->redirectUrl ? $this->refused($request, $redirectUrl, $keepInput) : new RedirectResponse($refusal->redirectUrl);
         } catch (CompanyException $refusal) {
             $this->errorRenderer->refuse($this->translator->trans($actionLabel), $this->refusal->messageOf($refusal));
 
-            return $redirect;
+            return $this->refused($request, $redirectUrl, $keepInput);
         } catch (\Throwable $failure) {
             $this->errorRenderer->refuse($this->translator->trans($actionLabel), $this->translator->trans(self::GENERIC_FAILURE), null, $failure);
 
-            return $redirect;
+            return $this->refused($request, $redirectUrl, $keepInput);
         }
 
         [$logLine, $landing] = \is_array($written) ? $written : [$written, null];
@@ -85,5 +88,10 @@ final readonly class CompanyWriteGate
         $this->flash->add($request, 'success', $this->translator->trans($successMessage));
 
         return null === $landing ? $redirect : new RedirectResponse($landing);
+    }
+
+    private function refused(Request $request, string $redirectUrl, bool $keepInput): Response
+    {
+        return $keepInput ? $this->refusedSubmission->redisplay($request, $redirectUrl) : new RedirectResponse($redirectUrl);
     }
 }

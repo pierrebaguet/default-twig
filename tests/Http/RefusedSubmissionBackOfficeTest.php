@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * This file is part of the Thelia package.
+ * http://www.thelia.net
+ *
+ * (c) OpenStudio <info@thelia.net>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+namespace BackOfficeDefaultTwigBundle\Tests\Http;
+
+use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Thelia\Model\ConfigQuery;
+use Thelia\Model\CurrencyQuery;
+use Thelia\Test\FixtureFactory;
+use Thelia\Test\WebIntegrationTestCase;
+use Thelia\Tests\Support\BackOffice\AdminSessionInjector;
+
+/**
+ * A refused write of the company, supplier and trade terms screens shows the screen again
+ * with what was typed, with a 422, instead of emptying the form.
+ */
+final class RefusedSubmissionBackOfficeTest extends WebIntegrationTestCase
+{
+    private AdminSessionInjector $injector;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        if (ConfigQuery::read('active-admin-template') !== 'default-twig') {
+            self::markTestSkipped('The Twig back-office is not the active admin template of the test shop: its routes are not registered.');
+        }
+
+        $this->injector = new AdminSessionInjector();
+        $this->getService(EventDispatcherInterface::class)->addSubscriber($this->injector);
+        $admin = (new FixtureFactory($this->getPropelConnection()))->admin();
+        $admin->eraseCredentials();
+        $this->injector->setAdmin($admin);
+    }
+
+    protected function tearDown(): void
+    {
+        if (isset($this->injector)) {
+            $this->injector->clear();
+        }
+
+        parent::tearDown();
+    }
+
+    public function testARefusedCompanyOpensTheCreationWindowAgainWithWhatWasTyped(): void
+    {
+        $page = $this->post('/admin/companies', '/admin/companies/create', ['name' => 'Typed Company', 'siret' => 'AB#12', 'vat_number' => 'FR00TYPED']);
+
+        self::assertSame('Typed Company', $page->filter('#company-create-name')->attr('value'));
+        self::assertSame('AB#12', $page->filter('#company-create-siret')->attr('value'));
+        self::assertSame('FR00TYPED', $page->filter('#company-create-vat')->attr('value'));
+        self::assertCount(1, $page->filter('[data-bo-auto-open-modal-target-value="#company-create-modal"]'), 'The window is opened again.');
+        self::assertCount(1, $page->filter('[data-testid="bo-flash-danger"]'), 'The refusal is told on the same page.');
+    }
+
+    public function testARefusedSupplierSheetKeepsWhatWasTyped(): void
+    {
+        $this->post('/admin/suppliers', '/admin/suppliers/create', ['name' => 'Typed Supplier', 'currency_id' => CurrencyQuery::create()->findOneByByDefault(1)?->getId()]);
+        $sheet = (string) $this->client->getResponse()->headers->get('Location');
+
+        $page = $this->post($sheet, $sheet.'/save', ['name' => 'Renamed Supplier', 'city' => 'Typed city', 'note' => 'Typed note', 'lead_time_days' => '-3']);
+
+        self::assertSame('Renamed Supplier', $page->filter('#supplier-name')->attr('value'));
+        self::assertSame('Typed city', $page->filter('#supplier-city')->attr('value'));
+        self::assertSame('-3', $page->filter('#supplier-lead-time')->attr('value'));
+        self::assertSame('Typed note', $page->filter('#supplier-note')->text());
+        self::assertSame('', (string) $page->filter('[data-testid="supplier-contact-form"] input[name="contact_name"]')->attr('value'), 'The other forms of the page are left alone.');
+    }
+
+    public function testARefusedTradeTermsCreationKeepsWhatWasTyped(): void
+    {
+        $page = $this->post('/admin/configuration/trade-terms', '/admin/configuration/trade-terms/create', ['code' => 'bad code!', 'title' => 'Typed title']);
+
+        self::assertSame('bad code!', $page->filter('#trade-terms-create-code')->attr('value'));
+        self::assertSame('Typed title', $page->filter('#trade-terms-create-title-input')->attr('value'));
+        self::assertCount(1, $page->filter('[data-bo-auto-open-modal-target-value="#trade-terms-create-modal"]'));
+    }
+
+    /**
+     * Posts a form of the screen with its token and returns the page a refusal answers with.
+     *
+     * @param array<string, mixed> $fields
+     */
+    private function post(string $screen, string $action, array $fields): Crawler
+    {
+        $html = (string) $this->client->request('GET', $screen)->html();
+        self::assertSame(1, preg_match('/name="_token" value="([^"]+)"/', $html, $matches), 'The screen renders the back-office token.');
+
+        $page = $this->client->request('POST', $action, $fields + ['_token' => $matches[1]]);
+
+        if (!$this->client->getResponse()->isRedirect()) {
+            self::assertResponseStatusCodeSame(422);
+        }
+
+        return $page;
+    }
+}

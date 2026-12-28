@@ -229,7 +229,7 @@ final class SupplierOrderController
             $this->service->setUpdatesRestockDate($id, '1' === (string) $request->request->get('updates_restock_date', '0'));
 
             return \sprintf('Supplier order %d settings saved', $id);
-        });
+        }, keepInput: true);
     }
 
     #[Route('/{id}/send', name: 'send', methods: ['POST'], requirements: ['id' => '\d+'])]
@@ -243,7 +243,7 @@ final class SupplierOrderController
             $this->sender->send($id, '' === $message ? null : $message, $copyTo, $request->getLocale(), $this->adminId());
 
             return \sprintf('Supplier order %d sent by e-mail', $id);
-        });
+        }, keepInput: true);
     }
 
     #[Route('/{id}/mark-sent', name: 'mark-sent', methods: ['POST'], requirements: ['id' => '\d+'])]
@@ -273,7 +273,7 @@ final class SupplierOrderController
             $this->service->confirm($id, new SupplierAcknowledgement($this->date($request->request->get('acknowledged_on')), '' === $reference ? null : $reference, $lines));
 
             return \sprintf('Supplier order %d confirmed by the supplier', $id);
-        });
+        }, keepInput: true);
     }
 
     #[Route('/{id}/receive', name: 'receive', methods: ['POST'], requirements: ['id' => '\d+'])]
@@ -296,7 +296,7 @@ final class SupplierOrderController
             $this->warnOfSurplus($request, $id);
 
             return \sprintf('Reception on supplier order %d', $id);
-        });
+        }, keepInput: true);
     }
 
     #[Route('/{id}/receive-all', name: 'receive-all', methods: ['POST'], requirements: ['id' => '\d+'])]

@@ -110,7 +110,7 @@ final class TradeTermsController
                 \sprintf('Trade terms %s created', (string) $terms->getCode()),
                 $this->urls->generate(self::VIEW_ROUTE, ['trade_terms_id' => $terms->getId()]),
             ];
-        });
+        }, keepInput: true);
     }
 
     #[Route('/{trade_terms_id}', name: 'view', methods: ['GET'], requirements: ['trade_terms_id' => '\d+'])]
@@ -169,7 +169,7 @@ final class TradeTermsController
             $this->writer->save($terms, $this->input->read($request), $this->editLocale->resolveFromRequest($request)->getLocale() ?? $request->getLocale());
 
             return \sprintf('Trade terms %s updated', (string) $terms->getCode());
-        });
+        }, keepInput: true);
     }
 
     #[Route('/delete', name: 'delete', methods: ['POST'])]

@@ -30,34 +30,35 @@
     {% if can_update %}
         <td class="text-end">
             {% if not cancelled %}
-                <details class="d-inline-block text-start" data-testid="settlement-{{ settlement.id }}-edit">
+                {% set input = bo_refused_input(path('admin.credit.settlement.replace', { settlement_id: settlement.id })) %}
+                <details class="d-inline-block text-start" data-testid="settlement-{{ settlement.id }}-edit"{% if input is not null %} open{% endif %}>
                     <summary class="btn btn-sm btn-outline-primary" data-testid="settlement-{{ settlement.id }}-edit-open">{{ 'Edit'|trans }}</summary>
                     <form method="post" action="{{ path('admin.credit.settlement.replace', { settlement_id: settlement.id }) }}" class="border rounded p-3 mt-2 bg-body" data-testid="settlement-{{ settlement.id }}-edit-form">
                         <input type="hidden" name="_token" value="{{ assignToken() }}">
                         <input type="hidden" name="return" value="{{ return_to }}">
                         <div class="mb-2">
                             <label class="form-label small mb-1" for="settlement-{{ settlement.id }}-edit-amount">{{ 'Amount'|trans }}</label>
-                            <input type="text" inputmode="decimal" id="settlement-{{ settlement.id }}-edit-amount" name="amount" class="form-control form-control-sm" value="{{ settlement.amountPlain }}" required dir="ltr" data-testid="settlement-{{ settlement.id }}-edit-amount">
+                            <input type="text" inputmode="decimal" id="settlement-{{ settlement.id }}-edit-amount" name="amount" class="form-control form-control-sm" value="{{ input.amount ?? settlement.amountPlain }}" required dir="ltr" data-testid="settlement-{{ settlement.id }}-edit-amount">
                         </div>
                         <div class="mb-2">
                             <label class="form-label small mb-1" for="settlement-{{ settlement.id }}-edit-paid-at">{{ 'Paid on'|trans }}</label>
-                            <input type="date" id="settlement-{{ settlement.id }}-edit-paid-at" name="paid_at" class="form-control form-control-sm" value="{{ settlement.paidAt|date('Y-m-d') }}" max="{{ 'today'|date('Y-m-d') }}" required>
+                            <input type="date" id="settlement-{{ settlement.id }}-edit-paid-at" name="paid_at" class="form-control form-control-sm" value="{{ input.paid_at ?? settlement.paidAt|date('Y-m-d') }}" max="{{ 'today'|date('Y-m-d') }}" required>
                         </div>
                         <div class="mb-2">
                             <label class="form-label small mb-1" for="settlement-{{ settlement.id }}-edit-method">{{ 'Method'|trans }}</label>
-                            <input type="text" id="settlement-{{ settlement.id }}-edit-method" name="method" class="form-control form-control-sm" value="{{ settlement.method }}" maxlength="100" required>
+                            <input type="text" id="settlement-{{ settlement.id }}-edit-method" name="method" class="form-control form-control-sm" value="{{ input.method ?? settlement.method }}" maxlength="100" required>
                         </div>
                         <div class="mb-2">
                             <label class="form-label small mb-1" for="settlement-{{ settlement.id }}-edit-reference">{{ 'Reference'|trans }}</label>
-                            <input type="text" id="settlement-{{ settlement.id }}-edit-reference" name="reference" class="form-control form-control-sm" value="{{ settlement.reference }}" maxlength="255">
+                            <input type="text" id="settlement-{{ settlement.id }}-edit-reference" name="reference" class="form-control form-control-sm" value="{{ input.reference ?? settlement.reference }}" maxlength="255">
                         </div>
                         <div class="mb-2">
                             <label class="form-label small mb-1" for="settlement-{{ settlement.id }}-edit-note">{{ 'Note'|trans }}</label>
-                            <textarea id="settlement-{{ settlement.id }}-edit-note" name="note" class="form-control form-control-sm" rows="2">{{ settlement.note }}</textarea>
+                            <textarea id="settlement-{{ settlement.id }}-edit-note" name="note" class="form-control form-control-sm" rows="2">{{ input.note ?? settlement.note }}</textarea>
                         </div>
                         <div class="mb-2">
                             <label class="form-label small mb-1" for="settlement-{{ settlement.id }}-edit-reason">{{ 'Reason of the change'|trans }}</label>
-                            <input type="text" id="settlement-{{ settlement.id }}-edit-reason" name="reason" class="form-control form-control-sm" maxlength="255" required data-testid="settlement-{{ settlement.id }}-edit-reason">
+                            <input type="text" id="settlement-{{ settlement.id }}-edit-reason" name="reason" class="form-control form-control-sm" value="{{ input.reason ?? '' }}" maxlength="255" required data-testid="settlement-{{ settlement.id }}-edit-reason">
                         </div>
                         <button type="submit" class="btn btn-sm btn-primary" data-testid="settlement-{{ settlement.id }}-edit-submit">{{ 'Change the settlement'|trans }}</button>
                     </form>

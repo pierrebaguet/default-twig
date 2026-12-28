@@ -1,3 +1,4 @@
+{% set input = bo_refused_input(path('admin.company.save', { company_id: company.id })) %}
 <div class="card" data-testid="company-infos">
     <div class="card-body">
         <form method="post" action="{{ path('admin.company.save', { company_id: company.id }) }}" data-testid="company-edit-form">
@@ -6,22 +7,22 @@
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label class="form-label" for="company-name">{{ 'Name'|trans }}</label>
-                        <input type="text" id="company-name" name="name" class="form-control" value="{{ company.name }}" required maxlength="255">
+                        <input type="text" id="company-name" name="name" class="form-control" value="{{ input.name ?? company.name }}" required maxlength="255">
                     </div>
                     <div class="col-md-3">
                         <label class="form-label" for="company-siret">{{ 'SIRET'|trans }}</label>
-                        <input type="text" id="company-siret" name="siret" class="form-control" value="{{ company.siret }}" maxlength="20">
+                        <input type="text" id="company-siret" name="siret" class="form-control" value="{{ input.siret ?? company.siret }}" maxlength="20">
                     </div>
                     <div class="col-md-3">
                         <label class="form-label" for="company-vat">{{ 'VAT number'|trans }}</label>
-                        <input type="text" id="company-vat" name="vat_number" class="form-control" value="{{ company.vatNumber }}" maxlength="20">
+                        <input type="text" id="company-vat" name="vat_number" class="form-control" value="{{ input.vat_number ?? company.vatNumber }}" maxlength="20">
                     </div>
                     <div class="col-md-6">
                         <label class="form-label" for="company-parent">{{ 'Parent company'|trans }}</label>
                         <select id="company-parent" name="parent_id" class="form-select">
                             <option value="">{{ 'None'|trans }}</option>
                             {% for choice in parent_choices %}
-                                <option value="{{ choice.id }}"{% if choice.id == company.parentId %} selected{% endif %}>{{ choice.name }}</option>
+                                <option value="{{ choice.id }}"{% if choice.id == (input.parent_id ?? company.parentId) %} selected{% endif %}>{{ choice.name }}</option>
                             {% endfor %}
                         </select>
                         <div class="form-text">{{ 'Only a note about the structure of the group: it changes nothing for the buyers or the orders.'|trans }}</div>
@@ -31,24 +32,24 @@
                         <select id="company-billing" name="billing_address_id" class="form-select" data-testid="company-billing-select">
                             <option value="">{{ 'None'|trans }}</option>
                             {% for choice in billing_address_choices %}
-                                <option value="{{ choice.id }}"{% if choice.id == company.billingAddressId %} selected{% endif %}>{{ choice.label }}</option>
+                                <option value="{{ choice.id }}"{% if choice.id == (input.billing_address_id ?? company.billingAddressId) %} selected{% endif %}>{{ choice.label }}</option>
                             {% endfor %}
                         </select>
                         <div class="form-text">{{ 'One of the addresses shared with the company. Invoices are made out to it, with the name, the SIRET and the VAT number above.'|trans }}</div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label" for="company-notification">{{ 'Notification e-mail address'|trans }}</label>
-                        <input type="email" id="company-notification" name="notification_email" class="form-control" value="{{ company.notificationEmail }}" maxlength="255">
+                        <input type="email" id="company-notification" name="notification_email" class="form-control" value="{{ input.notification_email ?? company.notificationEmail }}" maxlength="255">
                         <div class="form-text">{{ 'Receives a copy of every e-mail about an order of the company.'|trans }}</div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label" for="company-approval-threshold">{{ 'Approval threshold'|trans }}</label>
-                        <input type="text" inputmode="decimal" id="company-approval-threshold" name="approval_threshold" class="form-control" value="{{ approval_threshold_input }}" data-testid="company-approval-threshold">
+                        <input type="text" inputmode="decimal" id="company-approval-threshold" name="approval_threshold" class="form-control" value="{{ input.approval_threshold ?? approval_threshold_input }}" data-testid="company-approval-threshold">
                         <div class="form-text">{{ 'An order of a buyer above this amount, taxes and delivery included, in the default currency, waits for an approver of the company. Leave empty for no threshold; 0 sends every order of a non-zero amount.'|trans }}</div>
                     </div>
                     <div class="col-12">
                         <label class="form-label" for="company-note">{{ 'Internal note'|trans }}</label>
-                        <textarea id="company-note" name="internal_note" class="form-control" rows="3">{{ company.internalNote }}</textarea>
+                        <textarea id="company-note" name="internal_note" class="form-control" rows="3">{{ input.internal_note ?? company.internalNote }}</textarea>
                         <div class="form-text">{{ 'For the administrators of the shop only: the company never sees it.'|trans }}</div>
                     </div>
                 </div>

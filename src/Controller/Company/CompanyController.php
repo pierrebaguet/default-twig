@@ -128,7 +128,7 @@ final class CompanyController
                 \sprintf('Company %s created', (string) $company->getName()),
                 $this->urls->generate(self::VIEW_ROUTE, ['company_id' => $company->getId()]),
             ];
-        });
+        }, keepInput: true);
     }
 
     #[Route('/{company_id}', name: 'view', methods: ['GET'], requirements: ['company_id' => '\d+'])]
@@ -190,7 +190,7 @@ final class CompanyController
             $this->facade->update($company, $data);
 
             return \sprintf('Company %s updated', (string) $company->getName());
-        });
+        }, keepInput: true);
     }
 
     #[Route('/{company_id}/suspend', name: 'suspend', methods: ['POST'], requirements: ['company_id' => '\d+'])]

@@ -60,13 +60,14 @@
 
         <div class="row g-3">
             <div class="col-xl-7">
+                {% set input = bo_refused_input(path('admin.supplier.save', { id: supplier.id })) %}
                 <form method="post" action="{{ path('admin.supplier.save', { id: supplier.id }) }}" class="card" data-testid="supplier-form">
                     <input type="hidden" name="_token" value="{{ token }}">
                     <div class="card-header"><h2 class="h6 mb-0">{{ 'Details'|trans }}</h2></div>
                     <div class="card-body">
                         <div class="mb-3">
                             <label class="form-label" for="supplier-name">{{ 'Name'|trans }}</label>
-                            <input type="text" name="name" id="supplier-name" class="form-control" value="{{ supplier.name }}" required maxlength="255" data-testid="supplier-name"{{ disabled }}>
+                            <input type="text" name="name" id="supplier-name" class="form-control" value="{{ input.name ?? supplier.name }}" required maxlength="255" data-testid="supplier-name"{{ disabled }}>
                         </div>
 
                         <button class="btn btn-link px-0 text-decoration-none" type="button" data-bs-toggle="collapse" data-bs-target="#supplier-address" aria-expanded="{{ has_address ? 'true' : 'false' }}" aria-controls="supplier-address">
@@ -76,35 +77,35 @@
                             <div class="row g-2 pt-2 pb-3">
                                 <div class="col-md-6">
                                     <label class="form-label" for="supplier-order-email">{{ 'Order e-mail'|trans }}</label>
-                                    <input type="email" name="order_email" id="supplier-order-email" class="form-control" value="{{ supplier.orderEmail }}" maxlength="255"{{ disabled }}>
+                                    <input type="email" name="order_email" id="supplier-order-email" class="form-control" value="{{ input.order_email ?? supplier.orderEmail }}" maxlength="255"{{ disabled }}>
                                     <div class="form-text">{{ 'Purchase orders are sent to this address.'|trans }}</div>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label" for="supplier-phone">{{ 'Phone'|trans }}</label>
-                                    <input type="tel" name="phone" id="supplier-phone" class="form-control" value="{{ supplier.phone }}" maxlength="20"{{ disabled }}>
+                                    <input type="tel" name="phone" id="supplier-phone" class="form-control" value="{{ input.phone ?? supplier.phone }}" maxlength="20"{{ disabled }}>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label" for="supplier-address1">{{ 'Address'|trans }}</label>
-                                    <input type="text" name="address1" id="supplier-address1" class="form-control" value="{{ supplier.address1 }}" maxlength="255"{{ disabled }}>
+                                    <input type="text" name="address1" id="supplier-address1" class="form-control" value="{{ input.address1 ?? supplier.address1 }}" maxlength="255"{{ disabled }}>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label" for="supplier-address2">{{ 'Address (continued)'|trans }}</label>
-                                    <input type="text" name="address2" id="supplier-address2" class="form-control" value="{{ supplier.address2 }}" maxlength="255"{{ disabled }}>
+                                    <input type="text" name="address2" id="supplier-address2" class="form-control" value="{{ input.address2 ?? supplier.address2 }}" maxlength="255"{{ disabled }}>
                                 </div>
                                 <div class="col-md-3">
                                     <label class="form-label" for="supplier-zipcode">{{ 'Zip code'|trans }}</label>
-                                    <input type="text" name="zipcode" id="supplier-zipcode" class="form-control" value="{{ supplier.zipcode }}" maxlength="20"{{ disabled }}>
+                                    <input type="text" name="zipcode" id="supplier-zipcode" class="form-control" value="{{ input.zipcode ?? supplier.zipcode }}" maxlength="20"{{ disabled }}>
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label" for="supplier-city">{{ 'City'|trans }}</label>
-                                    <input type="text" name="city" id="supplier-city" class="form-control" value="{{ supplier.city }}" maxlength="255"{{ disabled }}>
+                                    <input type="text" name="city" id="supplier-city" class="form-control" value="{{ input.city ?? supplier.city }}" maxlength="255"{{ disabled }}>
                                 </div>
                                 <div class="col-md-5">
                                     <label class="form-label" for="supplier-country">{{ 'Country'|trans }}</label>
                                     <select name="country_id" id="supplier-country" class="form-select"{{ disabled }}>
                                         <option value="">-</option>
                                         {% for country in countries %}
-                                            <option value="{{ country.id }}"{% if country.id == supplier.countryId %} selected{% endif %}>{{ country.title }}</option>
+                                            <option value="{{ country.id }}"{% if country.id == (input.country_id ?? supplier.countryId) %} selected{% endif %}>{{ country.title }}</option>
                                         {% endfor %}
                                     </select>
                                 </div>
@@ -122,43 +123,43 @@
                                     <label class="form-label" for="supplier-currency">{{ 'Currency of its prices'|trans }}</label>
                                     <select name="currency_id" id="supplier-currency" class="form-select" data-testid="supplier-currency"{{ disabled }}>
                                         {% for currency in currencies %}
-                                            <option value="{{ currency.id }}"{% if currency.id == supplier.currencyId %} selected{% endif %}>{{ currency.code }}</option>
+                                            <option value="{{ currency.id }}"{% if currency.id == (input.currency_id ?? supplier.currencyId) %} selected{% endif %}>{{ currency.code }}</option>
                                         {% endfor %}
                                     </select>
                                     <div class="form-text">{{ 'Changing it keeps the prices as they are: they are then read in the new currency.'|trans }}</div>
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label" for="supplier-lead-time">{{ 'Lead time (days)'|trans }}</label>
-                                    <input type="number" min="0" step="1" name="lead_time_days" id="supplier-lead-time" class="form-control" value="{{ supplier.leadTimeDays }}" data-testid="supplier-lead-time"{{ disabled }}>
+                                    <input type="number" min="0" step="1" name="lead_time_days" id="supplier-lead-time" class="form-control" value="{{ input.lead_time_days ?? supplier.leadTimeDays }}" data-testid="supplier-lead-time"{{ disabled }}>
                                     <div class="form-text">{{ 'Calendar days from sending an order to its delivery, closures not counted.'|trans }}</div>
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label" for="supplier-sending-mode">{{ 'Orders created at a sale'|trans }}</label>
                                     <select name="sending_mode" id="supplier-sending-mode" class="form-select"{{ disabled }}>
                                         {% for mode in sending_modes %}
-                                            <option value="{{ mode.value }}"{% if mode.value == supplier.sendingMode %} selected{% endif %}>{{ (mode.value == 'manual' ? 'Left as drafts' : 'Sent at once')|trans }}</option>
+                                            <option value="{{ mode.value }}"{% if mode.value == (input.sending_mode ?? supplier.sendingMode) %} selected{% endif %}>{{ (mode.value == 'manual' ? 'Left as drafts' : 'Sent at once')|trans }}</option>
                                         {% endfor %}
                                     </select>
                                 </div>
                                 {% if can_see_prices %}
                                     <div class="col-md-4">
                                         <label class="form-label" for="supplier-minimum">{{ 'Minimum order excl. tax'|trans }}</label>
-                                        <input type="text" inputmode="decimal" name="minimum_order_amount" id="supplier-minimum" class="form-control" value="{{ supplier.minimumOrderAmount is null ? '' : supplier.minimumOrderAmount|number_format(2, '.', '') }}"{{ disabled }}>
+                                        <input type="text" inputmode="decimal" name="minimum_order_amount" id="supplier-minimum" class="form-control" value="{{ input.minimum_order_amount ?? (supplier.minimumOrderAmount is null ? '' : supplier.minimumOrderAmount|number_format(2, '.', '')) }}"{{ disabled }}>
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label" for="supplier-free-shipping">{{ 'Free shipping from excl. tax'|trans }}</label>
-                                        <input type="text" inputmode="decimal" name="free_shipping_amount" id="supplier-free-shipping" class="form-control" value="{{ supplier.freeShippingAmount is null ? '' : supplier.freeShippingAmount|number_format(2, '.', '') }}"{{ disabled }}>
+                                        <input type="text" inputmode="decimal" name="free_shipping_amount" id="supplier-free-shipping" class="form-control" value="{{ input.free_shipping_amount ?? (supplier.freeShippingAmount is null ? '' : supplier.freeShippingAmount|number_format(2, '.', '')) }}"{{ disabled }}>
                                     </div>
                                 {% endif %}
                                 <div class="col-md-4">
                                     <label class="form-label" for="supplier-payment-terms">{{ 'Payment terms'|trans }}</label>
-                                    <input type="text" name="payment_terms" id="supplier-payment-terms" class="form-control" value="{{ supplier.paymentTerms }}" maxlength="255"{{ disabled }}>
+                                    <input type="text" name="payment_terms" id="supplier-payment-terms" class="form-control" value="{{ input.payment_terms ?? supplier.paymentTerms }}" maxlength="255"{{ disabled }}>
                                 </div>
                             </div>
                         </div>
 
                         <label class="form-label" for="supplier-note">{{ 'Note'|trans }}</label>
-                        <textarea name="note" id="supplier-note" class="form-control" rows="3"{{ disabled }}>{{ supplier.note }}</textarea>
+                        <textarea name="note" id="supplier-note" class="form-control" rows="3"{{ disabled }}>{{ input.note ?? supplier.note }}</textarea>
                         <div class="form-text">{{ 'For the shop administrators, never sent to the supplier.'|trans }}</div>
                     </div>
                     {% if can_update %}
@@ -194,13 +195,14 @@
                         {% endfor %}
                     </ul>
                     {% if can_update %}
+                        {% set input = bo_refused_input(path('admin.supplier.contact.save', { id: supplier.id })) %}
                         <form method="post" action="{{ path('admin.supplier.contact.save', { id: supplier.id }) }}" class="card-body border-top" data-testid="supplier-contact-form">
                             <input type="hidden" name="_token" value="{{ token }}">
                             <div class="row g-2">
-                                <div class="col-md-6"><input type="text" name="contact_name" class="form-control form-control-sm" placeholder="{{ 'Name'|trans }}" aria-label="{{ 'Name'|trans }}" required maxlength="255"></div>
-                                <div class="col-md-6"><input type="text" name="contact_role" class="form-control form-control-sm" placeholder="{{ 'Role'|trans }}" aria-label="{{ 'Role'|trans }}" maxlength="255"></div>
-                                <div class="col-md-6"><input type="email" name="contact_email" class="form-control form-control-sm" placeholder="{{ 'E-mail'|trans }}" aria-label="{{ 'E-mail'|trans }}" maxlength="255"></div>
-                                <div class="col-md-4"><input type="tel" name="contact_phone" class="form-control form-control-sm" placeholder="{{ 'Phone'|trans }}" aria-label="{{ 'Phone'|trans }}" maxlength="20"></div>
+                                <div class="col-md-6"><input type="text" name="contact_name" class="form-control form-control-sm" value="{{ input.contact_name ?? '' }}" placeholder="{{ 'Name'|trans }}" aria-label="{{ 'Name'|trans }}" required maxlength="255"></div>
+                                <div class="col-md-6"><input type="text" name="contact_role" class="form-control form-control-sm" value="{{ input.contact_role ?? '' }}" placeholder="{{ 'Role'|trans }}" aria-label="{{ 'Role'|trans }}" maxlength="255"></div>
+                                <div class="col-md-6"><input type="email" name="contact_email" class="form-control form-control-sm" value="{{ input.contact_email ?? '' }}" placeholder="{{ 'E-mail'|trans }}" aria-label="{{ 'E-mail'|trans }}" maxlength="255"></div>
+                                <div class="col-md-4"><input type="tel" name="contact_phone" class="form-control form-control-sm" value="{{ input.contact_phone ?? '' }}" placeholder="{{ 'Phone'|trans }}" aria-label="{{ 'Phone'|trans }}" maxlength="20"></div>
                                 <div class="col-md-2"><button type="submit" class="btn btn-sm btn-outline-primary w-100">{{ 'Add'|trans }}</button></div>
                             </div>
                         </form>
@@ -230,20 +232,21 @@
                         {% endfor %}
                     </ul>
                     {% if can_update %}
+                        {% set input = bo_refused_input(path('admin.supplier.closure.add', { id: supplier.id })) %}
                         <form method="post" action="{{ path('admin.supplier.closure.add', { id: supplier.id }) }}" class="card-body border-top" data-testid="supplier-closure-form">
                             <input type="hidden" name="_token" value="{{ token }}">
                             <div class="row g-2 align-items-end">
                                 <div class="col-md-4">
                                     <label class="form-label small" for="supplier-closure-start">{{ 'First day'|trans }}</label>
-                                    <input type="date" name="starts_on" id="supplier-closure-start" class="form-control form-control-sm" required>
+                                    <input type="date" name="starts_on" value="{{ input.starts_on ?? '' }}" id="supplier-closure-start" class="form-control form-control-sm" required>
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label small" for="supplier-closure-end">{{ 'Last day'|trans }}</label>
-                                    <input type="date" name="ends_on" id="supplier-closure-end" class="form-control form-control-sm" required>
+                                    <input type="date" name="ends_on" value="{{ input.ends_on ?? '' }}" id="supplier-closure-end" class="form-control form-control-sm" required>
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label small" for="supplier-closure-label">{{ 'Label'|trans }}</label>
-                                    <input type="text" name="label" id="supplier-closure-label" class="form-control form-control-sm" maxlength="255">
+                                    <input type="text" name="label" value="{{ input.label ?? '' }}" id="supplier-closure-label" class="form-control form-control-sm" maxlength="255">
                                 </div>
                                 <div class="col-12 text-end"><button type="submit" class="btn btn-sm btn-outline-primary" data-testid="supplier-closure-submit">{{ 'Add the closure'|trans }}</button></div>
                             </div>

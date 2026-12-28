@@ -108,7 +108,7 @@ final class SupplierController
             $supplier = $this->service->create(SupplierInput::supplier($request, true, $this->access->canView(ProductSupplierController::PRICE_RESOURCE)));
 
             return [\sprintf('Supplier %s created', (string) $supplier->getName()), $this->urls->generate(self::VIEW_ROUTE, ['id' => $supplier->getId()])];
-        });
+        }, keepInput: true);
     }
 
     /**
@@ -184,7 +184,7 @@ final class SupplierController
             }
 
             return \sprintf('Supplier %d updated', $id);
-        });
+        }, keepInput: true);
     }
 
     #[Route('/{id}/toggle-active', name: 'toggle-active', methods: ['POST'], requirements: ['id' => '\d+'])]
@@ -216,7 +216,7 @@ final class SupplierController
             $this->service->addClosure($id, SupplierInput::date($request, 'starts_on'), SupplierInput::date($request, 'ends_on'), (string) $request->request->get('label', ''));
 
             return \sprintf('Closure added to supplier %d', $id);
-        });
+        }, keepInput: true);
     }
 
     #[Route('/{id}/closures/{closureId}/delete', name: 'closure.delete', methods: ['POST'], requirements: ['id' => '\d+', 'closureId' => '\d+'])]
@@ -238,7 +238,7 @@ final class SupplierController
             $this->service->saveContact($id, $contactId > 0 ? $contactId : null, SupplierInput::contact($request));
 
             return \sprintf('Contact saved on supplier %d', $id);
-        });
+        }, keepInput: true);
     }
 
     #[Route('/{id}/contacts/{contactId}/delete', name: 'contact.delete', methods: ['POST'], requirements: ['id' => '\d+', 'contactId' => '\d+'])]

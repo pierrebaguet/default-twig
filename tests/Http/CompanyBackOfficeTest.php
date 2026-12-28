@@ -202,7 +202,7 @@ final class CompanyBackOfficeTest extends WebIntegrationTestCase
             'vat_number' => 'FR12345678901',
             'billing_address_id' => (string) $address->getId(),
         ]);
-        $this->client->followRedirect();
+        self::assertResponseStatusCodeSame(422);
 
         $page = (string) $this->client->getResponse()->getContent();
         self::assertStringContainsString('The checksum of this SIRET number is invalid', $page);
@@ -216,7 +216,7 @@ final class CompanyBackOfficeTest extends WebIntegrationTestCase
         self::assertNull(\Thelia\Model\AddressQuery::create()->findPk($address->getId())?->getSiret());
 
         $this->client->request('POST', self::LIST_URL.'/create', ['_token' => $token, 'name' => 'Refused Co', 'siret' => 'AB#12']);
-        $this->client->followRedirect();
+        self::assertResponseStatusCodeSame(422);
 
         self::assertStringContainsString('A company registration number may only contain', (string) $this->client->getResponse()->getContent());
         self::assertNull(CompanyQuery::create()->findOneByName('Refused Co'));
@@ -255,7 +255,7 @@ final class CompanyBackOfficeTest extends WebIntegrationTestCase
         }
         self::assertFalse(CompanyCustomerQuery::create()->filterByCustomerId($customer->getId())->exists(), 'A fragment of an address or of a name finds nobody.');
 
-        $this->client->followRedirect();
+        self::assertResponseStatusCodeSame(422);
         self::assertStringContainsString('No account has exactly this e-mail address or reference.', (string) $this->client->getResponse()->getContent());
 
         $this->client->request('POST', $url, ['_token' => $token, 'lookup' => 'exact.buyer@attach.test', 'role_code' => 'buyer', 'order_limit' => '500', 'period_limit' => '2000', 'period' => 'month']);
@@ -283,12 +283,12 @@ final class CompanyBackOfficeTest extends WebIntegrationTestCase
         $url = self::LIST_URL.'/'.$company->getId().'/buyers/attach';
 
         $this->client->request('POST', $url, ['_token' => $token, 'lookup' => $taken->getEmail(), 'role_code' => 'buyer']);
-        $this->client->followRedirect();
+        self::assertResponseStatusCodeSame(422);
         self::assertStringContainsString('This customer already belongs to a company.', (string) $this->client->getResponse()->getContent());
         self::assertSame($other->getId(), CompanyCustomerQuery::create()->filterByCustomerId($taken->getId())->findOne()?->getCompanyId(), 'The buyer of another company stays where they are.');
 
         $this->client->request('POST', $url, ['_token' => $token, 'lookup' => $guest->getEmail(), 'role_code' => 'buyer']);
-        $this->client->followRedirect();
+        self::assertResponseStatusCodeSame(422);
         self::assertStringContainsString('A guest account cannot join a company', (string) $this->client->getResponse()->getContent());
         self::assertFalse(CompanyCustomerQuery::create()->filterByCustomerId($guest->getId())->exists());
     }
@@ -352,7 +352,7 @@ final class CompanyBackOfficeTest extends WebIntegrationTestCase
         self::assertMatchesRegularExpression('/name="approval_threshold"[^>]*value="1000.5"/', $html, 'The sheet shows the threshold in its field.');
 
         $this->client->request('POST', $saveUrl, ['_token' => $token, 'name' => 'Threshold Co', 'approval_threshold' => '-5']);
-        $this->client->followRedirect();
+        self::assertResponseStatusCodeSame(422);
         CompanyTableMap::clearInstancePool();
         self::assertStringContainsString('zero or more', (string) $this->client->getResponse()->getContent());
         self::assertSame(1000.5, (float) CompanyQuery::create()->findPk($company->getId())?->getApprovalThreshold(), 'A negative threshold is refused and the stored one stays.');

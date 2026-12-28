@@ -212,7 +212,7 @@ final class SupplierOrderBackOfficeTest extends WebIntegrationTestCase
         $this->client->request('POST', $url.'/receive', ['_token' => $this->sessionToken(), 'update_purchase_price' => '0', 'received' => [(string) $line?->getId() => ''], 'received_seen' => [(string) $line?->getId() => '0']]);
         self::assertSame('sent', $this->reload($order)->getState());
         self::assertSame(0, SupplierOrderReceptionQuery::create()->filterBySupplierOrderId($order->getId())->count());
-        self::assertStringContainsString('Nothing to receive', (string) $this->client->followRedirect()->text());
+        self::assertStringContainsString('Nothing to receive', (string) $this->client->getCrawler()->text());
     }
 
     public function testAPartiallyReceivedOrderIsClosedAndTheRestIsGivenUp(): void
@@ -678,18 +678,18 @@ final class SupplierOrderBackOfficeTest extends WebIntegrationTestCase
         $expected = $this->reload($order)->getExpectedOn('Y-m-d');
 
         $this->client->request('POST', $url.'/settings', ['_token' => $token, 'expected_on' => '2026-02-31', 'updates_restock_date' => '0']);
-        $page = $this->client->followRedirect();
+        $page = $this->client->getCrawler();
         self::assertStringContainsString('not a valid date', $page->filter('[data-testid="bo-flash-danger"]')->text());
         self::assertCount(0, $page->filter('[data-testid="bo-flash-success"]'), 'no success is announced');
         self::assertSame($expected, $this->reload($order)->getExpectedOn('Y-m-d'));
         self::assertSame(1, (int) $this->reload($order)->getUpdatesRestockDate(), 'nothing of the form is written');
 
         $this->client->request('POST', $url.'/confirm', ['_token' => $token, 'acknowledgement_ref' => 'AR-9', 'lines' => [(string) $line?->getId() => ['quantity' => 'abc', 'date' => '']]]);
-        self::assertStringContainsString('not a valid number', $this->client->followRedirect()->filter('[data-testid="bo-flash-danger"]')->text());
+        self::assertStringContainsString('not a valid number', $this->client->getCrawler()->filter('[data-testid="bo-flash-danger"]')->text());
         self::assertSame('', (string) $this->reload($order)->getAcknowledgementRef(), 'the confirmation is not noted');
 
         $this->client->request('POST', $url.'/receive', ['_token' => $token, 'update_purchase_price' => '0', 'received' => [(string) $line?->getId() => '1x'], 'received_seen' => [(string) $line?->getId() => '0']]);
-        self::assertStringContainsString('not a valid number', $this->client->followRedirect()->filter('[data-testid="bo-flash-danger"]')->text());
+        self::assertStringContainsString('not a valid number', $this->client->getCrawler()->filter('[data-testid="bo-flash-danger"]')->text());
         self::assertSame(0, SupplierOrderReceptionQuery::create()->filterBySupplierOrderId($order->getId())->count());
 
         $this->client->request('POST', $url.'/settings', ['_token' => $token, 'expected_on' => '2027-03-04', 'updates_restock_date' => '0']);

@@ -92,6 +92,10 @@
     </div>
 
     {% if is_granted('CREATE', 'admin.supplier') %}
+        {% set input = bo_refused_input(path('admin.supplier.create')) %}
+        {% if input is not null %}
+            <div hidden data-controller="bo-auto-open-modal" data-bo-auto-open-modal-target-value="#supplier-create-modal"></div>
+        {% endif %}
         <div class="modal fade" id="supplier-create-modal" tabindex="-1" aria-labelledby="supplier-create-title" aria-hidden="true" data-testid="supplier-create">
             <div class="modal-dialog">
                 <form method="post" action="{{ path('admin.supplier.create') }}" class="modal-content" data-testid="supplier-create-form">
@@ -103,13 +107,13 @@
                     <div class="modal-body">
                         <div class="mb-3">
                             <label class="form-label" for="supplier-create-name">{{ 'Name'|trans }}</label>
-                            <input type="text" name="name" id="supplier-create-name" class="form-control" required maxlength="255" data-testid="supplier-create-name">
+                            <input type="text" name="name" id="supplier-create-name" class="form-control" value="{{ input.name ?? '' }}" required maxlength="255" data-testid="supplier-create-name">
                         </div>
                         <div>
                             <label class="form-label" for="supplier-create-currency">{{ 'Currency of its prices'|trans }}</label>
                             <select name="currency_id" id="supplier-create-currency" class="form-select">
                                 {% for currency in currencies %}
-                                    <option value="{{ currency.id }}">{{ currency.code }}</option>
+                                    <option value="{{ currency.id }}"{% if currency.id == (input.currency_id ?? null) %} selected{% endif %}>{{ currency.code }}</option>
                                 {% endfor %}
                             </select>
                             <div class="form-text">{{ 'Everything else can be filled in later on the sheet of the supplier.'|trans }}</div>

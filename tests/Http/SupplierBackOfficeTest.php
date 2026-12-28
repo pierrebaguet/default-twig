@@ -156,8 +156,8 @@ final class SupplierBackOfficeTest extends WebIntegrationTestCase
 
         $this->client->request('POST', self::LIST_URL.'/'.$supplier->getId().'/save', ['_token' => $this->sessionToken(), 'name' => 'Huge', 'minimum_order_amount' => '99999999999']);
 
-        self::assertTrue($this->client->getResponse()->isRedirect(self::LIST_URL.'/'.$supplier->getId()));
-        $crawler = $this->client->followRedirect();
+        self::assertResponseStatusCodeSame(422);
+        $crawler = $this->client->getCrawler();
         self::assertStringContainsString('10,000,000,000', $crawler->filter('body')->text(), 'The rule is told to the administrator.');
         SupplierTableMap::clearInstancePool();
         self::assertNull(SupplierQuery::create()->findPk($supplier->getId())?->getMinimumOrderAmount());
@@ -457,12 +457,12 @@ final class SupplierBackOfficeTest extends WebIntegrationTestCase
         $save = self::LIST_URL.'/'.$supplier->getId().'/save';
 
         $this->client->request('POST', $save, ['_token' => $token, 'name' => 'Textiles', 'phone' => str_repeat('1', 21)]);
-        $message = $this->client->followRedirect()->filter('body')->text();
+        $message = $this->client->getCrawler()->filter('body')->text();
         self::assertStringContainsString('La valeur dépasse 20 caractères.', $message);
         self::assertStringNotContainsString('The value is longer', $message);
 
         $this->client->request('POST', $save, ['_token' => $token, 'name' => 'Textiles', 'lead_time_days' => '-3']);
-        self::assertStringContainsString('Le délai doit être un nombre de jours positif ou nul', $this->client->followRedirect()->filter('body')->text());
+        self::assertStringContainsString('Le délai doit être un nombre de jours positif ou nul', $this->client->getCrawler()->filter('body')->text());
     }
 
     public function testTheTradeTermsOfTheSheetNeedTheRightOnThePurchasePricesAndAreKeptWithoutIt(): void

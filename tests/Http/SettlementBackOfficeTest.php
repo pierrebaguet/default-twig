@@ -110,12 +110,12 @@ final class SettlementBackOfficeTest extends WebIntegrationTestCase
         $token = $this->sessionToken($order);
 
         $this->client->request('POST', $this->recordUrl($order), ['_token' => $token, 'amount' => '800.01', 'paid_at' => $this->today(), 'method' => 'Cheque']);
-        $crawler = $this->client->followRedirect();
+        $crawler = $this->client->getCrawler();
 
         self::assertSame(0, OrderSettlementQuery::create()->filterByOrderId($order->getId())->count(), 'Nothing was written.');
         self::assertSame('800.000000', $this->outstanding($customer));
         self::assertStringContainsString('exceeds what is left to settle', $crawler->filter('.alert-danger')->text(), 'The refusal of the rules is shown, not a server error.');
-        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+        self::assertSame(422, $this->client->getResponse()->getStatusCode());
     }
 
     public function testWhatIsNotASettlementIsRefused(): void
@@ -270,7 +270,7 @@ final class SettlementBackOfficeTest extends WebIntegrationTestCase
         $original = OrderSettlementQuery::create()->filterByOrderId($order->getId())->findOne();
 
         $this->client->request('POST', '/admin/credit/settlements/'.$original->getId().'/replace', ['_token' => $token, 'reason' => 'oops', 'amount' => '800.01', 'paid_at' => $this->today(), 'method' => 'Cheque']);
-        $crawler = $this->client->followRedirect();
+        $crawler = $this->client->getCrawler();
 
         OrderSettlementTableMap::clearInstancePool();
         self::assertNull(OrderSettlementQuery::create()->findPk($original->getId())->getCancelledAt());
