@@ -52,11 +52,7 @@
                                 <td class="text-end text-nowrap">
                                     <a href="{{ path('admin.configuration.company-roles.edit', { role_id: role.id }) }}" class="btn btn-sm btn-outline-secondary">{{ role.shipped or not can_update ? 'View'|trans : 'Edit'|trans }}</a>
                                     {% if can_delete and not role.shipped %}
-                                        <form method="post" action="{{ path('admin.configuration.company-roles.delete') }}" class="d-inline">
-                                            <input type="hidden" name="_token" value="{{ assignToken() }}">
-                                            <input type="hidden" name="role_id" value="{{ role.id }}">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" data-testid="company-role-delete-{{ role.code }}">{{ 'Delete'|trans }}</button>
-                                        </form>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#company-role-delete-modal-{{ role.id }}" data-testid="company-role-delete-{{ role.code }}">{{ 'Delete'|trans }}</button>
                                     {% endif %}
                                 </td>
                             </tr>
@@ -66,4 +62,20 @@
             </div>
         </div>
     </div>
+
+    {% if can_delete %}
+        {% for role in roles|filter(role => not role.shipped) %}
+            {% component 'BoConfirmDialog' with {
+                id: 'company-role-delete-modal-' ~ role.id,
+                title: 'Delete the role',
+                formAction: path('admin.configuration.company-roles.delete'),
+                testid: 'company-role-remove-' ~ role.id,
+            } %}
+                {% block body %}
+                    <input type="hidden" name="role_id" value="{{ role.id }}">
+                    <p class="mb-0">{{ 'Do you really want to delete %name%?'|trans({'%name%': role.title}) }}</p>
+                {% endblock %}
+            {% endcomponent %}
+        {% endfor %}
+    {% endif %}
 {% endblock %}

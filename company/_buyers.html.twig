@@ -59,10 +59,7 @@
                                                 <input type="hidden" name="_token" value="{{ assignToken() }}">
                                                 <button type="submit" class="btn btn-sm btn-outline-primary" data-testid="company-buyer-save-{{ buyer.customerId }}">{{ 'Save'|trans }}</button>
                                             </form>
-                                            <form method="post" action="{{ path('admin.company.buyer.detach', { company_id: company.id, customer_id: buyer.customerId }) }}" class="d-inline">
-                                                <input type="hidden" name="_token" value="{{ assignToken() }}">
-                                                <button type="submit" class="btn btn-sm btn-outline-danger" data-testid="company-buyer-detach-{{ buyer.customerId }}">{{ 'Detach'|trans }}</button>
-                                            </form>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#company-buyer-detach-modal-{{ buyer.customerId }}" data-testid="company-buyer-detach-{{ buyer.customerId }}">{{ 'Detach'|trans }}</button>
                                         {% endif %}
                                     </td>
                                 </tr>
@@ -165,10 +162,7 @@
                             read_only: not can_update,
                         }) }}
                         {% if can_update %}
-                            <form method="post" action="{{ path('admin.company.role.delete', { company_id: company.id, role_id: role.id }) }}" class="mt-2">
-                                <input type="hidden" name="_token" value="{{ assignToken() }}">
-                                <button type="submit" class="btn btn-sm btn-outline-danger" data-testid="company-role-delete-{{ role.id }}">{{ 'Delete the role'|trans }}</button>
-                            </form>
+                            <button type="button" class="btn btn-sm btn-outline-danger mt-2" data-bs-toggle="modal" data-bs-target="#company-role-delete-modal-{{ role.id }}" data-testid="company-role-delete-{{ role.id }}">{{ 'Delete the role'|trans }}</button>
                         {% endif %}
                     </div>
                 </details>
@@ -194,4 +188,27 @@
             {% endif %}
         </div>
     </div>
+
+    {% if can_update %}
+        {% for buyer in buyers %}
+            {{ component('BoConfirmDialog', {
+                id: 'company-buyer-detach-modal-' ~ buyer.customerId,
+                title: 'Detach the buyer',
+                formAction: path('admin.company.buyer.detach', { company_id: company.id, customer_id: buyer.customerId }),
+                message: 'Do you really want to detach %name% from this company?'|trans({'%name%': buyer.name}),
+                confirmLabel: 'Detach',
+                confirmIcon: 'bi-x-lg',
+                testid: 'company-buyer-detach-' ~ buyer.customerId ~ '-dialog',
+            }) }}
+        {% endfor %}
+        {% for role in own_roles %}
+            {{ component('BoConfirmDialog', {
+                id: 'company-role-delete-modal-' ~ role.id,
+                title: 'Delete the role',
+                formAction: path('admin.company.role.delete', { company_id: company.id, role_id: role.id }),
+                message: 'Do you really want to delete %name%?'|trans({'%name%': role.title}),
+                testid: 'company-role-remove-' ~ role.id,
+            }) }}
+        {% endfor %}
+    {% endif %}
 </div>

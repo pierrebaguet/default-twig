@@ -1499,4 +1499,10 @@ return [
     'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'Bu şirketi gerçekten silmek istiyor musunuz? Alıcıları şirketten ayrılır ve paylaştığı adresler kişisel adres olur. Siparişi olan bir şirket silinemez: bunun yerine askıya alın.',
     'Delete trade terms' => 'Ticari koşulları sil',
     'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'Bu ticari koşulları gerçekten silmek istiyor musunuz? Gruplara, müşterilere veya şirketlere atanmış koşullar yalnızca kendi sayfalarında onaylandıktan sonra silinir.',
+    'Do you really want to remove %name%?' => '%name% öğesini gerçekten kaldırmak istiyor musunuz?',
+    'Do you really want to detach %name% from this company?' => '%name% adlı alıcıyı bu şirketten gerçekten ayırmak istiyor musunuz?',
+    'Detach the buyer' => 'Alıcıyı ayır',
+    'Delete the line' => 'Satırı sil',
+    'Remove the assignment' => 'Atamayı kaldır',
+    'Do you really want to delete %name%?' => '%name% öğesini gerçekten silmek istiyor musunuz?',
 ];

@@ -1498,4 +1498,10 @@ return [
     'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'Naozaj chcete túto spoločnosť odstrániť? Jej nákupcovia od nej budú odpojení a adresy, ktoré zdieľala, sa stanú osobnými. Spoločnosť s objednávkami nemožno odstrániť: pozastavte ju.',
     'Delete trade terms' => 'Odstrániť obchodné podmienky',
     'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'Naozaj chcete tieto obchodné podmienky odstrániť? Podmienky priradené skupinám, zákazníkom alebo spoločnostiam sa odstránia až po potvrdení na ich vlastnej karte.',
+    'Do you really want to remove %name%?' => 'Naozaj chcete odobrať %name%?',
+    'Do you really want to detach %name% from this company?' => 'Naozaj chcete odpojiť %name% od tejto spoločnosti?',
+    'Detach the buyer' => 'Odpojiť nákupcu',
+    'Delete the line' => 'Odstrániť riadok',
+    'Remove the assignment' => 'Odobrať priradenie',
+    'Do you really want to delete %name%?' => 'Naozaj chcete odstrániť %name%?',
 ];

@@ -1498,4 +1498,10 @@ return [
     'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'Czy na pewno chcesz usunąć tę firmę? Jej kupujący zostaną od niej odłączeni, a udostępniane przez nią adresy staną się osobiste. Firmy z zamówieniami nie można usunąć: zawieś ją.',
     'Delete trade terms' => 'Usuń warunki handlowe',
     'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'Czy na pewno chcesz usunąć te warunki handlowe? Warunki przypisane do grup, klientów lub firm są usuwane dopiero po potwierdzeniu na ich karcie.',
+    'Do you really want to remove %name%?' => 'Czy na pewno chcesz usunąć %name%?',
+    'Do you really want to detach %name% from this company?' => 'Czy na pewno chcesz odłączyć %name% od tej firmy?',
+    'Detach the buyer' => 'Odłącz kupującego',
+    'Delete the line' => 'Usuń wiersz',
+    'Remove the assignment' => 'Usuń przypisanie',
+    'Do you really want to delete %name%?' => 'Czy na pewno chcesz usunąć %name%?',
 ];

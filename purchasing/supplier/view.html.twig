@@ -184,10 +184,7 @@
                                     </div>
                                 </div>
                                 {% if can_update %}
-                                    <form method="post" action="{{ path('admin.supplier.contact.delete', { id: supplier.id, contactId: contact.id }) }}" class="m-0">
-                                        <input type="hidden" name="_token" value="{{ token }}">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="{{ 'Remove this contact'|trans }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
-                                    </form>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" aria-label="{{ 'Remove this contact'|trans }}" data-bs-toggle="modal" data-bs-target="#supplier-contact-delete-modal-{{ contact.id }}" data-testid="supplier-contact-remove-{{ contact.id }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
                                 {% endif %}
                             </li>
                         {% else %}
@@ -221,10 +218,7 @@
                                     {% if over %}<span class="badge text-bg-light border ms-1">{{ 'Over'|trans }}</span>{% endif %}
                                 </span>
                                 {% if can_update %}
-                                    <form method="post" action="{{ path('admin.supplier.closure.delete', { id: supplier.id, closureId: closure.id }) }}" class="m-0">
-                                        <input type="hidden" name="_token" value="{{ token }}">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="{{ 'Remove this closure'|trans }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
-                                    </form>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" aria-label="{{ 'Remove this closure'|trans }}" data-bs-toggle="modal" data-bs-target="#supplier-closure-delete-modal-{{ closure.id }}" data-testid="supplier-closure-remove-{{ closure.id }}"><i class="bi bi-trash" aria-hidden="true"></i></button>
                                 {% endif %}
                             </li>
                         {% else %}
@@ -296,6 +290,28 @@
             {% endif %}
         </div>
     </div>
+
+    {% if can_update %}
+        {% for contact in contacts %}
+            {{ component('BoConfirmDialog', {
+                id: 'supplier-contact-delete-modal-' ~ contact.id,
+                title: 'Remove this contact',
+                formAction: path('admin.supplier.contact.delete', { id: supplier.id, contactId: contact.id }),
+                message: 'Do you really want to delete %name%?'|trans({'%name%': contact.name}),
+                testid: 'supplier-contact-remove-' ~ contact.id ~ '-dialog',
+            }) }}
+        {% endfor %}
+        {% for closure in closures %}
+            {% set closure_dates = 'From %start% to %end%'|trans({'%start%': closure.startsOn|format_date('medium'), '%end%': closure.endsOn|format_date('medium')}) %}
+            {{ component('BoConfirmDialog', {
+                id: 'supplier-closure-delete-modal-' ~ closure.id,
+                title: 'Remove this closure',
+                formAction: path('admin.supplier.closure.delete', { id: supplier.id, closureId: closure.id }),
+                message: closure.label ? closure.label ~ ' - ' ~ closure_dates : closure_dates,
+                testid: 'supplier-closure-remove-' ~ closure.id ~ '-dialog',
+            }) }}
+        {% endfor %}
+    {% endif %}
 
     {% if can_delete %}
         {{ component('BoConfirmDialog', {

@@ -49,12 +49,7 @@
                                     <button type="submit" class="btn btn-sm btn-outline-primary" data-testid="price-list-line-save-{{ line.id }}">{{ 'Save'|trans }}</button>
                                 </form>
                                 {% if can_delete %}
-                                    <form method="post" action="{{ path('admin.pricing.price_list.line_delete', { price_list_id: price_list.id, item_id: line.id }) }}" class="d-inline">
-                                        <input type="hidden" name="_token" value="{{ assignToken() }}">
-                                        <input type="hidden" name="q" value="{{ search }}">
-                                        <input type="hidden" name="page" value="{{ current_page }}">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" data-testid="price-list-line-delete-{{ line.id }}">{{ 'Delete'|trans }}</button>
-                                    </form>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#price-list-line-delete-modal-{{ line.id }}" data-testid="price-list-line-delete-{{ line.id }}">{{ 'Delete'|trans }}</button>
                                 {% endif %}
                             </td>
                         {% else %}
@@ -72,6 +67,23 @@
             </tbody>
         </table>
     </div>
+
+    {% if can_update and can_delete %}
+        {% for line in lines %}
+            {% component 'BoConfirmDialog' with {
+                id: 'price-list-line-delete-modal-' ~ line.id,
+                title: 'Delete the line',
+                formAction: path('admin.pricing.price_list.line_delete', { price_list_id: price_list.id, item_id: line.id }),
+                testid: 'price-list-line-remove-' ~ line.id,
+            } %}
+                {% block body %}
+                    <input type="hidden" name="q" value="{{ search }}">
+                    <input type="hidden" name="page" value="{{ current_page }}">
+                    <p class="mb-0">{{ 'Do you really want to delete %name%?'|trans({'%name%': line.saleElementReference ~ ' - ' ~ 'Minimum quantity'|trans ~ ' ' ~ line.minQuantity}) }}</p>
+                {% endblock %}
+            {% endcomponent %}
+        {% endfor %}
+    {% endif %}
 
     {% if last_page > 1 %}
         {{ component('BoPagination', {

@@ -47,10 +47,7 @@
                                 <td class="text-end" data-testid="trade-terms-assignment-priority">{{ priority }}</td>
                                 <td class="text-end">
                                     {% if can_update %}
-                                        <form method="post" action="{{ path('admin.trade_terms.assignment_delete', { trade_terms_id: terms.id, assignment_id: assignment.id }) }}" class="m-0">
-                                            <input type="hidden" name="_token" value="{{ assignToken() }}">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" data-testid="trade-terms-assignment-remove-{{ assignment.kind }}-{{ assignment.targetId }}">{{ 'Remove'|trans }}</button>
-                                        </form>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#trade-terms-assignment-delete-modal-{{ assignment.id }}" data-testid="trade-terms-assignment-remove-{{ assignment.kind }}-{{ assignment.targetId }}">{{ 'Remove'|trans }}</button>
                                     {% endif %}
                                 </td>
                             </tr>
@@ -121,4 +118,17 @@
             </div>
         </div>
     {% endfor %}
+
+    {% if can_update %}
+        {% for assignment in assignments %}
+            {{ component('BoConfirmDialog', {
+                id: 'trade-terms-assignment-delete-modal-' ~ assignment.id,
+                title: 'Remove the assignment',
+                formAction: path('admin.trade_terms.assignment_delete', { trade_terms_id: terms.id, assignment_id: assignment.id }),
+                message: 'Do you really want to remove %name%?'|trans({'%name%': assignment.name}),
+                confirmLabel: 'Remove',
+                testid: 'trade-terms-assignment-dialog-' ~ assignment.id,
+            }) }}
+        {% endfor %}
+    {% endif %}
 </div>

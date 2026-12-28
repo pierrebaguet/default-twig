@@ -1498,4 +1498,10 @@ return [
     'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'Apakah Anda yakin ingin menghapus perusahaan ini? Pembelinya dilepaskan dan alamat yang dibagikannya menjadi alamat pribadi. Perusahaan yang memiliki pesanan tidak dapat dihapus: tangguhkan saja.',
     'Delete trade terms' => 'Hapus syarat dagang',
     'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'Apakah Anda yakin ingin menghapus syarat dagang ini? Syarat yang ditetapkan ke grup, pelanggan, atau perusahaan hanya dihapus setelah dikonfirmasi di lembarnya sendiri.',
+    'Do you really want to remove %name%?' => 'Apakah Anda yakin ingin menghapus %name%?',
+    'Do you really want to detach %name% from this company?' => 'Apakah Anda yakin ingin melepaskan %name% dari perusahaan ini?',
+    'Detach the buyer' => 'Lepaskan pembeli',
+    'Delete the line' => 'Hapus baris',
+    'Remove the assignment' => 'Hapus penetapan',
+    'Do you really want to delete %name%?' => 'Apakah Anda yakin ingin menghapus %name%?',
 ];

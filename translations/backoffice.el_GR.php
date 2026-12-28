@@ -1498,4 +1498,10 @@ return [
     'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'Θέλετε πραγματικά να διαγράψετε αυτή την εταιρεία; Οι αγοραστές της αποσυνδέονται και οι διευθύνσεις που μοιραζόταν γίνονται προσωπικές. Μια εταιρεία με παραγγελίες δεν μπορεί να διαγραφεί: αναστείλετέ την.',
     'Delete trade terms' => 'Διαγραφή εμπορικών όρων',
     'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'Θέλετε πραγματικά να διαγράψετε αυτούς τους εμπορικούς όρους; Όροι που έχουν ανατεθεί σε ομάδες, πελάτες ή εταιρείες διαγράφονται μόνο μετά από επιβεβαίωση στη δική τους καρτέλα.',
+    'Do you really want to remove %name%?' => 'Θέλετε πραγματικά να αφαιρέσετε το %name%;',
+    'Do you really want to detach %name% from this company?' => 'Θέλετε πραγματικά να αποσυνδέσετε τον χρήστη %name% από αυτή την εταιρεία;',
+    'Detach the buyer' => 'Αποσύνδεση αγοραστή',
+    'Delete the line' => 'Διαγραφή γραμμής',
+    'Remove the assignment' => 'Αφαίρεση ανάθεσης',
+    'Do you really want to delete %name%?' => 'Θέλετε πραγματικά να διαγράψετε το %name%;',
 ];

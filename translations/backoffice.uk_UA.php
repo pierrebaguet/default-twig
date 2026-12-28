@@ -1498,4 +1498,10 @@ return [
     'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'Ви справді хочете видалити цю компанію? Її покупців буде відкріплено, а спільні адреси стануть особистими. Компанію із замовленнями видалити не можна: призупиніть її.',
     'Delete trade terms' => 'Видалити торговельні умови',
     'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'Ви справді хочете видалити ці торговельні умови? Умови, призначені групам, клієнтам або компаніям, видаляються лише після підтвердження в їхній картці.',
+    'Do you really want to remove %name%?' => 'Ви справді хочете прибрати %name%?',
+    'Do you really want to detach %name% from this company?' => 'Ви справді хочете відкріпити %name% від цієї компанії?',
+    'Detach the buyer' => 'Відкріпити покупця',
+    'Delete the line' => 'Видалити рядок',
+    'Remove the assignment' => 'Прибрати призначення',
+    'Do you really want to delete %name%?' => 'Ви справді хочете видалити %name%?',
 ];

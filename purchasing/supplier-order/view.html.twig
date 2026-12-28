@@ -198,10 +198,7 @@
                                     {% if editable %}
                                         <td class="text-end">
                                             {% if line.received == 0 %}
-                                                <form method="post" action="{{ path('admin.supplier_order.line.delete', { id: order_id, lineId: line.id }) }}" class="d-inline">
-                                                    {{ ui.token() }}
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="{{ 'Remove the line'|trans }}" data-testid="line-delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
-                                                </form>
+                                                <button type="button" class="btn btn-sm btn-outline-danger" aria-label="{{ 'Remove the line'|trans }}" data-bs-toggle="modal" data-bs-target="#supplier-order-line-delete-modal-{{ line.id }}" data-testid="line-delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
                                             {% endif %}
                                         </td>
                                     {% endif %}
@@ -213,6 +210,20 @@
                     </table>
                 </div>
             </div>
+
+            {# In the region: adding an article draws the lines again, with their dialogs. #}
+            {% if editable %}
+                {% for line in lines|filter(line => line.received == 0) %}
+                    {{ component('BoConfirmDialog', {
+                        id: 'supplier-order-line-delete-modal-' ~ line.id,
+                        title: 'Remove the line',
+                        formAction: path('admin.supplier_order.line.delete', { id: order_id, lineId: line.id }),
+                        message: 'Do you really want to remove %name%?'|trans({'%name%': (line.ref ~ ' ' ~ line.title)|trim}),
+                        confirmLabel: 'Remove',
+                        testid: 'supplier-order-line-remove-' ~ line.id,
+                    }) }}
+                {% endfor %}
+            {% endif %}
 
             {% if show_prices %}
                 <div class="row justify-content-end mb-3" data-testid="supplier-order-totals">

@@ -1499,4 +1499,10 @@ return [
     'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'آیا واقعاً می‌خواهید این شرکت را حذف کنید؟ خریداران آن جدا می‌شوند و نشانی‌های اشتراکی آن شخصی می‌شوند. شرکتی که سفارش دارد حذف نمی‌شود: به‌جای آن تعلیقش کنید.',
     'Delete trade terms' => 'حذف شرایط تجاری',
     'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'آیا واقعاً می‌خواهید این شرایط تجاری را حذف کنید؟ شرایطی که به گروه‌ها، مشتریان یا شرکت‌ها اختصاص داده شده‌اند فقط پس از تأیید در برگه خودشان حذف می‌شوند.',
+    'Do you really want to remove %name%?' => 'آیا واقعاً می‌خواهید %name% را حذف کنید؟',
+    'Do you really want to detach %name% from this company?' => 'آیا واقعاً می‌خواهید %name% را از این شرکت جدا کنید؟',
+    'Detach the buyer' => 'جدا کردن خریدار',
+    'Delete the line' => 'حذف سطر',
+    'Remove the assignment' => 'حذف تخصیص',
+    'Do you really want to delete %name%?' => 'آیا واقعاً می‌خواهید %name% را حذف کنید؟',
 ];

@@ -1662,4 +1662,10 @@ return [
     'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'Wilt u dit bedrijf echt verwijderen? De inkopers worden ervan losgekoppeld en de gedeelde adressen worden persoonlijk. Een bedrijf met bestellingen kan niet worden verwijderd: schort het in plaats daarvan op.',
     'Delete trade terms' => 'Handelsvoorwaarden verwijderen',
     'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'Wilt u deze handelsvoorwaarden echt verwijderen? Voorwaarden die aan groepen, klanten of bedrijven zijn toegewezen, worden pas verwijderd na bevestiging op hun eigen blad.',
+    'Do you really want to remove %name%?' => 'Wilt u %name% echt verwijderen?',
+    'Do you really want to detach %name% from this company?' => 'Wilt u %name% echt van dit bedrijf loskoppelen?',
+    'Detach the buyer' => 'Inkoper loskoppelen',
+    'Delete the line' => 'Regel verwijderen',
+    'Remove the assignment' => 'Toewijzing verwijderen',
+    'Do you really want to delete %name%?' => 'Wilt u %name% echt verwijderen?',
 ];

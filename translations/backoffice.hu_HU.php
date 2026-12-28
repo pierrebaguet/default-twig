@@ -1499,4 +1499,10 @@ return [
     'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'Biztosan törli ezt a céget? A vásárlói leválnak róla, a megosztott címei pedig személyes címekké válnak. Rendeléssel rendelkező cég nem törölhető: inkább függessze fel.',
     'Delete trade terms' => 'Kereskedelmi feltételek törlése',
     'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'Biztosan törli ezeket a kereskedelmi feltételeket? A csoportokhoz, vevőkhöz vagy cégekhez rendelt feltételek csak a saját adatlapjukon történő megerősítés után törlődnek.',
+    'Do you really want to remove %name%?' => 'Biztosan eltávolítja ezt: %name%?',
+    'Do you really want to detach %name% from this company?' => 'Biztosan leválasztja %name% vásárlót erről a cégről?',
+    'Detach the buyer' => 'Vásárló leválasztása',
+    'Delete the line' => 'Sor törlése',
+    'Remove the assignment' => 'Hozzárendelés eltávolítása',
+    'Do you really want to delete %name%?' => 'Biztosan törli ezt: %name%?',
 ];

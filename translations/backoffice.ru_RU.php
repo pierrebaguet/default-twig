@@ -1662,4 +1662,10 @@ return [
     'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'Вы действительно хотите удалить эту компанию? Её покупатели будут откреплены, а общие адреса станут личными. Компанию с заказами удалить нельзя: приостановите её.',
     'Delete trade terms' => 'Удалить торговые условия',
     'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'Вы действительно хотите удалить эти торговые условия? Условия, назначенные группам, клиентам или компаниям, удаляются только после подтверждения в их карточке.',
+    'Do you really want to remove %name%?' => 'Вы действительно хотите убрать %name%?',
+    'Do you really want to detach %name% from this company?' => 'Вы действительно хотите открепить %name% от этой компании?',
+    'Detach the buyer' => 'Открепить покупателя',
+    'Delete the line' => 'Удалить строку',
+    'Remove the assignment' => 'Убрать назначение',
+    'Do you really want to delete %name%?' => 'Вы действительно хотите удалить %name%?',
 ];

@@ -99,10 +99,7 @@
                                                 <button type="submit" class="btn btn-sm btn-outline-secondary" title="{{ 'Copy this line onto every combination of the product'|trans }}" aria-label="{{ 'Copy this line onto every combination of the product'|trans }}" data-testid="product-supplier-copy"><i class="bi bi-files" aria-hidden="true"></i></button>
                                             </form>
                                         {% endif %}
-                                        <form method="post" action="{{ path('admin.product.supplier.delete', { productId: product_id, linkId: link.id }) }}" class="d-inline">
-                                            <input type="hidden" name="_token" value="{{ token }}">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="{{ 'Remove this supplier from the combination'|trans }}" aria-label="{{ 'Remove this supplier from the combination'|trans }}" data-testid="product-supplier-delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
-                                        </form>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" title="{{ 'Remove this supplier from the combination'|trans }}" aria-label="{{ 'Remove this supplier from the combination'|trans }}" data-bs-toggle="modal" data-bs-target="#product-supplier-delete-modal-{{ link.id }}" data-testid="product-supplier-delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
                                     {% endif %}
                                 </td>
                             </tr>
@@ -144,6 +141,21 @@
         {% endif %}
     </div>
 </div>
+
+{% if can_update %}
+    {% for combination in combinations %}
+        {% for link in combination.links %}
+            {{ component('BoConfirmDialog', {
+                id: 'product-supplier-delete-modal-' ~ link.id,
+                title: 'Remove this supplier from the combination',
+                formAction: path('admin.product.supplier.delete', { productId: product_id, linkId: link.id }),
+                message: 'Do you really want to remove %name%?'|trans({'%name%': link.supplier_name ~ ' (' ~ (combination.label ?: combination.ref) ~ ')'}),
+                confirmLabel: 'Remove',
+                testid: 'product-supplier-remove-' ~ link.id,
+            }) }}
+        {% endfor %}
+    {% endfor %}
+{% endif %}
 
 {% if open_order_lines is not empty %}
     <div class="card mt-3" data-testid="product-supplier-orders">

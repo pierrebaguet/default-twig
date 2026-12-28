@@ -5440,4 +5440,10 @@ return [
     'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'Voulez-vous vraiment supprimer cette société ? Ses acheteurs en sont détachés et les adresses qu\'elle partageait deviennent personnelles. Une société qui a des commandes ne peut pas être supprimée : suspendez-la.',
     'Delete trade terms' => 'Supprimer les conditions commerciales',
     'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'Voulez-vous vraiment supprimer ces conditions commerciales ? Des conditions attribuées à des groupes, des clients ou des sociétés ne se suppriment qu\'après une confirmation sur leur propre fiche.',
+    'Do you really want to remove %name%?' => 'Voulez-vous vraiment retirer %name% ?',
+    'Do you really want to detach %name% from this company?' => 'Voulez-vous vraiment détacher %name% de cette société ?',
+    'Detach the buyer' => 'Détacher l\'acheteur',
+    'Delete the line' => 'Supprimer la ligne',
+    'Remove the assignment' => 'Retirer l\'attribution',
+    'Do you really want to delete %name%?' => 'Voulez-vous vraiment supprimer %name% ?',
 ];

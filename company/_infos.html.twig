@@ -71,11 +71,20 @@
                 <h2 class="h6 mb-1">{{ 'Delete the company'|trans }}</h2>
                 <p class="text-muted small mb-0">{{ 'A company with orders cannot be deleted: suspend it instead.'|trans }}</p>
             </div>
-            <form method="post" action="{{ path('admin.company.delete') }}" class="m-0">
-                <input type="hidden" name="_token" value="{{ assignToken() }}">
-                <input type="hidden" name="company_id" value="{{ company.id }}">
-                <button type="submit" class="btn btn-outline-danger" data-testid="company-delete-submit"><i class="bi bi-trash" aria-hidden="true"></i> {{ 'Delete'|trans }}</button>
-            </form>
+            <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#company-delete-modal" data-testid="company-delete-button"><i class="bi bi-trash" aria-hidden="true"></i> {{ 'Delete'|trans }}</button>
         </div>
     </div>
+
+    {% component 'BoConfirmDialog' with {
+        id: 'company-delete-modal',
+        title: 'Delete the company',
+        formAction: path('admin.company.delete'),
+        testid: 'company-delete',
+    } %}
+        {% block body %}
+            <input type="hidden" name="company_id" value="{{ company.id }}">
+            <p class="fw-semibold">{{ company.name }}</p>
+            <p class="mb-0">{{ 'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.'|trans }}</p>
+        {% endblock %}
+    {% endcomponent %}
 {% endif %}
