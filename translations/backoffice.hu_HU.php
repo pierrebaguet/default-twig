@@ -1508,4 +1508,6 @@ return [
     'No article has a supplier to order from: attach one first.' => 'Egyik cikknek sincs szállítója, akitől rendelhető lenne: előbb rendeljen hozzá egyet.',
     'Count the products' => 'Termékek megszámolása',
     'Fully received' => 'Teljesen beérkezett',
+    'Another product already uses the reference "%ref%": choose another one.' => 'A(z) „%ref%” cikkszámot már egy másik termék használja: adjon meg másikat.',
+    'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'Ez a dátum nem olvasható: írja YYYY-MM-DD formában, és ha az időpont számít, HH:MM-mel kiegészítve.',
 ];

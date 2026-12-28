@@ -1671,4 +1671,6 @@ return [
     'No article has a supplier to order from: attach one first.' => 'Ни у одного товара нет поставщика для заказа: сначала привяжите его.',
     'Count the products' => 'Посчитать товары',
     'Fully received' => 'Получен полностью',
+    'Another product already uses the reference "%ref%": choose another one.' => 'Артикул «%ref%» уже используется другим товаром: укажите другой.',
+    'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'Не удаётся прочитать дату: запишите её в виде YYYY-MM-DD и, если важно время, добавьте HH:MM.',
 ];

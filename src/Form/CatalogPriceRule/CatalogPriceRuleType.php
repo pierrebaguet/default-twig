@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Form\CatalogPriceRule;
 
+use BackOfficeDefaultTwigBundle\Form\ReadableDate;
 use BackOfficeDefaultTwigBundle\Service\CatalogPriceRule\CatalogPriceRuleRequestReader;
 use BackOfficeDefaultTwigBundle\Service\CustomerGroup\PostedCustomerGroupIds;
 use Symfony\Component\Form\AbstractType;
@@ -81,10 +82,12 @@ final class CatalogPriceRuleType extends AbstractType
             ])
             ->add('start_date', TextType::class, [
                 'required' => false,
+                'constraints' => [ReadableDate::constraint($this->translator)],
                 'label' => $this->translator->trans('Start date'),
             ])
             ->add('end_date', TextType::class, [
                 'required' => false,
+                'constraints' => [ReadableDate::constraint($this->translator)],
                 'label' => $this->translator->trans('End date'),
                 'help' => $this->translator->trans('Without an end date the rule runs until it is turned off.'),
             ])

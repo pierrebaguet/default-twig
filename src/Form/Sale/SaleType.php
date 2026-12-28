@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Form\Sale;
 
+use BackOfficeDefaultTwigBundle\Form\ReadableDate;
 use BackOfficeDefaultTwigBundle\Service\CustomerGroup\PostedCustomerGroupIds;
 use BackOfficeDefaultTwigBundle\Service\Sale\SaleCustomerIdsReader;
 use Symfony\Component\Form\AbstractType;
@@ -83,10 +84,12 @@ final class SaleType extends AbstractType
             ])
             ->add('start_date', TextType::class, [
                 'required' => false,
+                'constraints' => [ReadableDate::constraint($this->translator)],
                 'label' => $this->translator->trans('Start date'),
             ])
             ->add('end_date', TextType::class, [
                 'required' => false,
+                'constraints' => [ReadableDate::constraint($this->translator)],
                 'label' => $this->translator->trans('End date'),
             ])
             ->add('price_offset_type', ChoiceType::class, [

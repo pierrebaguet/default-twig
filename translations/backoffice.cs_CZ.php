@@ -1670,4 +1670,6 @@ return [
     'No article has a supplier to order from: attach one first.' => 'Žádný artikl nemá dodavatele, u kterého by jej bylo možné objednat: nejprve nějakého přiřaďte.',
     'Count the products' => 'Spočítat produkty',
     'Fully received' => 'Zcela přijato',
+    'Another product already uses the reference "%ref%": choose another one.' => 'Referenci „%ref%“ už používá jiný produkt: zvolte jinou.',
+    'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'Toto datum nelze přečíst: zapište ho ve tvaru YYYY-MM-DD, a pokud záleží na čase, přidejte HH:MM.',
 ];

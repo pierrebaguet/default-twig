@@ -1955,4 +1955,6 @@ return [
     'No article has a supplier to order from: attach one first.' => 'No article has a supplier to order from: attach one first.',
     'Count the products' => 'Count the products',
     'Fully received' => 'Fully received',
+    'Another product already uses the reference "%ref%": choose another one.' => 'Another product already uses the reference "%ref%": choose another one.',
+    'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.',
 ];

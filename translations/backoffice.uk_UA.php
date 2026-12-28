@@ -1507,4 +1507,6 @@ return [
     'No article has a supplier to order from: attach one first.' => 'Жоден товар не має постачальника для замовлення: спершу прив\'яжіть його.',
     'Count the products' => 'Порахувати товари',
     'Fully received' => 'Отримано повністю',
+    'Another product already uses the reference "%ref%": choose another one.' => 'Артикул «%ref%» уже використовує інший товар: вкажіть інший.',
+    'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'Не вдається прочитати дату: запишіть її як YYYY-MM-DD і, якщо важливий час, додайте HH:MM.',
 ];

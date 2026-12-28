@@ -1508,4 +1508,6 @@ return [
     'No article has a supplier to order from: attach one first.' => 'Hiçbir ürünün sipariş verilecek bir tedarikçisi yok: önce bir tane ekleyin.',
     'Count the products' => 'Ürünleri say',
     'Fully received' => 'Tamamı teslim alındı',
+    'Another product already uses the reference "%ref%": choose another one.' => '"%ref%" referansını başka bir ürün kullanıyor: başka bir referans seçin.',
+    'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'Bu tarih okunamıyor: YYYY-MM-DD biçiminde yazın, saat önemliyse ardına HH:MM ekleyin.',
 ];

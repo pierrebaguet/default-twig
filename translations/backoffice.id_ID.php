@@ -1507,4 +1507,6 @@ return [
     'No article has a supplier to order from: attach one first.' => 'Tidak ada artikel yang memiliki pemasok untuk dipesan: hubungkan pemasok terlebih dahulu.',
     'Count the products' => 'Hitung produk',
     'Fully received' => 'Diterima seluruhnya',
+    'Another product already uses the reference "%ref%": choose another one.' => 'Produk lain sudah memakai referensi "%ref%": pilih referensi lain.',
+    'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'Tanggal ini tidak dapat dibaca: tulis dengan format YYYY-MM-DD, diikuti HH:MM jika jamnya penting.',
 ];

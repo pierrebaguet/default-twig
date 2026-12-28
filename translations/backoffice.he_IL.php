@@ -1507,4 +1507,6 @@ return [
     'No article has a supplier to order from: attach one first.' => 'לאף פריט אין ספק שניתן להזמין ממנו: יש לקשר ספק תחילה.',
     'Count the products' => 'ספירת המוצרים',
     'Fully received' => 'התקבל במלואו',
+    'Another product already uses the reference "%ref%": choose another one.' => 'מוצר אחר כבר משתמש במק"ט "%ref%": בחרו מק"ט אחר.',
+    'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'לא ניתן לקרוא את התאריך: כתבו אותו בתבנית YYYY-MM-DD, ואם השעה חשובה הוסיפו HH:MM.',
 ];

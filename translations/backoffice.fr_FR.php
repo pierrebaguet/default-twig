@@ -5447,4 +5447,6 @@ return [
     'No article has a supplier to order from: attach one first.' => 'Aucun article n\'a de fournisseur à qui le commander : rattachez-en un d\'abord.',
     'Count the products' => 'Compter les produits',
     'Fully received' => 'Entièrement reçue',
+    'Another product already uses the reference "%ref%": choose another one.' => 'Un autre produit utilise déjà la référence « %ref% » : choisissez-en une autre.',
+    'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'Cette date est illisible : écrivez-la au format AAAA-MM-JJ, suivie de HH:MM si l’heure compte.',
 ];

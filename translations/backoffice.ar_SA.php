@@ -1507,4 +1507,6 @@ return [
     'No article has a supplier to order from: attach one first.' => 'لا يوجد مورّد لأي صنف لطلبه منه: اربط موردًا أولًا.',
     'Count the products' => 'عدّ المنتجات',
     'Fully received' => 'تم الاستلام بالكامل',
+    'Another product already uses the reference "%ref%": choose another one.' => 'هناك منتج آخر يستخدم المرجع "%ref%": اختر مرجعًا آخر.',
+    'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'تعذّرت قراءة هذا التاريخ: اكتبه بالصيغة YYYY-MM-DD، متبوعًا بـ HH:MM إذا كان الوقت مهمًا.',
 ];

@@ -17,8 +17,10 @@ namespace BackOfficeDefaultTwigBundle\Tests\Http;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Thelia\Model\ConfigQuery;
+use Thelia\Model\Currency;
 use Thelia\Model\CurrencyQuery;
 use Thelia\Model\PriceList;
+use Thelia\Model\ProductQuery;
 use Thelia\Test\FixtureFactory;
 use Thelia\Test\WebIntegrationTestCase;
 use Thelia\Tests\Support\BackOffice\AdminSessionInjector;
@@ -132,6 +134,32 @@ final class RefusedSubmissionBackOfficeTest extends WebIntegrationTestCase
 
         self::assertSame('Typed hook', $page->filter('input[name="thelia_webhook_creation[title]"]')->attr('value'));
         self::assertSame('not an address', $page->filter('input[name="thelia_webhook_creation[url]"]')->attr('value'));
+    }
+
+    public function testAProductReferenceAlreadyTakenIsNamedInsteadOfAnInternalError(): void
+    {
+        $factory = new FixtureFactory($this->getPropelConnection());
+        $category = $factory->category();
+        $factory->product($category, $factory->taxRule(), Currency::getDefaultCurrency(), ['ref' => 'TAKEN-REF']);
+
+        $page = $this->submit('/admin/products', '#product-create-modal form', ['thelia_product_creation[ref]' => 'TAKEN-REF', 'thelia_product_creation[title]' => 'Second one']);
+
+        self::assertStringContainsString('already uses the reference', $page->filter('[data-testid="bo-flash-danger"]')->text());
+        self::assertSame(1, ProductQuery::create()->filterByRef('TAKEN-REF')->count());
+    }
+
+    public function testADateOfAPriceRuleThatCannotBeReadSaysHowToWriteIt(): void
+    {
+        $form = $this->client->request('GET', '/admin/catalog-price-rule')->filter('#catalog-price-rule-create-modal form')->form();
+        $this->client->submit($form, ['thelia_catalog_price_rule_creation[title]' => 'Dated rule']);
+        $edit = (string) $this->client->getResponse()->headers->get('Location');
+
+        foreach (['31/12/2031', '2031-02-31'] as $typed) {
+            $page = $this->submit($edit, '[data-testid="catalog-price-rule-edit-form"]', ['thelia_catalog_price_rule[start_date]' => $typed]);
+
+            self::assertStringContainsString('cannot be read', $page->filter('[data-testid="bo-flash-danger"]')->text(), $typed);
+            self::assertSame($typed, $page->filter('input[name="thelia_catalog_price_rule[start_date]"]')->attr('value'));
+        }
     }
 
     /**

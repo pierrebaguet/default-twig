@@ -1508,4 +1508,6 @@ return [
     'No article has a supplier to order from: attach one first.' => 'هیچ کالایی تأمین‌کننده‌ای برای سفارش ندارد: ابتدا یکی را پیوند دهید.',
     'Count the products' => 'شمارش محصولات',
     'Fully received' => 'کاملاً دریافت شده',
+    'Another product already uses the reference "%ref%": choose another one.' => 'محصول دیگری از مرجع «%ref%» استفاده می‌کند: مرجع دیگری انتخاب کنید.',
+    'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'این تاریخ خوانده نمی‌شود: آن را به شکل YYYY-MM-DD بنویسید و اگر ساعت مهم است HH:MM را اضافه کنید.',
 ];

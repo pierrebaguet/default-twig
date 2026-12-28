@@ -1507,4 +1507,6 @@ return [
     'No article has a supplier to order from: attach one first.' => '没有任何商品有可下单的供应商：请先关联一个。',
     'Count the products' => '统计商品',
     'Fully received' => '已全部收货',
+    'Another product already uses the reference "%ref%": choose another one.' => '编号“%ref%”已被其他产品使用：请换一个。',
+    'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => '无法识别该日期：请按 YYYY-MM-DD 填写，如需时间请在后面加上 HH:MM。',
 ];

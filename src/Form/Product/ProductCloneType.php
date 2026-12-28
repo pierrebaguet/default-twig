@@ -37,7 +37,7 @@ final class ProductCloneType extends AbstractType
                 'constraints' => [new NotBlank(), new GreaterThan(0)],
             ])
             ->add('newRef', TextType::class, [
-                'constraints' => [new NotBlank()],
+                'constraints' => [new NotBlank(), FreeProductReference::constraint($this->translator)],
                 'label' => $this->translator->trans('New product reference (must be unique)'),
             ]);
     }

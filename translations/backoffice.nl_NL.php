@@ -1671,4 +1671,6 @@ return [
     'No article has a supplier to order from: attach one first.' => 'Geen enkel artikel heeft een leverancier om bij te bestellen: koppel er eerst een.',
     'Count the products' => 'Producten tellen',
     'Fully received' => 'Volledig ontvangen',
+    'Another product already uses the reference "%ref%": choose another one.' => 'Een ander product gebruikt de referentie "%ref%" al: kies een andere.',
+    'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'Deze datum kan niet worden gelezen: schrijf hem als YYYY-MM-DD, gevolgd door HH:MM als het tijdstip telt.',
 ];

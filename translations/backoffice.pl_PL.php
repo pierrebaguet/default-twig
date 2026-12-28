@@ -1507,4 +1507,6 @@ return [
     'No article has a supplier to order from: attach one first.' => 'Żaden artykuł nie ma dostawcy, u którego można go zamówić: najpierw przypisz dostawcę.',
     'Count the products' => 'Policz produkty',
     'Fully received' => 'W pełni odebrane',
+    'Another product already uses the reference "%ref%": choose another one.' => 'Inny produkt używa już referencji „%ref%”: wybierz inną.',
+    'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'Nie można odczytać tej daty: zapisz ją jako YYYY-MM-DD, z godziną HH:MM, jeśli ma znaczenie.',
 ];
