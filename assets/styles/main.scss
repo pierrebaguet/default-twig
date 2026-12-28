@@ -1265,6 +1265,27 @@ $bo-sortable-sticky-state: inset 0 0 0 9999px var(--bs-table-bg-state, var(--bs-
     content: none;
 }
 
+// The row controls keep a 24px target (WCAG 2.5.8) at every width; small screens enlarge
+// them further below.
+.bo-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+}
+
+// The box that selects a row keeps its size: the area around it answers the click.
+.table > :not(caption) > tr > * > .form-check-input[type="checkbox"] {
+    position: relative;
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: -.3125rem;
+    }
+}
+
 // Position cell: arrows move a row one step, the number opens a field to send it
 // to any position (bo-position controller).
 .bo-position {
@@ -1276,6 +1297,8 @@ $bo-sortable-sticky-state: inset 0 0 0 9999px var(--bs-table-bg-state, var(--bs-
 
 .bo-position__step,
 .bo-position__value {
+    min-width: 1.5rem;
+    min-height: 1.5rem;
     padding: .125rem .25rem;
     color: var(--bs-primary);
     background: none;
@@ -3766,6 +3789,16 @@ form[data-bo-unsaved-changes-dirty] .bo-group-prices__discard {
         width: 1.35rem;
         height: 1.35rem;
         margin-top: .1em;
+    }
+
+    // The label moves with the larger box, or it touches it. `html` outweighs the physical
+    // offsets _rtl.scss sets for right-to-left.
+    html .form-check:not(.form-switch) {
+        padding-inline-start: 1.85rem;
+
+        .form-check-input {
+            margin-inline-start: -1.85rem;
+        }
     }
 
     // Tree rows: the expand control and the row title need a real target.
