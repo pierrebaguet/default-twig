@@ -239,6 +239,15 @@ final class PriceListBackOfficeTest extends WebIntegrationTestCase
         self::assertSame(0, PriceListItemQuery::create()->filterByPriceListId($list->getId())->count());
     }
 
+    public function testAWriteOnTheLinesOfTheFirstListOfAShopLeadsBackToIt(): void
+    {
+        $token = $this->sessionToken();
+
+        $this->client->request('POST', self::LIST_URL.'/1/lines/999999/delete', ['_token' => $token]);
+
+        self::assertTrue($this->client->getResponse()->isRedirect(self::LIST_URL.'/1?tab=lines'), 'The id 1 is not dropped from the address as a first page would be.');
+    }
+
     /**
      * @return iterable<string, array{array<string, string>}>
      */
