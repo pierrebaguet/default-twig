@@ -72,6 +72,18 @@ final class UnsavedChangesGuardTest extends WebIntegrationTestCase
         yield 'brand' => ['brand', ['brand-edit-form', 'brand-seo-form']];
     }
 
+    public function testTheStoreConfigurationWarnsWhenOneOfItsTwoFormsWouldBeLost(): void
+    {
+        $crawler = $this->client->request('GET', '/admin/configuration/store?lang=en');
+        self::assertResponseIsSuccessful();
+
+        $page = $crawler->filter('[data-testid="config-store-page"][data-controller="bo-unsaved-changes"]');
+        self::assertCount(1, $page->filter('form[data-testid="config-store-form"][data-bo-unsaved-changes-target="form"]'));
+        self::assertCount(1, $page->filter('form[data-testid="config-store-quotes-form"][data-bo-unsaved-changes-target="form"]'));
+        self::assertCount(1, $page->filter($page->attr('data-bo-unsaved-changes-modal-value')));
+        self::assertStringContainsString('saved separately', $page->filter('[data-testid="config-store-unsaved-submit"]')->text());
+    }
+
     /**
      * @param list<string> $forms
      */

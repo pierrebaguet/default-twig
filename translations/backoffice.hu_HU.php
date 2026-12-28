@@ -1511,5 +1511,6 @@ return [
     'Another product already uses the reference "%ref%": choose another one.' => 'A(z) „%ref%” cikkszámot már egy másik termék használja: adjon meg másikat.',
     'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'Ez a dátum nem olvasható: írja YYYY-MM-DD formában, és ha az időpont számít, HH:MM-mel kiegészítve.',
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Az összegnek több tizedesjegye van, mint amennyit a pénznem megenged (%count%): kerekítse, majd mentse újra.',
+    'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Az oldal űrlapjai külön menthetők. Mentse el mindegyiket, különben a módosításai elvesznek.',
     ':' => ':',
 ];

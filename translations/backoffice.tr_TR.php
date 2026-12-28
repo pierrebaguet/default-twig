@@ -1511,5 +1511,6 @@ return [
     'Another product already uses the reference "%ref%": choose another one.' => '"%ref%" referansını başka bir ürün kullanıyor: başka bir referans seçin.',
     'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'Bu tarih okunamıyor: YYYY-MM-DD biçiminde yazın, saat önemliyse ardına HH:MM ekleyin.',
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Bu tutarın ondalık basamağı para biriminin izin verdiğinden (%count%) fazla: yuvarlayın ve yeniden kaydedin.',
+    'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Bu sayfadaki formlar ayrı ayrı kaydedilir. Her birini kaydedin, aksi halde değişiklikleri kaybolur.',
     ':' => ':',
 ];

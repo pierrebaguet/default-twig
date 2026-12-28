@@ -16,7 +16,10 @@
 {% block content %}
     {{ safe_hook('configuration.store.top') }}
 
-    <div class="container-fluid" data-testid="config-store-page">
+    <div class="container-fluid" data-testid="config-store-page"
+         data-controller="bo-unsaved-changes"
+         data-bo-unsaved-changes-modal-value="#config-store-unsaved-changes-modal"
+         data-bo-unsaved-changes-warn-on-unload-value="true">
         <h1 class="h3 mb-4">{{ 'Store configuration'|trans }}</h1>
 
         {% form_theme form with bo_form_themes only %}
@@ -24,7 +27,7 @@
         {{ form_start(form, {
             action: path('admin.configuration.store.save'),
             method: 'post',
-            attr: { 'data-testid': 'config-store-form', enctype: 'multipart/form-data' },
+            attr: { 'data-testid': 'config-store-form', 'data-bo-unsaved-changes-target': 'form', enctype: 'multipart/form-data' },
         }) }}
 
             <div class="row g-4">
@@ -218,6 +221,7 @@
             {{ component('BoSaveModeToolbar', {
                 closeUrl: path('admin.configuration.index'),
                 closeLabel: 'Cancel',
+                closeAttributes: { 'data-bo-unsaved-changes-target': 'link' },
                 testid: 'config-store',
             }) }}
         {{ form_end(form) }}
@@ -228,7 +232,7 @@
                 {{ form_start(quote_form, {
                     action: path('admin.configuration.store.quotes.save'),
                     method: 'post',
-                    attr: { 'data-testid': 'config-store-quotes-form' },
+                    attr: { 'data-testid': 'config-store-quotes-form', 'data-bo-unsaved-changes-target': 'form' },
                 }) }}
                     <div class="card mb-4" data-testid="config-store-quotes">
                         <div class="card-header">{{ 'Quotes'|trans }}</div>
@@ -243,6 +247,14 @@
                 {{ form_end(quote_form) }}
             </div>
         </div>
+
+        {% set separate_forms = 'The forms of this page are saved separately. Save each one, or its changes will be lost.'|trans %}
+        {% include '@BackOfficeDefaultTwig/_unsaved_changes_modal.html.twig' with {
+            entity: 'config-store',
+            one_form_message: 'This page has changes you have not saved yet. Leaving now discards them.'|trans,
+            several_forms_message: separate_forms,
+            submit_message: separate_forms,
+        } only %}
     </div>
 
     {{ safe_hook('configuration.store.bottom') }}

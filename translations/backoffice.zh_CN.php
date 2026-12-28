@@ -1510,5 +1510,6 @@ return [
     'Another product already uses the reference "%ref%": choose another one.' => '编号“%ref%”已被其他产品使用：请换一个。',
     'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => '无法识别该日期：请按 YYYY-MM-DD 填写，如需时间请在后面加上 HH:MM。',
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => '该金额的小数位数超过了货币允许的位数（%count% 位）：请四舍五入后重新保存。',
+    'The forms of this page are saved separately. Save each one, or its changes will be lost.' => '此页面的各个表单分别保存。请逐一保存，否则其更改将会丢失。',
     ':' => '：',
 ];

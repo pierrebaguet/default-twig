@@ -1510,5 +1510,6 @@ return [
     'Another product already uses the reference "%ref%": choose another one.' => 'Ένα άλλο προϊόν χρησιμοποιεί ήδη τον κωδικό «%ref%»: επιλέξτε άλλον.',
     'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'Η ημερομηνία δεν μπορεί να διαβαστεί: γράψτε την ως YYYY-MM-DD, ακολουθούμενη από HH:MM αν η ώρα έχει σημασία.',
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Το ποσό έχει περισσότερα δεκαδικά από όσα δέχεται το νόμισμα (%count%): στρογγυλοποιήστε το και αποθηκεύστε ξανά.',
+    'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Οι φόρμες αυτής της σελίδας αποθηκεύονται ξεχωριστά. Αποθηκεύστε καθεμία, διαφορετικά οι αλλαγές της θα χαθούν.',
     ':' => ':',
 ];

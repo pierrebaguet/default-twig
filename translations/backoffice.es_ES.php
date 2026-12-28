@@ -1768,5 +1768,6 @@ return [
     'Another product already uses the reference "%ref%": choose another one.' => 'Otro producto ya usa la referencia «%ref%»: elija otra.',
     'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'No se puede leer esta fecha: escríbala como YYYY-MM-DD, seguida de HH:MM si la hora importa.',
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Este importe tiene más decimales de los que admite la moneda (%count%): redondéelo y vuelva a guardar.',
+    'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Los formularios de esta página se guardan por separado. Guarde cada uno o se perderán sus cambios.',
     ':' => ':',
 ];

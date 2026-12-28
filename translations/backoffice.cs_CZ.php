@@ -1673,5 +1673,6 @@ return [
     'Another product already uses the reference "%ref%": choose another one.' => 'Referenci „%ref%“ už používá jiný produkt: zvolte jinou.',
     'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'Toto datum nelze přečíst: zapište ho ve tvaru YYYY-MM-DD, a pokud záleží na čase, přidejte HH:MM.',
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Tato částka má více desetinných míst, než měna připouští (%count%): zaokrouhlete ji a uložte znovu.',
+    'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Formuláře na této stránce se ukládají samostatně. Uložte každý z nich, jinak se jeho změny ztratí.',
     ':' => ':',
 ];
