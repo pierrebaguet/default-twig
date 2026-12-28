@@ -15,7 +15,7 @@
     </p>
     {% if symfony.edits_project_theme %}
         <p class="mb-0 small" data-testid="framework-translations-developer">
-            <strong>{{ 'Developer mode'|trans }}</strong>: {{ 'this file belongs to the project theme and is versioned with the code.'|trans }}
+            <strong>{{ 'Developer mode'|trans }}{{ ':'|trans }}</strong> {{ 'this file belongs to the project theme and is versioned with the code.'|trans }}
         </p>
     {% else %}
         <p class="mb-0 small text-muted" data-testid="framework-translations-servers">

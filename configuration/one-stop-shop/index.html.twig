@@ -48,7 +48,7 @@
                 <p class="mb-2">{{ 'Under the one-stop shop, a consumer of a member state your tax rule gives no tax for pays no VAT at all. Give these countries a tax:'|trans }}</p>
                 <ul class="mb-0">
                     {% for rule in uncovered_rules %}
-                        <li><span class="fw-semibold">{{ rule.title }}</span> : <span dir="ltr">{{ rule.countries }}</span></li>
+                        <li><span class="fw-semibold">{{ rule.title }}{{ ':'|trans }}</span> <span dir="ltr">{{ rule.countries }}</span></li>
                     {% endfor %}
                 </ul>
             </div>

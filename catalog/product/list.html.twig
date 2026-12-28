@@ -220,7 +220,7 @@
                        href="{{ chip.remove_url }}"
                        data-testid="product-active-chip-{{ chip.key }}"
                        title="{{ 'Remove this filter'|trans }}">
-                        <span class="bo-order-filters__chip-label">{{ chip.label }}:</span>
+                        <span class="bo-order-filters__chip-label">{{ chip.label }}{{ ':'|trans }}</span>
                         <strong class="bo-order-filters__chip-value">{{ chip.value }}</strong>
                         <i class="bi bi-x-lg" aria-hidden="true"></i>
                     </a>

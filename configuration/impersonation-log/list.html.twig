@@ -59,7 +59,7 @@
                 <div class="col-md-2"><button type="submit" class="btn btn-outline-secondary w-100">{{ 'Search'|trans }}</button></div>
                 {% if customer_filter %}
                     <div class="col-md-4">
-                        <span class="badge text-bg-light border" data-testid="impersonation-log-customer-filter">{{ 'Customer'|trans }}: {{ customer_filter }}
+                        <span class="badge text-bg-light border" data-testid="impersonation-log-customer-filter">{{ 'Customer'|trans }}{{ ':'|trans }} {{ customer_filter }}
                             <a href="{{ path(route, route_params|filter((value, key) => key != 'customer_id')) }}" class="ms-1" aria-label="{{ 'Clear the customer filter'|trans }}"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
                         </span>
                     </div>

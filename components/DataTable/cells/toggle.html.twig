@@ -12,11 +12,11 @@
        class="bo-toggle"
        data-testid="datatable-{{ column.key }}-toggle{{ idSuffix|default('') }}"
        data-state="{{ state }}"
-       aria-label="{{ column.label }} : {{ value ? 'Yes'|trans : 'No'|trans }}">
+       aria-label="{{ column.label }}{{ ':'|trans }} {{ value ? 'Yes'|trans : 'No'|trans }}">
         <i class="bi {{ value ? iconOn : iconOff }}" aria-hidden="true"></i>
     </a>
 {% else %}
-    <span class="bo-toggle bo-toggle--readonly" data-state="{{ state }}" role="img" aria-label="{{ column.label }} : {{ value ? 'Yes'|trans : 'No'|trans }}">
+    <span class="bo-toggle bo-toggle--readonly" data-state="{{ state }}" role="img" aria-label="{{ column.label }}{{ ':'|trans }} {{ value ? 'Yes'|trans : 'No'|trans }}">
         <i class="bi {{ value ? iconOn : iconOff }}" aria-hidden="true"></i>
     </span>
 {% endif %}

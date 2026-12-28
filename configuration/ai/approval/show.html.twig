@@ -19,7 +19,7 @@
     <div class="container-fluid" data-testid="ai-approval-page">
         <h1 class="h3 mb-1">{{ 'Proposed change'|trans }} #{{ approval.id }}</h1>
         <p class="text-body-secondary">
-            <code>{{ approval.tool }}</code> · {{ 'Module'|trans }} : {{ approval.module }} · {{ 'Target'|trans }} : {{ approval.target }} ·
+            <code>{{ approval.tool }}</code> · {{ 'Module'|trans }}{{ ':'|trans }} {{ approval.module }} · {{ 'Target'|trans }}{{ ':'|trans }} {{ approval.target }} ·
             <span class="badge text-bg-{{ {pending: 'warning', applying: 'danger', applied: 'success', rejected: 'secondary', failed: 'danger', expired: 'secondary'}[approval.status] ?? 'secondary' }}" data-testid="ai-approval-status">{{ approval.status_label }}</span>
         </p>
 

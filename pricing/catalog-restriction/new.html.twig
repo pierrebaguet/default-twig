@@ -51,7 +51,7 @@
                     </div>
                     {% if draft.customerId is not null %}
                         <input type="hidden" name="customer_id" value="{{ draft.customerId }}">
-                        <p class="small mb-0" data-testid="catalog-restriction-customer-picked">{{ 'Chosen customer'|trans }}: <strong>{{ customer_label ?? ('#' ~ draft.customerId) }}</strong></p>
+                        <p class="small mb-0" data-testid="catalog-restriction-customer-picked">{{ 'Chosen customer'|trans }}{{ ':'|trans }} <strong>{{ customer_label ?? ('#' ~ draft.customerId) }}</strong></p>
                     {% endif %}
                     {% if customer_results is not empty %}
                         <ul class="list-group mt-2" data-testid="catalog-restriction-customer-results">
@@ -104,7 +104,7 @@
                     </div>
                     {% if draft.productId is not null %}
                         <input type="hidden" name="product_id" value="{{ draft.productId }}">
-                        <p class="small mb-0" data-testid="catalog-restriction-product-picked">{{ 'Chosen product'|trans }}: <strong>{{ product_label ?? ('#' ~ draft.productId) }}</strong></p>
+                        <p class="small mb-0" data-testid="catalog-restriction-product-picked">{{ 'Chosen product'|trans }}{{ ':'|trans }} <strong>{{ product_label ?? ('#' ~ draft.productId) }}</strong></p>
                     {% endif %}
                     {% if product_results is not empty %}
                         <ul class="list-group mt-2" data-testid="catalog-restriction-product-results">

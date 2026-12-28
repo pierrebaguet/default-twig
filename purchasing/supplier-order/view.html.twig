@@ -440,7 +440,7 @@
                                 {{ 'Part of it was sold since: the stock of these articles will go below what the reception brought in.'|trans }}
                                 <ul class="mb-0 mt-2">
                                     {% for warning in last_reception_warnings %}
-                                        <li>{{ warning.title }}: {{ 'in stock %stock%, received %received%'|trans({ '%stock%': warning.stock|format_number({max_fraction_digit: 6}), '%received%': warning.received|format_number({max_fraction_digit: 6}) }) }}</li>
+                                        <li>{{ warning.title }}{{ ':'|trans }} {{ 'in stock %stock%, received %received%'|trans({ '%stock%': warning.stock|format_number({max_fraction_digit: 6}), '%received%': warning.received|format_number({max_fraction_digit: 6}) }) }}</li>
                                     {% endfor %}
                                 </ul>
                             </div>

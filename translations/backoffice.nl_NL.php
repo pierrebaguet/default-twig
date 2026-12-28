@@ -1674,4 +1674,5 @@ return [
     'Another product already uses the reference "%ref%": choose another one.' => 'Een ander product gebruikt de referentie "%ref%" al: kies een andere.',
     'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'Deze datum kan niet worden gelezen: schrijf hem als YYYY-MM-DD, gevolgd door HH:MM als het tijdstip telt.',
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Dit bedrag heeft meer decimalen dan de valuta toelaat (%count%): rond het af en sla opnieuw op.',
+    ':' => ':',
 ];

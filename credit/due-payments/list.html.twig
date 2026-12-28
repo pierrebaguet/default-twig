@@ -43,12 +43,12 @@
             </div>
             <div class="col-md-6 d-flex align-items-end gap-2 flex-wrap">
                 {% if customer %}
-                    <span class="badge text-bg-light border" data-testid="due-payments-customer-filter">{{ 'Customer'|trans }}: {{ customer }}
+                    <span class="badge text-bg-light border" data-testid="due-payments-customer-filter">{{ 'Customer'|trans }}{{ ':'|trans }} {{ customer }}
                         <a href="{{ path('admin.credit.due_payments.list', route_params|filter((value, key) => key != 'customer_id')) }}" class="ms-1" aria-label="{{ 'Clear the customer filter'|trans }}"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
                     </span>
                 {% endif %}
                 {% if company %}
-                    <span class="badge text-bg-light border" data-testid="due-payments-company-filter">{{ 'Company'|trans }}: {{ company }}
+                    <span class="badge text-bg-light border" data-testid="due-payments-company-filter">{{ 'Company'|trans }}{{ ':'|trans }} {{ company }}
                         <a href="{{ path('admin.credit.due_payments.list', route_params|filter((value, key) => key != 'company_id')) }}" class="ms-1" aria-label="{{ 'Clear the company filter'|trans }}"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
                     </span>
                 {% endif %}

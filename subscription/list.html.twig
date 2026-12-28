@@ -99,7 +99,7 @@
                     {% for chip in filters.active_chips %}
                         <a class="bo-order-filters__chip d-inline-flex align-items-center gap-1 text-decoration-none flex-shrink-0"
                            href="{{ chip.remove_url }}" data-testid="subscription-active-chip-{{ chip.key }}" title="{{ 'Remove this filter'|trans }}">
-                            <span class="bo-order-filters__chip-label">{{ chip.label }}:</span>
+                            <span class="bo-order-filters__chip-label">{{ chip.label }}{{ ':'|trans }}</span>
                             <strong class="bo-order-filters__chip-value">{{ chip.value }}</strong>
                             <i class="bi bi-x-lg" aria-hidden="true"></i>
                         </a>

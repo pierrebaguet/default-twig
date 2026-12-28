@@ -153,10 +153,10 @@
                             <li>{{ 'Redefine the text globally. Every text will be translated with this translation, except if there is a translation for this resource.'|trans }}</li>
                         </ul>
                         <p class="mb-1 small text-muted">
-                            <strong>{{ 'User mode'|trans }}</strong>: {{ 'redefines translations for your website only.'|trans }}
+                            <strong>{{ 'User mode'|trans }}{{ ':'|trans }}</strong> {{ 'redefines translations for your website only.'|trans }}
                             {% if developer_mode_enabled %}
                                 <br>
-                                <strong>{{ 'Developer mode'|trans }}</strong>: {{ 'edits the resource translations directly (Thelia core, modules, templates).'|trans }}
+                                <strong>{{ 'Developer mode'|trans }}{{ ':'|trans }}</strong> {{ 'edits the resource translations directly (Thelia core, modules, templates).'|trans }}
                             {% endif %}
                         </p>
                         {% if translations_in_composer_package %}

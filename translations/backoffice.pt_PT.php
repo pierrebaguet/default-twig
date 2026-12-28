@@ -1511,4 +1511,5 @@ return [
     'Another product already uses the reference "%ref%": choose another one.' => 'Outro produto já utiliza a referência «%ref%»: escolha outra.',
     'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'Não é possível ler esta data: escreva-a como YYYY-MM-DD, seguida de HH:MM se a hora importar.',
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Este montante tem mais casas decimais do que a moeda aceita (%count%): arredonde-o e guarde novamente.',
+    ':' => ':',
 ];

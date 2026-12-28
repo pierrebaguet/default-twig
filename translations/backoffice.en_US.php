@@ -1958,4 +1958,5 @@ return [
     'Another product already uses the reference "%ref%": choose another one.' => 'Another product already uses the reference "%ref%": choose another one.',
     'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.',
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'This amount has too many decimals for the currency, which holds %count%: round it, then save again.',
+    ':' => ':',
 ];

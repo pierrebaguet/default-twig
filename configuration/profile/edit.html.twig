@@ -1,6 +1,6 @@
 {% extends '@BackOfficeDefaultTwig/base.html.twig' %}
 
-{% block title %}{{ 'Edit profile'|trans }}: {{ profile.title }}{% endblock %}
+{% block title %}{{ 'Edit profile'|trans }}{{ ':'|trans }} {{ profile.title }}{% endblock %}
 {% block body_testid %}configuration-profile-edit{% endblock %}
 
 {% block breadcrumb %}
@@ -17,7 +17,7 @@
 {% block content %}
     <div class="container-fluid" data-testid="profile-edit-page">
         {{ safe_hook('profile-edit.top', { profile_id: profile.id }) }}
-        <h1 class="h3 mb-3">{{ 'Edit profile'|trans }}: <span class="text-muted">{{ profile.code }}</span></h1>
+        <h1 class="h3 mb-3">{{ 'Edit profile'|trans }}{{ ':'|trans }} <span class="text-muted">{{ profile.code }}</span></h1>
 
         <div class="bo-tab-bar" data-controller="bo-tab-overflow" data-bo-tab-overflow-more-label-value="{{ 'More'|trans }}">
             <ul class="nav nav-tabs" role="tablist" data-testid="profile-edit-tabs">
