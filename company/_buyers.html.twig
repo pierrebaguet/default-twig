@@ -15,10 +15,10 @@
                             <tr>
                                 <th scope="col">{{ 'Buyer'|trans }}</th>
                                 <th scope="col">{{ 'Role'|trans }}</th>
-                                <th scope="col">{{ 'Limit per order'|trans }}</th>
-                                <th scope="col">{{ 'Limit per period'|trans }}</th>
+                                <th scope="col" class="text-wrap">{{ 'Limit per order'|trans }}</th>
+                                <th scope="col" class="text-wrap">{{ 'Limit per period'|trans }}</th>
                                 <th scope="col">{{ 'Period'|trans }}</th>
-                                <th scope="col">{{ 'Always approve'|trans }}</th>
+                                <th scope="col" class="text-wrap">{{ 'Always approve'|trans }}</th>
                                 <th scope="col"></th>
                             </tr>
                         </thead>
@@ -32,16 +32,16 @@
                                         {% if not buyer.enabled %}<span class="badge text-bg-warning-subtle text-warning-emphasis">{{ 'Disabled account'|trans }}</span>{% endif %}
                                     </td>
                                     <td>
-                                        <select name="role_code" class="form-select form-select-sm" form="{{ form_id }}" aria-label="{{ 'Role'|trans }}" data-testid="company-buyer-role-{{ buyer.customerId }}"{% if not can_update %} disabled{% endif %}>
+                                        <select name="role_code" class="form-select form-select-sm" style="min-width: 10rem" form="{{ form_id }}" aria-label="{{ 'Role'|trans }}" data-testid="company-buyer-role-{{ buyer.customerId }}"{% if not can_update %} disabled{% endif %}>
                                             {% for role in roles %}
                                                 <option value="{{ role.code }}"{% if role.code == buyer.roleCode %} selected{% endif %}>{{ role.title }}</option>
                                             {% endfor %}
                                         </select>
                                     </td>
-                                    <td><input type="text" inputmode="decimal" name="order_limit" value="{{ buyer.orderLimitInput }}" class="form-control form-control-sm" form="{{ form_id }}" aria-label="{{ 'Limit per order'|trans }}"{% if not can_update %} disabled{% endif %}></td>
-                                    <td><input type="text" inputmode="decimal" name="period_limit" value="{{ buyer.periodLimitInput }}" class="form-control form-control-sm" form="{{ form_id }}" aria-label="{{ 'Limit per period'|trans }}"{% if not can_update %} disabled{% endif %}></td>
+                                    <td><input type="text" inputmode="decimal" name="order_limit" value="{{ buyer.orderLimitInput }}" class="form-control form-control-sm" style="min-width: 6rem" form="{{ form_id }}" aria-label="{{ 'Limit per order'|trans }}"{% if not can_update %} disabled{% endif %}></td>
+                                    <td><input type="text" inputmode="decimal" name="period_limit" value="{{ buyer.periodLimitInput }}" class="form-control form-control-sm" style="min-width: 6rem" form="{{ form_id }}" aria-label="{{ 'Limit per period'|trans }}"{% if not can_update %} disabled{% endif %}></td>
                                     <td>
-                                        <select name="period" class="form-select form-select-sm" form="{{ form_id }}" aria-label="{{ 'Period'|trans }}"{% if not can_update %} disabled{% endif %}>
+                                        <select name="period" class="form-select form-select-sm" style="min-width: 6.5rem" form="{{ form_id }}" aria-label="{{ 'Period'|trans }}"{% if not can_update %} disabled{% endif %}>
                                             <option value="">-</option>
                                             <option value="week"{% if buyer.period == 'week' %} selected{% endif %}>{{ 'Week'|trans }}</option>
                                             <option value="month"{% if buyer.period == 'month' %} selected{% endif %}>{{ 'Month'|trans }}</option>
