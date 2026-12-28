@@ -58,7 +58,7 @@ final class BackOfficeAppExtension extends AbstractExtension
      */
     public function getRefusedInput(string $action): ?array
     {
-        $refused = $this->requestStack->getCurrentRequest()?->attributes->get(RefusedSubmission::ATTRIBUTE);
+        $refused = $this->requestStack->getMainRequest()?->attributes->get(RefusedSubmission::ATTRIBUTE);
 
         return \is_array($refused) && parse_url($action, \PHP_URL_PATH) === $refused['action'] ? $refused['input'] : null;
     }

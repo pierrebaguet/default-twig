@@ -19,6 +19,7 @@ use BackOfficeDefaultTwigBundle\Service\Admin\AdminFlash;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFormErrorRenderer;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFormToken;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminLogger;
+use BackOfficeDefaultTwigBundle\Service\Admin\RefusedSubmission;
 use BackOfficeDefaultTwigBundle\Service\SaleUnit\RestrictedAdminGuard;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -47,6 +48,7 @@ final readonly class PriceListWriteGate
         private AdminLogger $adminLogger,
         private AdminFlash $flash,
         private TranslatorInterface $translator,
+        private RefusedSubmission $refused,
     ) {
     }
 
@@ -63,7 +65,7 @@ final readonly class PriceListWriteGate
      * @param string|\Closure(): string $successMessage the text to translate, or a closure that returns the finished message
      * @param callable(): string        $write          returns the line of the admin log
      */
-    public function run(Request $request, string $access, string $actionLabel, string $redirectUrl, ?int $resourceId, string|\Closure $successMessage, callable $write): Response
+    public function run(Request $request, string $access, string $actionLabel, string $redirectUrl, ?int $resourceId, string|\Closure $successMessage, callable $write, bool $keepInput = false): Response
     {
         if ($denied = $this->deny($access)) {
             return $denied;
@@ -80,11 +82,11 @@ final readonly class PriceListWriteGate
         } catch (PriceListRefusedException $refusal) {
             $this->errorRenderer->refuse($this->translator->trans($actionLabel), $refusal->getMessage(), null, $refusal);
 
-            return $redirect;
+            return $keepInput ? $this->refused->redisplay($request, $redirectUrl) : $redirect;
         } catch (\Throwable $failure) {
             $this->errorRenderer->refuse($this->translator->trans($actionLabel), $this->translator->trans(self::GENERIC_FAILURE), null, $failure);
 
-            return $redirect;
+            return $keepInput ? $this->refused->redisplay($request, $redirectUrl) : $redirect;
         }
 
         $this->adminLogger->log(self::RESOURCE, $access, $logLine, $resourceId);

@@ -23,6 +23,7 @@ use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFormErrorRenderer;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFormValidator;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminLogger;
+use BackOfficeDefaultTwigBundle\Service\Admin\RefusedSubmission;
 use BackOfficeDefaultTwigBundle\Service\I18n\EditLocaleResolver;
 use BackOfficeDefaultTwigBundle\Service\PriceList\PriceListListPresenter;
 use BackOfficeDefaultTwigBundle\Service\PriceList\PriceListRefusedException;
@@ -85,6 +86,7 @@ final class PriceListController
         private readonly UrlGeneratorInterface $urls,
         private readonly TranslatorInterface $translator,
         private readonly PriceListTierPolicySetting $tierPolicy,
+        private readonly RefusedSubmission $refused,
     ) {
     }
 
@@ -141,7 +143,7 @@ final class PriceListController
             return $denied;
         }
 
-        $listRedirect = new RedirectResponse($this->urls->generate(self::LIST_ROUTE));
+        $listUrl = $this->urls->generate(self::LIST_ROUTE);
         $form = $this->creationForm($request->getLocale());
 
         try {
@@ -150,11 +152,11 @@ final class PriceListController
         } catch (FormValidationException|PriceListRefusedException $refusal) {
             $this->errorRenderer->refuse($this->translator->trans(self::CREATION_LABEL), $refusal->getMessage(), null, $refusal);
 
-            return $listRedirect;
+            return $this->refused->redisplay($request, $listUrl);
         } catch (\Throwable $failure) {
             $this->errorRenderer->refuse($this->translator->trans(self::CREATION_LABEL), $this->translator->trans(PriceListWriteGate::GENERIC_FAILURE), null, $failure);
 
-            return $listRedirect;
+            return $this->refused->redisplay($request, $listUrl);
         }
 
         $this->adminLogger->log(self::RESOURCE, AccessManager::CREATE, \sprintf('Price list %s created', $priceList->getCode()), (int) $priceList->getId());
@@ -255,11 +257,11 @@ final class PriceListController
         } catch (FormValidationException|PriceListRefusedException $refusal) {
             $this->errorRenderer->refuse($this->translator->trans(self::UPDATE_LABEL), $refusal->getMessage(), null, $refusal);
 
-            return $redirect;
+            return $this->refused->redisplay($request, $redirect->getTargetUrl());
         } catch (\Throwable $failure) {
             $this->errorRenderer->refuse($this->translator->trans(self::UPDATE_LABEL), $this->translator->trans(PriceListWriteGate::GENERIC_FAILURE), null, $failure);
 
-            return $redirect;
+            return $this->refused->redisplay($request, $redirect->getTargetUrl());
         }
 
         $this->adminLogger->log(self::RESOURCE, AccessManager::UPDATE, \sprintf('Price list %s updated', $priceList->getCode()), $price_list_id);

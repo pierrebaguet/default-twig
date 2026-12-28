@@ -225,6 +225,20 @@ final class SupplierBackOfficeTest extends WebIntegrationTestCase
         self::assertCount(8, $crawler->filter('[data-testid^="product-suppliers-combination-"]'));
     }
 
+    public function testARefusedSupplierLinkKeepsWhatWasTyped(): void
+    {
+        [$product, $saleElements] = $this->product(1);
+        $link = $this->links->attach((int) $this->supplier('Kept')->getId(), (int) $saleElements[0]->getId(), new SupplierLinkData());
+        $token = $this->sessionToken();
+        $id = (string) $link->getId();
+
+        $page = $this->client->request('POST', '/admin/products/'.$product->getId().'/suppliers', ['_token' => $token, 'link_id' => $id, 'supplier_ref' => [$id => 'TYPED-REF'], 'pack_quantity' => [$id => 'many']]);
+
+        self::assertSame(422, $this->client->getResponse()->getStatusCode());
+        self::assertSame('TYPED-REF', $page->filter('input[name="supplier_ref['.$id.']"]')->attr('value'));
+        self::assertSame('many', $page->filter('input[name="pack_quantity['.$id.']"]')->attr('value'));
+    }
+
     public function testALinkOfAnotherProductIsRefused(): void
     {
         [$product] = $this->product(1);

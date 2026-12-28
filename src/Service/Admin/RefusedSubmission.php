@@ -47,12 +47,16 @@ final readonly class RefusedSubmission
         ] + $request->server->all();
         unset($server['CONTENT_TYPE'], $server['CONTENT_LENGTH'], $server['HTTP_CONTENT_TYPE'], $server['HTTP_CONTENT_LENGTH']);
 
-        $screen = $request->duplicate($query, [], [], null, [], $server);
-        // duplicate() keeps the attributes when it is given none.
-        $screen->attributes->replace([self::ATTRIBUTE => [
+        $refused = [
             'action' => $request->getBaseUrl().$request->getPathInfo(),
             'input' => $request->request->all(),
-        ]]);
+        ];
+        // The screen and its fragments read it from the request of the page, the refused one.
+        $request->attributes->set(self::ATTRIBUTE, $refused);
+
+        $screen = $request->duplicate($query, [], [], null, [], $server);
+        // duplicate() keeps the attributes when it is given none.
+        $screen->attributes->replace([self::ATTRIBUTE => $refused]);
 
         $response = $this->kernel->handle($screen, HttpKernelInterface::SUB_REQUEST);
 

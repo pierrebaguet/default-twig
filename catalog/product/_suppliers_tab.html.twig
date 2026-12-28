@@ -3,6 +3,7 @@
    right on the purchase prices; the server keeps the stored price whatever a form sends. #}
 {% set token = assignToken() %}
 {% set several = combinations|length > 1 %}
+{% set refused = bo_refused_input(path('admin.product.supplier.save', { productId: product_id })) %}
 <div class="card" data-testid="product-suppliers">
     <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
         <h2 class="h6 mb-0">{{ 'Suppliers of the combinations'|trans }}</h2>
@@ -54,6 +55,7 @@
                         </tr>
                         {% for link in combination.links %}
                             {% set formId = 'product-supplier-link-' ~ link.id %}
+                            {% set typed = refused is not null and (refused.link_id ?? 0) == link.id ? refused : null %}
                             <tr data-testid="product-supplier-link-{{ link.id }}">
                                 <td class="text-wrap">
                                     {{ link.supplier_name }}
@@ -67,19 +69,19 @@
                                         {% endif %}
                                     </div>
                                 </td>
-                                <td><input form="{{ formId }}" type="text" name="supplier_ref[{{ link.id }}]" value="{{ link.supplier_ref }}" class="form-control form-control-sm" maxlength="255" aria-label="{{ 'Reference at the supplier'|trans }}"{% if not can_update %} disabled{% endif %}></td>
+                                <td><input form="{{ formId }}" type="text" name="supplier_ref[{{ link.id }}]" value="{{ typed.supplier_ref[link.id] ?? link.supplier_ref }}" class="form-control form-control-sm" maxlength="255" aria-label="{{ 'Reference at the supplier'|trans }}"{% if not can_update %} disabled{% endif %}></td>
                                 {% if can_see_prices %}
                                     <td class="text-end">
                                         <div class="input-group input-group-sm flex-nowrap bo-product-supplier-price">
-                                            <input form="{{ formId }}" type="text" inputmode="decimal" name="price[{{ link.id }}]" value="{{ link.price|decimal_field }}" class="form-control text-end" aria-label="{{ 'Purchase price excl. tax'|trans }}" data-testid="product-supplier-price"{% if not can_update or not can_write_prices %} disabled{% endif %}>
+                                            <input form="{{ formId }}" type="text" inputmode="decimal" name="price[{{ link.id }}]" value="{{ typed.price[link.id] ?? link.price|decimal_field }}" class="form-control text-end" aria-label="{{ 'Purchase price excl. tax'|trans }}" data-testid="product-supplier-price"{% if not can_update or not can_write_prices %} disabled{% endif %}>
                                             <span class="input-group-text">{{ link.currency }}</span>
                                         </div>
                                     </td>
                                 {% endif %}
-                                <td><input form="{{ formId }}" type="text" inputmode="decimal" name="pack_quantity[{{ link.id }}]" value="{{ link.pack_quantity }}" class="form-control form-control-sm text-end" aria-label="{{ 'Pack'|trans }}"{% if not can_update %} disabled{% endif %}></td>
-                                <td><input form="{{ formId }}" type="text" inputmode="decimal" name="minimum_quantity[{{ link.id }}]" value="{{ link.minimum_quantity }}" class="form-control form-control-sm text-end" aria-label="{{ 'Minimum'|trans }}"{% if not can_update %} disabled{% endif %}></td>
-                                <td><input form="{{ formId }}" type="number" min="0" step="1" name="lead_time_days[{{ link.id }}]" value="{{ link.lead_time_days }}" class="form-control form-control-sm text-end" aria-label="{{ 'Own lead time (days)'|trans }}"{% if not can_update %} disabled{% endif %}></td>
-                                <td><input form="{{ formId }}" type="checkbox" name="do_not_reorder[{{ link.id }}]" value="1" class="form-check-input" aria-label="{{ 'Do not reorder'|trans }}"{% if link.do_not_reorder %} checked{% endif %}{% if not can_update %} disabled{% endif %}></td>
+                                <td><input form="{{ formId }}" type="text" inputmode="decimal" name="pack_quantity[{{ link.id }}]" value="{{ typed.pack_quantity[link.id] ?? link.pack_quantity }}" class="form-control form-control-sm text-end" aria-label="{{ 'Pack'|trans }}"{% if not can_update %} disabled{% endif %}></td>
+                                <td><input form="{{ formId }}" type="text" inputmode="decimal" name="minimum_quantity[{{ link.id }}]" value="{{ typed.minimum_quantity[link.id] ?? link.minimum_quantity }}" class="form-control form-control-sm text-end" aria-label="{{ 'Minimum'|trans }}"{% if not can_update %} disabled{% endif %}></td>
+                                <td><input form="{{ formId }}" type="number" min="0" step="1" name="lead_time_days[{{ link.id }}]" value="{{ typed.lead_time_days[link.id] ?? link.lead_time_days }}" class="form-control form-control-sm text-end" aria-label="{{ 'Own lead time (days)'|trans }}"{% if not can_update %} disabled{% endif %}></td>
+                                <td><input form="{{ formId }}" type="checkbox" name="do_not_reorder[{{ link.id }}]" value="1" class="form-check-input" aria-label="{{ 'Do not reorder'|trans }}"{% if typed is null ? link.do_not_reorder : typed.do_not_reorder[link.id] is defined %} checked{% endif %}{% if not can_update %} disabled{% endif %}></td>
                                 <td class="text-end text-nowrap">
                                     {% if can_update %}
                                         <form id="{{ formId }}" method="post" action="{{ path('admin.product.supplier.save', { productId: product_id }) }}" class="d-inline">
@@ -108,23 +110,24 @@
                         {% set linkable_suppliers = supplier_choices|filter(choice => choice.id not in linked_supplier_ids) %}
                         {% if can_update and linkable_suppliers is not empty %}
                             {% set formId = 'product-supplier-add-' ~ combination.id %}
+                            {% set added = refused is not null and (refused.product_sale_elements_id ?? 0) == combination.id ? refused : null %}
                             <tr class="bo-product-supplier-add" data-testid="product-supplier-add-{{ combination.id }}">
                                 <td>
                                     <select form="{{ formId }}" name="supplier_id" class="form-select form-select-sm bo-product-supplier-select" aria-label="{{ 'Supplier to link'|trans }}" required>
                                         <option value="">{{ 'Link a supplier'|trans }}</option>
                                         {% for choice in linkable_suppliers %}
-                                            <option value="{{ choice.id }}">{{ choice.name }} ({{ choice.currency }})</option>
+                                            <option value="{{ choice.id }}"{% if choice.id == (added.supplier_id ?? 0) %} selected{% endif %}>{{ choice.name }} ({{ choice.currency }})</option>
                                         {% endfor %}
                                     </select>
                                 </td>
-                                <td><input form="{{ formId }}" type="text" name="supplier_ref[new]" class="form-control form-control-sm" maxlength="255" aria-label="{{ 'Reference at the supplier'|trans }}"></td>
+                                <td><input form="{{ formId }}" type="text" name="supplier_ref[new]" value="{{ added.supplier_ref.new ?? '' }}" class="form-control form-control-sm" maxlength="255" aria-label="{{ 'Reference at the supplier'|trans }}"></td>
                                 {% if can_see_prices %}
-                                    <td><input form="{{ formId }}" type="text" inputmode="decimal" name="price[new]" class="form-control form-control-sm text-end" aria-label="{{ 'Purchase price excl. tax'|trans }}"{% if not can_write_prices %} disabled{% endif %}></td>
+                                    <td><input form="{{ formId }}" type="text" inputmode="decimal" name="price[new]" value="{{ added.price.new ?? '' }}" class="form-control form-control-sm text-end" aria-label="{{ 'Purchase price excl. tax'|trans }}"{% if not can_write_prices %} disabled{% endif %}></td>
                                 {% endif %}
-                                <td><input form="{{ formId }}" type="text" inputmode="decimal" name="pack_quantity[new]" class="form-control form-control-sm text-end" aria-label="{{ 'Pack'|trans }}"></td>
-                                <td><input form="{{ formId }}" type="text" inputmode="decimal" name="minimum_quantity[new]" class="form-control form-control-sm text-end" aria-label="{{ 'Minimum'|trans }}"></td>
-                                <td><input form="{{ formId }}" type="number" min="0" step="1" name="lead_time_days[new]" class="form-control form-control-sm text-end" aria-label="{{ 'Own lead time (days)'|trans }}"></td>
-                                <td><input form="{{ formId }}" type="checkbox" name="do_not_reorder[new]" value="1" class="form-check-input" aria-label="{{ 'Do not reorder'|trans }}"></td>
+                                <td><input form="{{ formId }}" type="text" inputmode="decimal" name="pack_quantity[new]" value="{{ added.pack_quantity.new ?? '' }}" class="form-control form-control-sm text-end" aria-label="{{ 'Pack'|trans }}"></td>
+                                <td><input form="{{ formId }}" type="text" inputmode="decimal" name="minimum_quantity[new]" value="{{ added.minimum_quantity.new ?? '' }}" class="form-control form-control-sm text-end" aria-label="{{ 'Minimum'|trans }}"></td>
+                                <td><input form="{{ formId }}" type="number" min="0" step="1" name="lead_time_days[new]" value="{{ added.lead_time_days.new ?? '' }}" class="form-control form-control-sm text-end" aria-label="{{ 'Own lead time (days)'|trans }}"></td>
+                                <td><input form="{{ formId }}" type="checkbox" name="do_not_reorder[new]" value="1"{% if added.do_not_reorder.new is defined %} checked{% endif %} class="form-check-input" aria-label="{{ 'Do not reorder'|trans }}"></td>
                                 <td class="text-end">
                                     <form id="{{ formId }}" method="post" action="{{ path('admin.product.supplier.save', { productId: product_id }) }}">
                                         <input type="hidden" name="_token" value="{{ token }}">

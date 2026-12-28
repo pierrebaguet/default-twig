@@ -21,6 +21,7 @@ use BackOfficeDefaultTwigBundle\Repository\CategoryRepository;
 use BackOfficeDefaultTwigBundle\Repository\ProductRepository;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFormAction;
+use BackOfficeDefaultTwigBundle\Service\Admin\RefusedSubmission;
 use BackOfficeDefaultTwigBundle\Service\Bundle\BundleCore;
 use BackOfficeDefaultTwigBundle\Service\Bundle\ProductBundleContext;
 use BackOfficeDefaultTwigBundle\Service\Catalog\CategoryListPresenter;
@@ -116,6 +117,7 @@ final class ProductController
         private readonly ProductBundleContext $bundle,
         private readonly MarginScreens $margins,
         private readonly EventDispatcherInterface $events,
+        private readonly RefusedSubmission $refused,
     ) {
     }
 
@@ -174,7 +176,7 @@ final class ProductController
             eventFactory: $this->createEvent(...),
             actionLabel: 'Product creation',
             successRoute: self::EDIT_ROUTE,
-            renderError: fn (): RedirectResponse => new RedirectResponse($this->urls->generate(self::LIST_ROUTE)),
+            renderError: fn (): Response => $this->refused->redisplay($request, $this->urls->generate(self::LIST_ROUTE)),
             describeForLog: $this->describeCreated(...),
             successParametersResolver: static fn (ProductCreateEvent $event): array => ['product_id' => (int) $event->getProduct()->getId()],
         );

@@ -25,6 +25,7 @@ use BackOfficeDefaultTwigBundle\Service\Admin\AdminFormAction;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFormErrorRenderer;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFormValidator;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminLogger;
+use BackOfficeDefaultTwigBundle\Service\Admin\RefusedSubmission;
 use BackOfficeDefaultTwigBundle\Service\Company\CompanyLinks;
 use BackOfficeDefaultTwigBundle\Service\Customer\CustomerFilterCatalog;
 use BackOfficeDefaultTwigBundle\Service\Customer\CustomerFilterPresenter;
@@ -114,6 +115,7 @@ final class CustomerController
         private readonly CompanyLinks $companyLinks,
         private readonly CompanyRepository $companies,
         private readonly PortfolioAccess $portfolio,
+        private readonly RefusedSubmission $refused,
     ) {
     }
 
@@ -308,7 +310,7 @@ final class CustomerController
             eventFactory: $this->createEvent(...),
             actionLabel: 'Customer creation',
             successRoute: self::EDIT_ROUTE,
-            renderError: fn (): RedirectResponse => new RedirectResponse($this->urls->generate(self::LIST_ROUTE)),
+            renderError: fn (): Response => $this->refused->redisplay($request, $this->urls->generate(self::LIST_ROUTE)),
             describeForLog: $this->describeCreated(...),
             successParametersResolver: $this->createdCustomerParameters(...),
         );

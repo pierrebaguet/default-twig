@@ -287,7 +287,7 @@ final class PriceListBackOfficeTest extends WebIntegrationTestCase
 
         $this->client->request('POST', self::LIST_URL.'/'.$list->getId().'/lines/add', ['_token' => $token, 'pse_ref' => 'L6H-1', 'min_quantity' => '5', 'price' => '9']);
         self::assertSame(1, PriceListItemQuery::create()->filterByPriceListId($list->getId())->count());
-        $this->client->followRedirect();
+        self::assertSame(422, $this->client->getResponse()->getStatusCode(), 'The refused screen is shown again with what was typed.');
         self::assertStringContainsString('already has a line for this sale element', (string) $this->client->getResponse()->getContent(), 'The refusal says why, instead of the failure of the unique index.');
 
         $this->client->request('POST', self::LIST_URL.'/'.$list->getId().'/lines/add', ['_token' => $token, 'pse_ref' => 'L6H-1', 'min_quantity' => '6', 'price' => '9']);
@@ -708,7 +708,6 @@ final class PriceListBackOfficeTest extends WebIntegrationTestCase
         $token = $this->sessionToken(self::LIST_URL.'/'.$list->getId().'?tab=lines');
 
         $this->client->request('POST', self::LIST_URL.'/'.$list->getId().'/lines/add-product', ['_token' => $token, 'product_ref' => 'PROD-PD-1', 'min_quantity' => '10', 'price' => '85']);
-        $this->client->followRedirect();
 
         self::assertStringContainsString('already exists for a combination of the product', (string) $this->client->getCrawler()->html());
         PriceListItemTableMap::clearInstancePool();
@@ -726,7 +725,6 @@ final class PriceListBackOfficeTest extends WebIntegrationTestCase
 
         foreach (['PROD-PR-1' => 'The product has no sale element.', 'NO-SUCH-PRODUCT' => 'No product has this reference.'] as $reference => $message) {
             $this->client->request('POST', self::LIST_URL.'/'.$list->getId().'/lines/add-product', ['_token' => $token, 'product_ref' => $reference, 'min_quantity' => '2', 'price' => '85']);
-            $this->client->followRedirect();
             self::assertStringContainsString($message, (string) $this->client->getCrawler()->html(), $reference);
         }
         $this->client->request('POST', self::LIST_URL.'/'.$list->getId().'/lines/add-product', ['_token' => $token, 'product_ref' => 'PROD-PR-1', 'min_quantity' => '2', 'price' => '85', 'discount_percent' => '10']);

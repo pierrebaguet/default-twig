@@ -92,6 +92,9 @@
         }) }}
     </div>
 
+{% if bo_refused_input(path('admin.catalog-price-rule.create')) is not null %}
+<div hidden data-controller="bo-auto-open-modal" data-bo-auto-open-modal-target-value="#catalog-price-rule-create-modal"></div>
+{% endif %}
     <div class="modal fade" id="catalog-price-rule-create-modal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-scrollable">
             {% form_theme create_form with bo_form_themes only %}

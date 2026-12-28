@@ -1,5 +1,8 @@
 {# Expects: create_form, available_categories, available_currencies, available_tax_rules; optional default_category_id #}
 {% set default_category_id = default_category_id|default(0) %}
+{% if bo_refused_input(path('admin.products.create')) is not null %}
+<div hidden data-controller="bo-auto-open-modal" data-bo-auto-open-modal-target-value="#product-create-modal"></div>
+{% endif %}
 <div class="modal fade" id="product-create-modal" tabindex="-1" aria-labelledby="product-create-modal-title" aria-hidden="true"
      data-controller="bo-price-preview"
      data-bo-price-preview-url-value="{{ path('admin.product.calculate-price') }}"
@@ -28,7 +31,7 @@
                             <select name="{{ create_form.default_category.vars.full_name }}" class="form-select" required>
                                 {% for cat in available_categories %}
                                     {% if cat.id > 0 %}
-                                        <option value="{{ cat.id }}" {% if cat.id == default_category_id %}selected{% endif %}>{{ cat.title }}</option>
+                                        <option value="{{ cat.id }}" {% if cat.id == (create_form.default_category.vars.value|default(default_category_id)) %}selected{% endif %}>{{ cat.title }}</option>
                                     {% endif %}
                                 {% endfor %}
                             </select>
@@ -49,7 +52,7 @@
                             {{ form_label(create_form.currency) }}
                             <select name="{{ create_form.currency.vars.full_name }}" class="form-select">
                                 {% for c in available_currencies %}
-                                    <option value="{{ c.id }}" {% if c.default %}selected{% endif %}>{{ c.name }}</option>
+                                    <option value="{{ c.id }}" {% if create_form.currency.vars.value ? c.id == create_form.currency.vars.value : c.default %}selected{% endif %}>{{ c.name }}</option>
                                 {% endfor %}
                             </select>
                             {% do create_form.currency.setRendered %}
@@ -58,7 +61,7 @@
                             {{ form_label(create_form.tax_rule) }}
                             <select name="{{ create_form.tax_rule.vars.full_name }}" class="form-select" data-bo-price-preview-target="taxRule">
                                 {% for t in available_tax_rules %}
-                                    <option value="{{ t.id }}">{{ t.title }}</option>
+                                    <option value="{{ t.id }}" {% if t.id == create_form.tax_rule.vars.value %}selected{% endif %}>{{ t.title }}</option>
                                 {% endfor %}
                             </select>
                             {% do create_form.tax_rule.setRendered %}

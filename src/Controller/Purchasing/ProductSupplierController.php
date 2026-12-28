@@ -120,7 +120,7 @@ final readonly class ProductSupplierController
             $link = $this->links->attach((int) $request->request->get('supplier_id', 0), $combinationId, SupplierInput::link($request, 'new', null, $mayWritePrice));
 
             return \sprintf('Supplier %d linked to combination %d', (int) $link->getSupplierId(), $combinationId);
-        });
+        }, keepInput: true);
     }
 
     #[Route('/{linkId}/copy', name: 'copy', methods: ['POST'], requirements: ['linkId' => '\d+'])]

@@ -18,12 +18,13 @@ use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\CurrencyQuery;
+use Thelia\Model\PriceList;
 use Thelia\Test\FixtureFactory;
 use Thelia\Test\WebIntegrationTestCase;
 use Thelia\Tests\Support\BackOffice\AdminSessionInjector;
 
 /**
- * A refused write of the company, supplier and trade terms screens shows the screen again
+ * A refused write shows its screen again
  * with what was typed, with a 422, instead of emptying the form.
  */
 final class RefusedSubmissionBackOfficeTest extends WebIntegrationTestCase
@@ -86,6 +87,66 @@ final class RefusedSubmissionBackOfficeTest extends WebIntegrationTestCase
         self::assertSame('bad code!', $page->filter('#trade-terms-create-code')->attr('value'));
         self::assertSame('Typed title', $page->filter('#trade-terms-create-title-input')->attr('value'));
         self::assertCount(1, $page->filter('[data-bo-auto-open-modal-target-value="#trade-terms-create-modal"]'));
+    }
+
+    public function testARefusedCustomerCreationKeepsWhatWasTyped(): void
+    {
+        $page = $this->submit('/admin/customers', '#customer-create-modal form', ['thelia_customer_create[firstname]' => 'Typed', 'thelia_customer_create[email]' => 'not-an-address']);
+
+        self::assertSame('Typed', $page->filter('#customer-create-modal input[name="thelia_customer_create[firstname]"]')->attr('value'));
+        self::assertSame('not-an-address', $page->filter('#customer-create-modal input[name="thelia_customer_create[email]"]')->attr('value'));
+        self::assertCount(1, $page->filter('[data-bo-auto-open-modal-target-value="#customer-create-modal"]'));
+    }
+
+    public function testARefusedProductCreationKeepsWhatWasTyped(): void
+    {
+        $factory = new FixtureFactory($this->getPropelConnection());
+        $factory->category();
+        $page = $this->submit('/admin/products', '#product-create-modal form', ['thelia_product_creation[ref]' => 'TYPED-REF', 'thelia_product_creation[title]' => '']);
+
+        self::assertSame('TYPED-REF', $page->filter('#product-create-modal input[name="thelia_product_creation[ref]"]')->attr('value'));
+        self::assertCount(1, $page->filter('[data-bo-auto-open-modal-target-value="#product-create-modal"]'));
+    }
+
+    public function testARefusedPriceListKeepsWhatWasTypedAndSoDoesARefusedLine(): void
+    {
+        $page = $this->submit('/admin/pricing/price-lists', '#price-list-create-modal form', ['thelia_price_list_creation[code]' => 'bad code!', 'thelia_price_list_creation[title]' => 'Typed list']);
+
+        self::assertSame('Typed list', $page->filter('input[name="thelia_price_list_creation[title]"]')->attr('value'));
+        self::assertCount(1, $page->filter('[data-bo-auto-open-modal-target-value="#price-list-create-modal"]'));
+
+        $list = (new PriceList())->setCode('typed-lines')->setCurrencyId((int) CurrencyQuery::create()->findOneByByDefault(1)?->getId())->setPriority(100)->setExclusive(0)->setActive(1);
+        $list->save($this->getPropelConnection());
+        $sheet = '/admin/pricing/price-lists/'.$list->getId();
+
+        $page = $this->post($sheet.'?tab=lines', $sheet.'/lines/add', ['pse_ref' => 'NOPE-REF', 'min_quantity' => '3', 'price' => '9']);
+
+        self::assertSame('NOPE-REF', $page->filter('#price-list-line-add-ref')->attr('value'));
+        self::assertSame('3', $page->filter('#price-list-line-add-quantity')->attr('value'));
+        self::assertSame('9', $page->filter('#price-list-line-add-price')->attr('value'));
+    }
+
+    public function testARefusedWebhookKeepsWhatWasTyped(): void
+    {
+        $page = $this->submit('/admin/configuration/webhooks', '#webhook-create-modal form', ['thelia_webhook_creation[title]' => 'Typed hook', 'thelia_webhook_creation[url]' => 'not an address']);
+
+        self::assertSame('Typed hook', $page->filter('input[name="thelia_webhook_creation[title]"]')->attr('value'));
+        self::assertSame('not an address', $page->filter('input[name="thelia_webhook_creation[url]"]')->attr('value'));
+    }
+
+    /**
+     * Submits a Symfony form of the screen and returns the page a refusal answers with.
+     *
+     * @param array<string, string> $values
+     */
+    private function submit(string $screen, string $selector, array $values): Crawler
+    {
+        $form = $this->client->request('GET', $screen)->filter($selector)->form();
+        $form->disableValidation();
+        $page = $this->client->submit($form, $values);
+        self::assertResponseStatusCodeSame(422);
+
+        return $page;
     }
 
     /**
