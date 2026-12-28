@@ -20,6 +20,8 @@ use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
 use Thelia\Domain\Company\CompanyFacade;
 use Thelia\Domain\Company\DTO\CompanyData;
+use Thelia\Domain\Sales\Service\PortfolioResolver;
+use Thelia\Domain\Sales\Service\SalesRepPortfolioService;
 use Thelia\Model\AdminLogQuery;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\Map\TradeTermsTableMap;
@@ -342,6 +344,33 @@ final class TradeTermsBackOfficeTest extends WebIntegrationTestCase
             ['POST', $base.'/assignments/companies/add', ['_token' => $token, 'company_id' => '1']],
             ['POST', $base.'/assignments/1/delete', ['_token' => $token]],
         ];
+    }
+
+    public function testASalesRepresentativeTouchesOnlyTheAssignmentsOfTheirPortfolio(): void
+    {
+        $set = $this->terms('portfolio');
+        $stranger = $this->factory->customer($this->factory->customerTitle());
+        $company = $this->getService(CompanyFacade::class)->create(new CompanyData(name: 'Out Of Reach'));
+        $assignment = (new \Thelia\Model\TradeTermsAssignment())->setTradeTermsId($set->getId())->setCustomerId($stranger->getId());
+        $assignment->save($this->getPropelConnection());
+
+        $rep = $this->factory->restrictedAdmin([
+            AdminResources::CUSTOMER_CREDIT => [AccessManager::VIEW, AccessManager::UPDATE],
+            AdminResources::CUSTOMER => [AccessManager::VIEW],
+            AdminResources::COMPANY => [AccessManager::VIEW],
+        ]);
+        $rep->eraseCredentials();
+        $this->getService(SalesRepPortfolioService::class)->markSalesRep((int) $rep->getId(), true);
+        $rep->setIsSalesRep(1);
+        $this->getService(PortfolioResolver::class)->reset();
+        $this->injector->setAdmin($rep);
+
+        $token = $this->sessionToken();
+        $base = self::LIST_URL.'/'.$set->getId().'/assignments';
+        $this->client->request('POST', $base.'/'.$assignment->getId().'/delete', ['_token' => $token]);
+        $this->client->request('POST', $base.'/companies/add', ['_token' => $token, 'company_id' => (string) $company->getId()]);
+
+        self::assertSame(1, TradeTermsAssignmentQuery::create()->filterByTradeTermsId($set->getId())->count(), 'Nothing was removed nor added.');
     }
 
     private function sessionToken(): string

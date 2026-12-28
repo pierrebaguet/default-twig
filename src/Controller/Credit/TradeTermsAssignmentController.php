@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Controller\Credit;
 
+use BackOfficeDefaultTwigBundle\Repository\CompanyRepository;
 use BackOfficeDefaultTwigBundle\Repository\TradeTermsRepository;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
 use BackOfficeDefaultTwigBundle\Service\Credit\CreditRefusedException;
@@ -50,6 +51,7 @@ final class TradeTermsAssignmentController
         private readonly UrlGeneratorInterface $urls,
         private readonly TranslatorInterface $translator,
         private readonly PortfolioAccess $portfolio,
+        private readonly CompanyRepository $companies,
     ) {
     }
 
@@ -93,6 +95,9 @@ final class TradeTermsAssignmentController
         $companyId = (int) $request->request->get('company_id', 0);
 
         return $this->write($trade_terms_id, $request, self::COMPANY_LABEL, 'Company added.', function (TradeTerms $terms) use ($companyId): string {
+            if (!$this->reachesCompany($companyId)) {
+                throw new CreditRefusedException($this->translator->trans('The company does not exist.'));
+            }
             $this->writer->assignCompany($terms, $companyId);
 
             return \sprintf('Trade terms %s assigned to the company %d', $terms->getCode(), $companyId);
@@ -103,12 +108,25 @@ final class TradeTermsAssignmentController
     public function delete(int $trade_terms_id, int $assignment_id, Request $request): Response
     {
         return $this->write($trade_terms_id, $request, self::REMOVAL_LABEL, 'Assignment removed.', function (TradeTerms $terms) use ($assignment_id): string {
-            $assignment = $this->sets->findAssignment((int) $terms->getId(), $assignment_id)
-                ?? throw new CreditRefusedException($this->translator->trans('This assignment does not exist.'));
+            $assignment = $this->sets->findAssignment((int) $terms->getId(), $assignment_id);
+            if (null === $assignment
+                || (null !== $assignment->getCustomerId() && !$this->portfolio->reaches((int) $assignment->getCustomerId()))
+                || (null !== $assignment->getCompanyId() && !$this->reachesCompany((int) $assignment->getCompanyId()))) {
+                throw new CreditRefusedException($this->translator->trans('This assignment does not exist.'));
+            }
             $this->writer->unassign($assignment);
 
             return \sprintf('Assignment %d of the trade terms %s removed', $assignment_id, $terms->getCode());
         });
+    }
+
+    /**
+     * A sales representative acts on a company through the buyers of their portfolio: one with
+     * none of them is out of their reach.
+     */
+    private function reachesCompany(int $companyId): bool
+    {
+        return !$this->portfolio->isRestricted() || $this->companies->countBuyers($companyId) > 0;
     }
 
     /**
