@@ -56,8 +56,8 @@ final readonly class SaleListPresenter
                 'id' => $id,
                 'title' => (string) $sale->getTitle(),
                 'label' => (string) $sale->getSaleLabel(),
-                'start_date' => $sale->getStartDate('Y-m-d'),
-                'end_date' => $sale->getEndDate('Y-m-d'),
+                'start_date' => self::day($sale->getStartDate(), $locale),
+                'end_date' => self::day($sale->getEndDate(), $locale),
                 'active' => (bool) $sale->getActive(),
                 // Both read off the row already loaded above: no extra query per line.
                 // A reserved sale down to zero customers is invisible to the whole shop,
@@ -75,6 +75,13 @@ final readonly class SaleListPresenter
         }
 
         return $rows;
+    }
+
+    private static function day(\DateTimeInterface|string|null $day, string $locale): ?string
+    {
+        return $day instanceof \DateTimeInterface
+            ? (string) (new \IntlDateFormatter($locale, \IntlDateFormatter::MEDIUM, \IntlDateFormatter::NONE))->format($day)
+            : null;
     }
 
     /**
