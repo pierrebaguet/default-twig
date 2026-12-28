@@ -455,7 +455,7 @@ final class ScheduledReportController
             'recipients' => \count($mailing->getRecipientList()),
             'enabled' => (bool) $mailing->getEnabled(),
             'toggle_url' => $mayRun ? $this->urls->generate('admin.scheduled-report.toggle', ['id' => $id]) : null,
-            'last_sent' => null === $lastSent ? $this->translator->trans('Never') : $lastSent->format('Y-m-d H:i'),
+            'last_sent' => null === $lastSent ? $this->translator->trans('Never') : (string) (new \IntlDateFormatter($locale, \IntlDateFormatter::MEDIUM, \IntlDateFormatter::SHORT))->format($lastSent),
             'pending' => $pending,
             '_actions' => [
                 ...($mayRun ? [

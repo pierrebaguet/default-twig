@@ -115,7 +115,7 @@ final class PriceListController
         );
 
         return new Response($this->twig->render(self::LIST_TEMPLATE, [
-            'rows' => $this->presenter->rows($result['rows']),
+            'rows' => $this->presenter->rows($result['rows'], $request->getLocale()),
             'total' => $result['total'],
             'current_page' => $result['page'],
             'last_page' => $result['lastPage'],

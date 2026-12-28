@@ -27,8 +27,6 @@ use Thelia\Core\Security\Resource\AdminResources;
  */
 final readonly class PriceListListPresenter
 {
-    private const DATE_FORMAT = 'Y-m-d H:i';
-
     public function __construct(
         private UrlGeneratorInterface $urls,
         private TranslatorInterface $translator,
@@ -41,11 +39,12 @@ final readonly class PriceListListPresenter
      *
      * @return list<array<string, mixed>>
      */
-    public function rows(array $lists): array
+    public function rows(array $lists, string $locale): array
     {
+        $dates = new \IntlDateFormatter($locale, \IntlDateFormatter::MEDIUM, \IntlDateFormatter::SHORT);
         $rows = [];
         foreach ($lists as $list) {
-            $rows[] = $this->row($list);
+            $rows[] = $this->row($list, $dates);
         }
 
         return $rows;
@@ -56,11 +55,11 @@ final readonly class PriceListListPresenter
      *
      * @return array<string, mixed>
      */
-    private function row(array $list): array
+    private function row(array $list, \IntlDateFormatter $dates): array
     {
         $id = (int) $list['id'];
-        $startsAt = $list['startsAt'] instanceof \DateTimeInterface ? $list['startsAt']->format(self::DATE_FORMAT) : null;
-        $endsAt = $list['endsAt'] instanceof \DateTimeInterface ? $list['endsAt']->format(self::DATE_FORMAT) : null;
+        $startsAt = $list['startsAt'] instanceof \DateTimeInterface ? (string) $dates->format($list['startsAt']) : null;
+        $endsAt = $list['endsAt'] instanceof \DateTimeInterface ? (string) $dates->format($list['endsAt']) : null;
 
         $actions = [
             new RowAction(
