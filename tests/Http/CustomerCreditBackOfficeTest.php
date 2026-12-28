@@ -160,9 +160,7 @@ final class CustomerCreditBackOfficeTest extends WebIntegrationTestCase
             $order = $this->order($customer, (string) $i);
         }
         foreach (range(1, 21) as $i) {
-            (new \Thelia\Model\OrderSettlement())->setOrderId($order->getId())->setAmount('0.01')
-                ->setPaidAt(new \DateTimeImmutable('2026-06-01'))->setMethod('transfer')->setAdminId(1)->setAdminLogin('admin')
-                ->save($this->getPropelConnection());
+            $this->settle($order, '0.01');
         }
 
         $page = $this->client->request('GET', $this->accountUrl($customer).'?orders_page=2&settlements_page=2');

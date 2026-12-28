@@ -707,6 +707,7 @@ final class SupplierOrderBackOfficeTest extends WebIntegrationTestCase
         self::assertSame(0, SupplierOrderReceptionQuery::create()->filterBySupplierOrderId($order->getId())->count());
 
         $this->client->request('POST', $url.'/settings', ['_token' => $token, 'expected_on' => '2027-03-04', 'updates_restock_date' => '0']);
+        $this->client->followRedirect();
         self::assertSame('2027-03-04', $this->reload($order)->getExpectedOn('Y-m-d'), 'a valid date is still written');
 
         $this->client->request('POST', $url.'/settings', ['_token' => $token, 'expected_on' => '', 'updates_restock_date' => '0']);

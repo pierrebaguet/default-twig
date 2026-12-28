@@ -80,7 +80,7 @@ final class LocalizedDatesBackOfficeTest extends WebIntegrationTestCase
     {
         (new AdminLog())->setAdminLogin('dates')->setAdminFirstname('-')->setAdminLastname('-')->setResource('admin.configuration')->setAction('VIEW')->setMessage('dated line')->setRequest('-')->save($this->getPropelConnection());
 
-        $results = $this->client->request('GET', '/admin/configuration/adminLogs?lang=fr_FR')->filter('[data-testid="admin-logs-results"]')->text();
+        $results = $this->client->request('POST', '/admin/configuration/adminLogs/logger?lang=fr_FR')->filter('[data-testid="admin-logs-results"]')->text();
 
         self::assertStringContainsString('dated line', $results);
         self::assertDoesNotMatchRegularExpression(self::ISO_DATE, $results);
