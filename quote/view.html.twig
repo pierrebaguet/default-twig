@@ -190,7 +190,7 @@
                                             <th scope="col" class="text-end">{{ 'Catalogue price'|trans }}</th>
                                             <th scope="col" class="text-end">{{ 'Proposed price'|trans }}</th>
                                             <th scope="col" class="text-end">{{ 'Total without taxes'|trans }}</th>
-                                            <th scope="col">{{ 'Requested by the buyer'|trans }}</th>
+                                            <th scope="col" class="ps-4">{{ 'Requested by the buyer'|trans }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -205,7 +205,7 @@
                                                 <td class="text-end" dir="ltr" data-testid="quote-line-catalog-price">{{ line.catalog_price }}</td>
                                                 <td class="text-end{{ line.discounted ? ' fw-semibold' : '' }}" dir="ltr" data-testid="quote-line-price">{{ line.price }}</td>
                                                 <td class="text-end" dir="ltr">{{ line.line_total }}</td>
-                                                <td data-testid="quote-line-request">
+                                                <td class="ps-4" data-testid="quote-line-request">
                                                     {% if line.request %}
                                                         {% if line.request.quantity is not null %}<div>{{ 'Quantity'|trans }}: {{ line.request.quantity }}</div>{% endif %}
                                                         {% if line.request.price is not null %}<div dir="ltr">{{ 'Price'|trans }}: {{ line.request.price }}</div>{% endif %}

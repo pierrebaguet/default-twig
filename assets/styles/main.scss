@@ -469,6 +469,64 @@ button.btn {
     }
 }
 
+// A table wider than its frame fades at the edge it scrolls to, and the fade leaves once the
+// end is reached: nothing else says that columns follow. A table that fits has no scroll
+// timeline, so it never fades; a browser without scroll timelines shows the table as before.
+// Left alone: the pinned actions, which already mark the edge, and the tables that open a menu
+// or a dialog, which the mask would cut.
+@property --bo-scroll-hint {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+
+@keyframes bo-scroll-hint {
+    from,
+    85% {
+        --bo-scroll-hint: 2.5rem;
+    }
+
+    to {
+        --bo-scroll-hint: 0px;
+    }
+}
+
+@supports (animation-timeline: scroll(self inline)) {
+    .table-responsive:not(:has(.datatable-sticky-actions, .dropdown-menu, .modal)) {
+        --bo-scroll-hint-side: right;
+        mask-image: linear-gradient(to var(--bo-scroll-hint-side), #000 calc(100% - var(--bo-scroll-hint)), transparent);
+        animation: bo-scroll-hint linear;
+        animation-timeline: scroll(self inline);
+    }
+
+    [dir="rtl"] .table-responsive {
+        --bo-scroll-hint-side: left;
+    }
+}
+
+// The message of an empty list stays in the part of the table on screen, over several lines,
+// instead of being centered on columns that are scrolled away.
+.bo-datatable__empty {
+    position: sticky;
+    inset-inline: 0;
+    width: fit-content;
+    max-width: calc(100vw - 4rem);
+    margin-inline: auto;
+    white-space: normal;
+}
+
+// A dense table laid edge to edge in a card lines up with the header of the card.
+.card > .table-responsive > .table-sm,
+.card > .card-body.p-0 > .table-sm {
+    > :not(caption) > tr > :first-child {
+        padding-inline-start: 1rem;
+    }
+
+    > :not(caption) > tr > :last-child {
+        padding-inline-end: 1rem;
+    }
+}
+
 // Detail row revealed on narrow viewports by the DataTable component's toggle button
 // (columns hidden below their visibleFrom breakpoint move here instead of off-screen).
 // Narrow the cell's own right padding, and the next column's left padding:

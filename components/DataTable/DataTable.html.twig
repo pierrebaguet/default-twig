@@ -183,7 +183,7 @@
                 {% else %}
                     <tr>
                         <td colspan="{{ colCount }}" class="text-center text-muted py-4" data-testid="datatable-{{ id }}-empty">
-                            {{ emptyMessage|default('No data'|trans) }}
+                            <div class="bo-datatable__empty">{{ emptyMessage|default('No data'|trans) }}</div>
                         </td>
                     </tr>
                 {% endfor %}
