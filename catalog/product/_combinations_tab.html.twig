@@ -184,6 +184,7 @@
                                        data-bo-pse-margin-price-selector-value="#{{ field_id }}-price"
                                        data-bo-pse-margin-sale-price-selector-value="#{{ field_id }}-sale-price"
                                        data-bo-pse-margin-onsale-selector-value="#{{ field_id }}-onsale"
+                                       data-bo-pse-margin-margin-label-value="{{ 'Margin'|trans }}"
                                        data-bo-pse-margin-markup-label-value="{{ 'Markup rate'|trans }}"
                                        data-bo-pse-margin-coefficient-label-value="{{ 'Coefficient'|trans }}"
                                        data-bo-pse-margin-markup-rate-error-value="{{ 'A markup rate must be below 100 %.'|trans }}"
@@ -916,7 +917,7 @@
     <small class="d-block text-muted text-end bo-combinations-grid__margin" title="{{ 'Margin excl. tax against the cost of the combination'|trans }}"
            data-bo-pse-margin-target="{{ target }}" data-testid="combinations-margin-{{ target == 'price' ? 'price' : 'sale-price' }}-{{ row_id }}">
         {%- if margin is not null -%}
-            {{ margin.amount|format_currency(currency) }}
+            {{ 'Margin'|trans }} {{ margin.amount|format_currency(currency) }}
             {%- if margin.markupRate is not null %} · {{ 'Markup rate'|trans }} {{ margin.markupRate|format_number({fraction_digit: 2}) }} %{% endif %}
             {%- if margin.coefficient is not null %} · {{ 'Coefficient'|trans }} {{ margin.coefficient|format_number({fraction_digit: 2}) }}{% endif %}
         {%- endif -%}
