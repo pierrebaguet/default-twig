@@ -364,6 +364,24 @@ public static function configureServices(ServicesConfigurator $servicesConfigura
 }
 ```
 
+#### Changing the number of the orders in their list
+
+The order list shows each order under its reference, or under its id when the configuration variable
+`order_list_shows_order_id` is `1`. A module that numbers its orders its own way decorates
+`BackOfficeDefaultTwigBundle\Service\Order\OrderListNumber`: whatever it returns is the text of the link to the order,
+and the full reference stays over the link whenever the two differ. Only the text of the link changes.
+
+```php
+#[AsDecorator(decorates: OrderListNumber::class)]
+final readonly class ShortOrderListNumber implements OrderListNumber
+{
+    public function of(Order $order): string
+    {
+        return ltrim(substr((string) $order->getRef(), 3), '0');
+    }
+}
+```
+
 ## Tests
 
 - **PHPStan**: `ddev exec composer phpstan` (baseline 60 errors).

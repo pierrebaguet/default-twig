@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Tests\Service\Order;
 
+use BackOfficeDefaultTwigBundle\Service\Order\OrderListNumber;
 use BackOfficeDefaultTwigBundle\Service\Order\OrderListRowPresenter;
 use BackOfficeDefaultTwigBundle\Tests\Support\QueryCounter;
 use Propel\Runtime\Connection\ConnectionWrapper;
@@ -26,6 +27,7 @@ use Thelia\Domain\Order\Service\PickingSlipPdfService;
 use Thelia\Domain\Order\UnpaidFollowup\UnpaidFollowupSettings;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\CountryQuery;
+use Thelia\Model\Order;
 use Thelia\Model\OrderProduct;
 use Thelia\Model\OrderProductAttributeCombination;
 use Thelia\Model\OrderStatus;
@@ -150,6 +152,24 @@ final class OrderListRowPresenterTest extends IntegrationTestCase
         self::assertSame((string) $order->getId(), $link->textContent);
         self::assertSame('ORD"<b>1', $link->getAttribute('title'));
         self::assertStringNotContainsString('<b>', $html);
+    }
+
+    public function testAModuleThatNumbersItsOrdersItsOwnWayIsListedUnderItsNumber(): void
+    {
+        $order = $this->factory->order($this->factory->customer($this->factory->customerTitle()));
+        $order->setRef('ORD000000155276')->save($this->getPropelConnection());
+        static::getContainer()->set(OrderListNumber::class, new class implements OrderListNumber {
+            public function of(Order $order): string
+            {
+                return '155276';
+            }
+        });
+        $presenter = static::getContainer()->get(OrderListRowPresenter::class);
+
+        $link = $this->orderLink($presenter->present($order, 'en_US')['order_html']);
+
+        self::assertSame('155276', $link->textContent);
+        self::assertSame('ORD000000155276', $link->getAttribute('title'));
     }
 
     public function testTheTotalComesFirstWithTheNumberOfLinesUnderneath(): void

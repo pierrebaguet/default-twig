@@ -27,7 +27,6 @@ use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
 use Thelia\Core\Security\SecurityContext;
 use Thelia\Domain\Order\Service\OrderStatusTransitionGuard;
-use Thelia\Model\ConfigQuery;
 use Thelia\Model\Module;
 use Thelia\Model\Order;
 use Thelia\Model\OrderStatus;
@@ -51,7 +50,7 @@ final readonly class OrderListRowPresenter
     private const TOOLTIP_MAX_LINES = 10;
 
     /** Configuration variable: 1 shows the order id in the list instead of its reference. */
-    public const SHOWS_ORDER_ID = 'order_list_shows_order_id';
+    public const SHOWS_ORDER_ID = ConfiguredOrderListNumber::SHOWS_ORDER_ID;
 
     public function __construct(
         private UrlGeneratorInterface $urls,
@@ -65,6 +64,7 @@ final readonly class OrderListRowPresenter
         private CountryStateProvider $countries,
         private OrderPickingSlipRenderer $pickingSlip,
         private UnpaidFollowupThreshold $unpaidThreshold,
+        private OrderListNumber $orderListNumber,
     ) {
     }
 
@@ -202,20 +202,21 @@ final readonly class OrderListRowPresenter
     }
 
     /**
-     * The reference of the order, linked to its sheet, with the date it was placed underneath.
-     * A shop that reads its orders by number shows the order id instead, the reference
-     * staying over the link.
+     * The number of the order, linked to its sheet, with the date it was placed underneath.
+     * The number is the reference unless the shop lists its orders otherwise (OrderListNumber):
+     * the reference then stays over the link.
      */
     private function renderOrder(Order $order, ?int $urgentAfterHours, string $href): string
     {
         $date = '<div class="text-muted small">'.$this->renderDate($order).'</div>';
         $ref = (string) $order->getRef();
-        $link = (bool) ConfigQuery::read(self::SHOWS_ORDER_ID, false)
+        $number = $this->orderListNumber->of($order);
+        $link = $number !== $ref
             ? \sprintf(
                 '<a href="%s" class="fw-semibold text-decoration-none" data-testid="bo-order-ref-link" title="%s">%s</a>',
                 htmlspecialchars($href),
                 htmlspecialchars($ref),
-                htmlspecialchars((string) $order->getId()),
+                htmlspecialchars($number),
             )
             : \sprintf(
                 '<a href="%s" class="fw-semibold text-decoration-none" data-testid="bo-order-ref-link">%s</a>',
