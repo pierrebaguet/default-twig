@@ -1509,4 +1509,5 @@ return [
     'Fully received' => 'התקבל במלואו',
     'Another product already uses the reference "%ref%": choose another one.' => 'מוצר אחר כבר משתמש במק"ט "%ref%": בחרו מק"ט אחר.',
     'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'לא ניתן לקרוא את התאריך: כתבו אותו בתבנית YYYY-MM-DD, ואם השעה חשובה הוסיפו HH:MM.',
+    'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'בסכום זה יש יותר ספרות עשרוניות ממה שהמטבע מאפשר (%count%): עגלו אותו ושמרו שוב.',
 ];

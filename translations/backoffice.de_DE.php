@@ -1816,4 +1816,5 @@ return [
     'Fully received' => 'Vollständig erhalten',
     'Another product already uses the reference "%ref%": choose another one.' => 'Die Referenz „%ref%“ wird bereits von einem anderen Produkt verwendet: Wählen Sie eine andere.',
     'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'Dieses Datum kann nicht gelesen werden: Schreiben Sie es als YYYY-MM-DD, gefolgt von HH:MM, wenn die Uhrzeit wichtig ist.',
+    'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Dieser Betrag hat mehr Nachkommastellen, als die Währung zulässt (%count%): Runden Sie ihn und speichern Sie erneut.',
 ];

@@ -1509,4 +1509,5 @@ return [
     'Fully received' => 'Úplne prijaté',
     'Another product already uses the reference "%ref%": choose another one.' => 'Referenciu „%ref%“ už používa iný produkt: zvoľte inú.',
     'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'Tento dátum sa nedá prečítať: zapíšte ho ako YYYY-MM-DD a ak záleží na čase, pridajte HH:MM.',
+    'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Táto suma má viac desatinných miest, než mena pripúšťa (%count%): zaokrúhlite ju a uložte znova.',
 ];

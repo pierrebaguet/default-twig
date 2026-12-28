@@ -1673,4 +1673,5 @@ return [
     'Fully received' => 'Получен полностью',
     'Another product already uses the reference "%ref%": choose another one.' => 'Артикул «%ref%» уже используется другим товаром: укажите другой.',
     'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'Не удаётся прочитать дату: запишите её в виде YYYY-MM-DD и, если важно время, добавьте HH:MM.',
+    'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'В этой сумме больше знаков после запятой, чем допускает валюта (%count%): округлите её и сохраните снова.',
 ];

@@ -1510,4 +1510,5 @@ return [
     'Fully received' => 'کاملاً دریافت شده',
     'Another product already uses the reference "%ref%": choose another one.' => 'محصول دیگری از مرجع «%ref%» استفاده می‌کند: مرجع دیگری انتخاب کنید.',
     'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'این تاریخ خوانده نمی‌شود: آن را به شکل YYYY-MM-DD بنویسید و اگر ساعت مهم است HH:MM را اضافه کنید.',
+    'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'این مبلغ رقم اعشار بیشتری از حد مجاز ارز (%count%) دارد: آن را گرد کنید و دوباره ذخیره کنید.',
 ];

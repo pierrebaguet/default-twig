@@ -1509,4 +1509,5 @@ return [
     'Fully received' => 'Παραλήφθηκε πλήρως',
     'Another product already uses the reference "%ref%": choose another one.' => 'Ένα άλλο προϊόν χρησιμοποιεί ήδη τον κωδικό «%ref%»: επιλέξτε άλλον.',
     'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'Η ημερομηνία δεν μπορεί να διαβαστεί: γράψτε την ως YYYY-MM-DD, ακολουθούμενη από HH:MM αν η ώρα έχει σημασία.',
+    'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Το ποσό έχει περισσότερα δεκαδικά από όσα δέχεται το νόμισμα (%count%): στρογγυλοποιήστε το και αποθηκεύστε ξανά.',
 ];

@@ -1509,4 +1509,5 @@ return [
     'Fully received' => 'Diterima seluruhnya',
     'Another product already uses the reference "%ref%": choose another one.' => 'Produk lain sudah memakai referensi "%ref%": pilih referensi lain.',
     'This date cannot be read: write it as YYYY-MM-DD, followed by HH:MM if the time matters.' => 'Tanggal ini tidak dapat dibaca: tulis dengan format YYYY-MM-DD, diikuti HH:MM jika jamnya penting.',
+    'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Jumlah ini memiliki desimal lebih banyak daripada yang diterima mata uang (%count%): bulatkan, lalu simpan lagi.',
 ];
