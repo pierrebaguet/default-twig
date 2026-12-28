@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Service\OrderReturn;
 
+use BackOfficeDefaultTwigBundle\Service\I18n\LocalizedDate;
 use BackOfficeDefaultTwigBundle\Service\Order\OrderAccess;
 use BackOfficeDefaultTwigBundle\Service\Sales\PortfolioAccess;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -52,7 +53,7 @@ final readonly class OrderReturnFilterPresenter
                 || $filters->search !== ''
                 || $filters->period !== OrderReturnFilters::PERIOD_ALL,
             'advanced_count' => $this->countAdvancedFilters($filters),
-            'active_chips' => $this->buildActiveChips($filters, $this->indexById($statuses)),
+            'active_chips' => $this->buildActiveChips($filters, $this->indexById($statuses), $locale),
             'clear_all_url' => $this->urls->generate(self::LIST_ROUTE),
 
             'status_options' => $statuses,
@@ -79,7 +80,7 @@ final readonly class OrderReturnFilterPresenter
      *
      * @return list<array{key: string, label: string, value: string, remove_url: string}>
      */
-    private function buildActiveChips(OrderReturnFilters $filters, array $statusIndex): array
+    private function buildActiveChips(OrderReturnFilters $filters, array $statusIndex, string $locale): array
     {
         $chips = [];
 
@@ -92,7 +93,7 @@ final readonly class OrderReturnFilterPresenter
             );
         }
 
-        $rangeLabel = $this->dateRangeLabel($filters->createdFrom, $filters->createdTo);
+        $rangeLabel = $this->dateRangeLabel($filters->createdFrom, $filters->createdTo, $locale);
         if ($rangeLabel !== '') {
             $chips[] = $this->chip(
                 $filters,
@@ -205,21 +206,21 @@ final readonly class OrderReturnFilterPresenter
         return $order !== null && $this->orderAccess->reaches($order) ? (string) $order->getRef() : '#'.$orderId;
     }
 
-    private function dateRangeLabel(?\DateTimeImmutable $from, ?\DateTimeImmutable $to): string
+    private function dateRangeLabel(?\DateTimeImmutable $from, ?\DateTimeImmutable $to, string $locale): string
     {
         if ($from === null && $to === null) {
             return '';
         }
 
         if ($from !== null && $to !== null) {
-            return $from->format('d/m/Y').' - '.$to->format('d/m/Y');
+            return LocalizedDate::day($from, $locale).' - '.LocalizedDate::day($to, $locale);
         }
 
         if ($from !== null) {
-            return $this->translator->trans('from %date%', ['%date%' => $from->format('d/m/Y')]);
+            return $this->translator->trans('from %date%', ['%date%' => LocalizedDate::day($from, $locale)]);
         }
 
-        return $this->translator->trans('until %date%', ['%date%' => $to->format('d/m/Y')]);
+        return $this->translator->trans('until %date%', ['%date%' => LocalizedDate::day($to, $locale)]);
     }
 
     private function countAdvancedFilters(OrderReturnFilters $filters): int

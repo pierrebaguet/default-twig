@@ -18,6 +18,7 @@ use BackOfficeDefaultTwigBundle\Repository\ModuleRepository;
 use BackOfficeDefaultTwigBundle\Repository\OrderRepository;
 use BackOfficeDefaultTwigBundle\Service\Customer\CustomerCell;
 use BackOfficeDefaultTwigBundle\Service\I18n\CountryStateProvider;
+use BackOfficeDefaultTwigBundle\Service\I18n\LocalizedDate;
 use BackOfficeDefaultTwigBundle\Service\I18n\MoneyFormatter;
 use BackOfficeDefaultTwigBundle\Service\Pdf\OrderPickingSlipRenderer;
 use BackOfficeDefaultTwigBundle\UiComponents\DataTable\RowAction;
@@ -166,6 +167,7 @@ final readonly class OrderListRowPresenter
                 $order,
                 $isUrgent ? $urgentAfterHours : null,
                 $this->urls->generate(self::DETAIL_ROUTE, ['order_id' => $orderId]),
+                $locale,
             ),
             'status' => (string) ($status?->getTitle() ?? '-'),
             // Carried by the selection checkbox, so the bulk toolbar can narrow its
@@ -206,9 +208,9 @@ final readonly class OrderListRowPresenter
      * The number is the reference unless the shop lists its orders otherwise (OrderListNumber):
      * the reference then stays over the link.
      */
-    private function renderOrder(Order $order, ?int $urgentAfterHours, string $href): string
+    private function renderOrder(Order $order, ?int $urgentAfterHours, string $href, string $locale): string
     {
-        $date = '<div class="text-muted small">'.$this->renderDate($order).'</div>';
+        $date = '<div class="text-muted small">'.$this->renderDate($order, $locale).'</div>';
         $ref = (string) $order->getRef();
         $number = $this->orderListNumber->of($order);
         $link = $number !== $ref
@@ -365,7 +367,7 @@ final readonly class OrderListRowPresenter
         );
     }
 
-    private function renderDate(Order $order): string
+    private function renderDate(Order $order, string $locale): string
     {
         $createdAt = $order->getCreatedAt();
         if ($createdAt === null) {
@@ -375,7 +377,7 @@ final readonly class OrderListRowPresenter
         return \sprintf(
             '<time datetime="%s">%s</time>',
             htmlspecialchars($createdAt->format(\DateTimeInterface::ATOM)),
-            htmlspecialchars($createdAt->format('d/m/Y H:i')),
+            htmlspecialchars(LocalizedDate::minute($createdAt, $locale)),
         );
     }
 

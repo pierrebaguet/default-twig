@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace BackOfficeDefaultTwigBundle\Service\Customer;
 
 use BackOfficeDefaultTwigBundle\Service\Company\CompanyLinks;
+use BackOfficeDefaultTwigBundle\Service\I18n\LocalizedDate;
 use BackOfficeDefaultTwigBundle\Service\I18n\MoneyFormatter;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -162,7 +163,7 @@ final readonly class CustomerFilterPresenter
             );
         }
 
-        $rangeLabel = $this->dateRangeLabel($filters->createdFrom, $filters->createdTo);
+        $rangeLabel = $this->dateRangeLabel($filters->createdFrom, $filters->createdTo, $locale);
         if ($rangeLabel !== '') {
             $chips[] = $this->chip(
                 $filters,
@@ -336,21 +337,21 @@ final readonly class CustomerFilterPresenter
         return $index;
     }
 
-    private function dateRangeLabel(?\DateTimeImmutable $from, ?\DateTimeImmutable $to): string
+    private function dateRangeLabel(?\DateTimeImmutable $from, ?\DateTimeImmutable $to, string $locale): string
     {
         if ($from === null && $to === null) {
             return '';
         }
 
         if ($from !== null && $to !== null) {
-            return $from->format('d/m/Y').' - '.$to->format('d/m/Y');
+            return LocalizedDate::day($from, $locale).' - '.LocalizedDate::day($to, $locale);
         }
 
         if ($from !== null) {
-            return $this->translator->trans('from %date%', ['%date%' => $from->format('d/m/Y')]);
+            return $this->translator->trans('from %date%', ['%date%' => LocalizedDate::day($from, $locale)]);
         }
 
-        return $this->translator->trans('until %date%', ['%date%' => $to->format('d/m/Y')]);
+        return $this->translator->trans('until %date%', ['%date%' => LocalizedDate::day($to, $locale)]);
     }
 
     private function amountRangeLabel(?float $min, ?float $max, string $locale): string

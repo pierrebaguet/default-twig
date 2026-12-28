@@ -411,12 +411,12 @@ final class SaleUnitAdminRestrictionTest extends WebIntegrationTestCase
         $this->actAs($this->limitedAdmin([$this->north], [AdminResources::CUSTOMER => [AccessManager::VIEW]]));
         $rows = $row();
         self::assertSame('1', trim($rows->filter('.bo-customer-orders')->text()));
-        self::assertSame('01/01/2026', trim($rows->filter('time div')->first()->text()), 'The last order is the last one of its units.');
+        self::assertSame('Jan 1, 2026', trim($rows->filter('time div')->first()->text()), 'The last order is the last one of its units.');
 
         $this->actAs($this->limitedAdmin([], [AdminResources::CUSTOMER => [AccessManager::VIEW]]));
         $rows = $row();
         self::assertSame('2', trim($rows->filter('.bo-customer-orders')->text()));
-        self::assertSame('01/02/2026', trim($rows->filter('time div')->first()->text()));
+        self::assertSame('Feb 1, 2026', trim($rows->filter('time div')->first()->text()));
     }
 
     public function testALimitedAdministratorSeesOnlyItsSaleUnitsAndCannotCreateOrDeleteOne(): void

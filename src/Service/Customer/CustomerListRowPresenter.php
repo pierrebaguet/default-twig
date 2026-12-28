@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Service\Customer;
 
+use BackOfficeDefaultTwigBundle\Service\I18n\LocalizedDate;
 use BackOfficeDefaultTwigBundle\Service\I18n\MoneyFormatter;
 use BackOfficeDefaultTwigBundle\Service\Tag\TagSwatch;
 use BackOfficeDefaultTwigBundle\UiComponents\DataTable\RowAction;
@@ -82,8 +83,8 @@ final readonly class CustomerListRowPresenter
             'sales_rep_html' => $this->renderSalesReps($salesReps),
             'orders_html' => $this->renderOrders($customerId, $orderCount),
             'total_spent_html' => $this->renderTotalSpent($totalSpent, $orderCount, $locale),
-            'last_order_html' => $this->renderLastOrder($lastOrderAt),
-            'created_html' => $this->renderCreatedAt($createdAt),
+            'last_order_html' => $this->renderLastOrder($lastOrderAt, $locale),
+            'created_html' => $this->renderCreatedAt($createdAt, $locale),
             'guest_html' => $this->renderGuest($customer->isGuest()),
             'tags_html' => $this->renderTags($tags),
             'firstname' => $firstname,
@@ -193,14 +194,14 @@ final readonly class CustomerListRowPresenter
         );
     }
 
-    private function renderLastOrder(?\DateTimeImmutable $lastOrderAt): string
+    private function renderLastOrder(?\DateTimeImmutable $lastOrderAt, string $locale): string
     {
         if ($lastOrderAt === null) {
             return '<span class="text-muted fst-italic">'.htmlspecialchars($this->translator->trans('Never')).'</span>';
         }
 
         $iso = $lastOrderAt->format(\DateTimeInterface::ATOM);
-        $display = $lastOrderAt->format('d/m/Y');
+        $display = LocalizedDate::day($lastOrderAt, $locale);
         $relative = $this->relativeTime($lastOrderAt);
 
         return \sprintf(
@@ -212,14 +213,14 @@ final readonly class CustomerListRowPresenter
         );
     }
 
-    private function renderCreatedAt(?\DateTimeInterface $createdAt): string
+    private function renderCreatedAt(?\DateTimeInterface $createdAt, string $locale): string
     {
         if ($createdAt === null) {
             return '<span class="text-muted">-</span>';
         }
 
         $iso = $createdAt->format(\DateTimeInterface::ATOM);
-        $display = $createdAt->format('d/m/Y');
+        $display = LocalizedDate::day($createdAt, $locale);
         $relative = $this->relativeTime($createdAt);
 
         return \sprintf(
