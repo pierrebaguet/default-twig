@@ -284,9 +284,10 @@ place, for these fields only. A copy of the whole tab that still names the field
 by place (`quantity[]`, `price[]`) saves nothing, and the page says so: read by combination, its stock and weight
 would be written empty.
 
-Two routes are gone: `admin.product.combination.defaut-price.update`, since a product without combination is saved
-by the route of the grid, and `admin.product.combination.quantity-rules.add-to-all`, since bulk edit fills the
-quantities of the ticked combinations. `QuantityRuleSubmission::fromFields()` went with the first one.
+Two routes are deprecated and kept for the modules that call them: `admin.product.combination.defaut-price.update`,
+since a product without combination is saved by the route of the grid, and
+`admin.product.combination.quantity-rules.add-to-all`, since bulk edit fills the quantities of the ticked combinations.
+`QuantityRuleSubmission::fromFields()` is gone.
 
 A product without combination is shown as a grid of one line, its default combination, saved by the same route as
 the grid; its reference follows the one of the product and cannot be typed. The hooks of the grid

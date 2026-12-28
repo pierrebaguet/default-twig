@@ -783,6 +783,80 @@ final class ProductAdvancedController
     }
 
     /**
+     * @deprecated since 2.0, post the fields of the grid to admin.product.combination.update
+     */
+    #[Route('/admin/product/default-price/update', name: 'admin.product.combination.defaut-price.update', methods: ['POST'])]
+    public function combinationDefaultPriceUpdate(Request $request, EventDispatcherInterface $events): Response
+    {
+        if ($denied = $this->denyGridWrite($request)) {
+            return $denied;
+        }
+
+        $form = $request->request;
+        $product = ProductQuery::create()->findPk((int) $form->get('product_id', 0));
+        if ($product === null) {
+            return new RedirectResponse($this->urls->generate('admin.products.default'));
+        }
+
+        $pseId = (int) $form->get('product_sale_element_id', 0);
+        if ($pseId <= 0) {
+            return new RedirectResponse($this->urls->generate(self::EDIT_ROUTE, ['product_id' => $product->getId(), 'current_tab' => 'pse']));
+        }
+
+        // The flat fields of the former form become the one line of the grid, then saved like it.
+        $posted = $form->all();
+        $line = [
+            '_token' => $posted['_token'],
+            'currency' => $posted['currency'] ?? $this->defaultCurrencyId(),
+            'tax_rule' => $posted['tax_rule'] ?? $product->getTaxRuleId(),
+            'use_exchange_rate' => $posted['use_exchange_rate'] ?? 0,
+            'default_pse' => $pseId,
+            'product_sale_element_id' => [$pseId],
+        ];
+        foreach (['reference', 'price', 'sale_price', 'weight', 'quantity', 'ean_code', 'mpn', 'manufacturer_brand_id', 'onsale', 'isnew', 'out_of_stock_policy', 'preorder_limit', 'restock_date', 'low_stock_threshold', 'min_quantity', 'quantity_step', 'quantity_decimals', 'unit_quantity', 'reference_unit_quantity', 'unit_code'] as $field) {
+            if (\array_key_exists($field, $posted)) {
+                $line[$field] = [$pseId => $posted[$field]];
+            }
+        }
+
+        return $this->saveGrid($request->duplicate(request: $line), $events, $product);
+    }
+
+    /**
+     * @deprecated since 2.0, the bulk edit of the grid fills the quantities of the ticked combinations
+     */
+    #[Route('/admin/product/combinations/quantity-rules/add-to-all', name: 'admin.product.combination.quantity-rules.add-to-all', methods: ['POST'])]
+    public function applyQuantityRulesToAll(Request $request, EventDispatcherInterface $events): Response
+    {
+        if ($denied = $this->denyGridWrite($request)) {
+            return $denied;
+        }
+
+        $form = $request->request;
+        $product = ProductQuery::create()->findPk((int) $form->get('product_id', 0));
+        if ($product === null) {
+            return new RedirectResponse($this->urls->generate('admin.products.default'));
+        }
+
+        $sourceId = (int) $form->get('quantity_rules_source', 0);
+        $source = ProductSaleElementsQuery::create()->filterByProductId((int) $product->getId())->filterById($sourceId)->findOne();
+        if ($source === null) {
+            return new RedirectResponse($this->urls->generate(self::EDIT_ROUTE, ['product_id' => $product->getId(), 'current_tab' => 'pse']));
+        }
+
+        try {
+            $rule = $this->quantityRules->fromGrid($form, $sourceId) ?? QuantityRule::fromProductSaleElements($source);
+        } catch (InvalidQuantityRuleException|UnreadableQuantityException|UnknownUnitCodeException $refusal) {
+            // Nothing is saved: the rules to spread are the very ones refused.
+            $this->identifierNotices->refusedRow((string) $source->getRef(), $refusal);
+
+            return new RedirectResponse($this->urls->generate(self::EDIT_ROUTE, ['product_id' => $product->getId(), 'current_tab' => 'pse']));
+        }
+
+        return $this->saveGrid($request, $events, $product, $rule);
+    }
+
+    /**
      * The grid writes what holds for every sale unit, with the right to update products,
      * and only with the token of the page, read from the body.
      */
@@ -814,7 +888,7 @@ final class ProductAdvancedController
         return $ids;
     }
 
-    private function saveGrid(Request $request, EventDispatcherInterface $events, Product $product): Response
+    private function saveGrid(Request $request, EventDispatcherInterface $events, Product $product, ?QuantityRule $ruleForEveryRow = null): Response
     {
         $form = $request->request;
         $productId = (int) $product->getId();
@@ -909,7 +983,7 @@ final class ProductAdvancedController
 
             // Rules the core cannot accept cost their own row only, like a refused code.
             try {
-                $quantityRule = $this->quantityRules->fromGrid($form, $pseId);
+                $quantityRule = $ruleForEveryRow ?? $this->quantityRules->fromGrid($form, $pseId);
             } catch (InvalidQuantityRuleException|UnreadableQuantityException|UnknownUnitCodeException $refusal) {
                 $this->identifierNotices->refusedRow($this->referenceOf($reference, $pseId), $refusal);
                 continue;

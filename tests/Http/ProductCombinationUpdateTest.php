@@ -612,7 +612,7 @@ final class ProductCombinationUpdateTest extends WebIntegrationTestCase
         self::assertCount(0, $one->filter('[data-testid="combinations-folds-toggle"]'), 'A product without combination has one fold: nothing to open in bulk.');
     }
 
-    public function testTheFormerAddressOfTheDefaultPriceIsGone(): void
+    public function testTheDeprecatedAddressOfTheDefaultPriceStillSavesItsFields(): void
     {
         $this->loginFullAdmin();
         [$product, $pse] = $this->productWithoutCombination();
@@ -621,11 +621,39 @@ final class ProductCombinationUpdateTest extends WebIntegrationTestCase
             '_token' => $this->tokenOf($product, 'combinations-form'),
             'product_id' => $product->getId(),
             'product_sale_element_id' => $pse->getId(),
+            'reference' => $pse->getRef(),
+            'tax_rule' => $product->getTaxRuleId(),
+            'quantity' => 43,
+            'weight' => 1.5,
+            'price' => 31,
+            'ean_code' => '',
+            'onsale' => '1',
+        ]);
+
+        self::assertSame(302, $this->client->getResponse()->getStatusCode());
+        $fresh = $this->freshSaleElement($pse);
+        self::assertSame(43.0, (float) $fresh->getQuantity());
+        self::assertSame(1.5, (float) $fresh->getWeight());
+        self::assertTrue((bool) $fresh->getIsDefault());
+        self::assertSame(1, (int) $fresh->getPromo());
+        $price = $this->storedPrice($pse);
+        self::assertSame(31.0, (float) $price->getPrice());
+        self::assertSame(20.0, (float) $price->getPromoPrice(), 'A sale price the form did not send keeps its stored value.');
+    }
+
+    public function testTheDeprecatedAddressOfTheDefaultPriceWantsTheToken(): void
+    {
+        $this->loginFullAdmin();
+        [$product, $pse] = $this->productWithoutCombination();
+
+        $this->client->request('POST', self::FORMER_DEFAULT_PRICE_URL, [
+            'product_id' => $product->getId(),
+            'product_sale_element_id' => $pse->getId(),
             'quantity' => 43,
             'price' => 0.01,
         ]);
 
-        self::assertSame(404, $this->client->getResponse()->getStatusCode());
+        self::assertSame(403, $this->client->getResponse()->getStatusCode());
         $this->assertCombinationUntouched($pse);
     }
 
