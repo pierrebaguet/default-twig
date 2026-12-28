@@ -124,6 +124,7 @@ final class OrderApprovalController
             'badges' => OrderApprovalListPresenter::badges(),
             'total' => OrderApprovalListPresenter::money($approval->totalAmount, $approval->currencyCode, $locale),
             'countries' => $this->repository->countryTitles($countryIds, $locale),
+            'module_titles' => $this->repository->moduleTitles([$approval->deliveryModuleCode, $approval->paymentModuleCode], $locale),
             'can_act' => $this->access->can(OrderApprovalDecisionGate::RESOURCE, AccessManager::UPDATE),
             'can_decide' => $approval->isDecidable(),
             'can_extend' => $this->repository->isStoredPending($approval->id),

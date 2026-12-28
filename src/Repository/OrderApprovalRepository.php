@@ -19,6 +19,7 @@ use Propel\Runtime\ActiveQuery\Criteria;
 use Thelia\Domain\OrderApproval\OrderApprovalStatus;
 use Thelia\Model\CountryQuery;
 use Thelia\Model\Map\OrderApprovalRequestTableMap;
+use Thelia\Model\ModuleQuery;
 use Thelia\Model\OrderApprovalRequestQuery;
 
 /**
@@ -97,6 +98,30 @@ final readonly class OrderApprovalRepository
         }
 
         return $choices;
+    }
+
+    /**
+     * @param list<string|null> $codes
+     *
+     * @return array<string, string> the title of each module by its code, in the language of the
+     *                               screen; a module without a title there is left out
+     */
+    public function moduleTitles(array $codes, string $locale): array
+    {
+        $codes = array_values(array_filter($codes));
+        if ([] === $codes) {
+            return [];
+        }
+
+        $titles = [];
+        foreach (ModuleQuery::create()->filterByCode($codes, Criteria::IN)->find() as $module) {
+            $title = (string) $module->setLocale($locale)->getTitle();
+            if ('' !== $title) {
+                $titles[(string) $module->getCode()] = $title;
+            }
+        }
+
+        return $titles;
     }
 
     /**
