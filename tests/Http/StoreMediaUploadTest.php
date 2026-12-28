@@ -19,6 +19,8 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface as ListenedDispat
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Thelia\Core\Security\AccessManager;
+use Thelia\Core\Security\Resource\AdminResources;
 use Thelia\Model\ConfigQuery;
 use Thelia\Test\FixtureFactory;
 use Thelia\Test\WebIntegrationTestCase;
@@ -238,6 +240,20 @@ final class StoreMediaUploadTest extends WebIntegrationTestCase
         self::assertSame(200, $response->getStatusCode());
         self::assertStringStartsWith('attachment', (string) $response->headers->get('Content-Disposition'));
         self::assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
+    }
+
+    public function testAProfileWithoutTheRightOnTheShopReadsItsNameRatherThanABrokenLogo(): void
+    {
+        $this->storeFile('logo_file', 'logo.png', $this->png());
+        $admin = (new FixtureFactory($this->getPropelConnection()))->restrictedAdmin([AdminResources::ORDER => [AccessManager::VIEW]]);
+        $admin->eraseCredentials();
+        $this->injector->setAdmin($admin);
+
+        $page = $this->client->request('GET', '/admin/orders');
+
+        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+        self::assertCount(0, $page->filter('[data-testid="bo-store-logo"]'));
+        self::assertCount(1, $page->filter('[data-testid="bo-store-name"]'));
     }
 
     /**
