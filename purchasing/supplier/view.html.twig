@@ -318,11 +318,12 @@
             id: 'supplier-delete-modal',
             title: 'Delete supplier',
             formAction: path('admin.supplier.delete', { id: supplier.id }),
+            message: 'Do you really want to delete this supplier? Its contacts, its closures and its links to the combinations are deleted with it. A supplier that was ordered from cannot be deleted: deactivate it instead.',
             testid: 'supplier-delete',
         } %}
             {% block body %}
                 <p class="fw-semibold">{{ supplier.name }}</p>
-                <p class="mb-0">{{ 'Do you really want to delete this supplier? Its contacts, its closures and its links to the combinations are deleted with it. A supplier that was ordered from cannot be deleted: deactivate it instead.'|trans }}</p>
+                <p class="mb-0">{{ message|trans }}</p>
                 {{ safe_hook('supplier.delete-form') }}
             {% endblock %}
         {% endcomponent %}
