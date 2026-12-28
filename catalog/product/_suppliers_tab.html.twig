@@ -71,7 +71,7 @@
                                 {% if can_see_prices %}
                                     <td class="text-end">
                                         <div class="input-group input-group-sm flex-nowrap bo-product-supplier-price">
-                                            <input form="{{ formId }}" type="text" inputmode="decimal" name="price[{{ link.id }}]" value="{{ link.price is null ? '' : link.price|number_format(6, '.', '')|trim('0', 'right')|trim('.', 'right') }}" class="form-control text-end" aria-label="{{ 'Purchase price excl. tax'|trans }}" data-testid="product-supplier-price"{% if not can_update or not can_write_prices %} disabled{% endif %}>
+                                            <input form="{{ formId }}" type="text" inputmode="decimal" name="price[{{ link.id }}]" value="{{ link.price|decimal_field }}" class="form-control text-end" aria-label="{{ 'Purchase price excl. tax'|trans }}" data-testid="product-supplier-price"{% if not can_update or not can_write_prices %} disabled{% endif %}>
                                             <span class="input-group-text">{{ link.currency }}</span>
                                         </div>
                                     </td>

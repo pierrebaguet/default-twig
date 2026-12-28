@@ -29,7 +29,7 @@
                     <span class="badge text-bg-secondary align-middle" data-testid="supplier-state">{{ 'Inactive'|trans }}</span>
                 {% endif %}
             </h1>
-            <div class="d-flex gap-2">
+            <div class="d-flex flex-wrap gap-2">
                 {% if order_count is not null %}
                     <a class="btn btn-outline-primary" href="{{ path('admin.supplier_order.list', { supplier_id: supplier.id }) }}" data-testid="supplier-orders-link"><i class="bi bi-truck" aria-hidden="true"></i> {{ 'Its orders (%count%)'|trans({ '%count%': order_count }) }}</a>
                 {% endif %}
@@ -144,11 +144,11 @@
                                 {% if can_see_prices %}
                                     <div class="col-md-4">
                                         <label class="form-label" for="supplier-minimum">{{ 'Minimum order excl. tax'|trans }}</label>
-                                        <input type="text" inputmode="decimal" name="minimum_order_amount" id="supplier-minimum" class="form-control" value="{{ input.minimum_order_amount ?? (supplier.minimumOrderAmount is null ? '' : supplier.minimumOrderAmount|number_format(2, '.', '')) }}"{{ disabled }}>
+                                        <input type="text" inputmode="decimal" name="minimum_order_amount" id="supplier-minimum" class="form-control" value="{{ input.minimum_order_amount ?? supplier.minimumOrderAmount|decimal_field }}"{{ disabled }}>
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label" for="supplier-free-shipping">{{ 'Free shipping from excl. tax'|trans }}</label>
-                                        <input type="text" inputmode="decimal" name="free_shipping_amount" id="supplier-free-shipping" class="form-control" value="{{ input.free_shipping_amount ?? (supplier.freeShippingAmount is null ? '' : supplier.freeShippingAmount|number_format(2, '.', '')) }}"{{ disabled }}>
+                                        <input type="text" inputmode="decimal" name="free_shipping_amount" id="supplier-free-shipping" class="form-control" value="{{ input.free_shipping_amount ?? supplier.freeShippingAmount|decimal_field }}"{{ disabled }}>
                                     </div>
                                 {% endif %}
                                 <div class="col-md-4">

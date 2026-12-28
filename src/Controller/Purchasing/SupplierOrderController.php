@@ -18,6 +18,7 @@ use BackOfficeDefaultTwigBundle\Repository\SupplierOrderRepository;
 use BackOfficeDefaultTwigBundle\Repository\SupplierRepository;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFlash;
+use BackOfficeDefaultTwigBundle\Service\I18n\DecimalField;
 use BackOfficeDefaultTwigBundle\Service\Purchasing\InvalidSupplierOrderInputException;
 use BackOfficeDefaultTwigBundle\Service\Purchasing\SupplierOrderPresenter;
 use BackOfficeDefaultTwigBundle\Service\Purchasing\SupplierOrderWriteGate;
@@ -198,7 +199,7 @@ final class SupplierOrderController
 
             $answer = ['notice' => $notice, 'quantity' => (float) $line->getQuantity()];
             if ($this->access->canView(SupplierOrderPresenter::PRICE_RESOURCE)) {
-                $answer['unit_price'] = null === $line->getUnitPrice() ? '' : rtrim(rtrim((string) $line->getUnitPrice(), '0'), '.');
+                $answer['unit_price'] = DecimalField::format($line->getUnitPrice(), $request->getLocale());
             }
 
             return [\sprintf('Line %d of supplier order %d saved', $lineId, $id), null, $answer];

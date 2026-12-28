@@ -19,7 +19,7 @@
 {% block content %}
     {% import _self as ui %}
     {% set editable = can_update and is_open %}
-    {% set state_variants = { draft: 'secondary', sent: 'primary', partially_received: 'info', received: 'success', closed: 'dark', cancelled: 'secondary' } %}
+    {% set state_variants = { draft: 'secondary', sent: 'info', partially_received: 'warning', received: 'success', closed: 'dark', cancelled: 'secondary' } %}
 
     <div class="container-fluid" data-testid="supplier-order-page"
          data-controller="bo-supplier-order"
@@ -183,7 +183,7 @@
                                     {% if show_prices %}
                                         <td class="text-end">
                                             {% if editable and can_edit_prices %}
-                                                <input type="text" inputmode="decimal" form="so-line-form-{{ line.id }}" name="unit_price" class="form-control form-control-sm text-end ms-auto" style="max-width: 8rem;" value="{{ line.unit_price }}" data-so-price data-action="input->bo-supplier-order#recompute change->bo-supplier-order#saveLine" data-testid="line-price" aria-label="{{ 'Unit price excl. tax'|trans }}">
+                                                <input type="text" inputmode="decimal" form="so-line-form-{{ line.id }}" name="unit_price" class="form-control form-control-sm text-end ms-auto" style="max-width: 8rem;" value="{{ line.unit_price|decimal_field }}" data-so-price data-action="input->bo-supplier-order#recompute change->bo-supplier-order#saveLine" data-testid="line-price" aria-label="{{ 'Unit price excl. tax'|trans }}">
                                             {% else %}
                                                 <span dir="ltr" data-so-fixed-price="{{ line.unit_price }}">{{ line.unit_price_label }}</span>
                                             {% endif %}
