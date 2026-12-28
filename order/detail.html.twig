@@ -739,7 +739,7 @@
                                 {% endif %}
                             </p>
                         {% endif %}
-                        {{ safe_hook('order-edit.delivery-module-bottom', { order_id: order.id, module: delivery.module_id, module_id: delivery.module_id }) }}
+                        {{ safe_hook('order-edit.delivery-module-bottom', { order_id: order.id, module_id: delivery.module_id }) }}
                     </div>
                 </div>
 
