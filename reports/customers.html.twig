@@ -20,9 +20,9 @@
     </nav>
 {% endblock %}
 
-{% macro cohort_shade(share) %}{% apply spaceless %}
-    {% if share >= 0.5 %}bg-primary bg-opacity-50{% elseif share >= 0.25 %}bg-primary bg-opacity-25{% elseif share > 0 %}bg-primary bg-opacity-10{% endif %}
-{% endapply %}{% endmacro %}
+{% macro cohort_shade(share) %}
+    {%- if share >= 0.5 %}bg-primary bg-opacity-50{% elseif share >= 0.25 %}bg-primary bg-opacity-25{% elseif share > 0 %}bg-primary bg-opacity-10{% endif -%}
+{% endmacro %}
 
 {% block content %}
     {% import _self as customers %}
