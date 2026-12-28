@@ -42,6 +42,7 @@ use Thelia\Domain\Purchasing\SupplierOrder\SupplierOrderService;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\Map\SupplierOrderLineTableMap;
 use Thelia\Model\Map\SupplierOrderTableMap;
+use Thelia\Model\SupplierOrderQuery;
 use Twig\Environment;
 
 /**
@@ -225,6 +226,9 @@ final class SupplierOrderController
             $expectedOn = $this->date($request->request->get('expected_on'));
             if (null !== $expectedOn) {
                 $this->service->setExpectedOn($id, $expectedOn);
+            } elseif ($request->request->has('expected_on') && null !== SupplierOrderQuery::create()->findPk($id)?->getExpectedOn()) {
+                // The core changes an expected date, it does not take it away: say so rather than "saved".
+                throw InvalidSupplierOrderInputException::expectedDateRemoval($id);
             }
             $this->service->setUpdatesRestockDate($id, '1' === (string) $request->request->get('updates_restock_date', '0'));
 

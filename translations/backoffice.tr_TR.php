@@ -1494,4 +1494,5 @@ return [
     'Without an account' => 'Hesapsız',
     'Sign-ins and passwords' => 'Oturum açma ve parolalar',
     'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.' => 'Son 50 müşteri ve seçili olanlar listelenir. Tüm müşterilerde aramak için en az 3 karakter yazın.',
+    'The expected date cannot be removed: enter another one.' => 'Beklenen tarih kaldırılamaz: başka bir tarih girin.',
 ];

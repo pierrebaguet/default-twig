@@ -1722,6 +1722,7 @@ return [
     'The request failed. Check your connection and try again.' => 'The request failed. Check your connection and try again.',
     'You are not allowed to link a supplier to a combination.' => 'You are not allowed to link a supplier to a combination.',
     'This is not a valid number.' => 'This is not a valid number.',
+    'The expected date cannot be removed: enter another one.' => 'The expected date cannot be removed: enter another one.',
     'This is not a valid date.' => 'This is not a valid date.',
     'This reception is no longer the last one: reload the page.' => 'This reception is no longer the last one: reload the page.',
     'The purchase order could not be produced.' => 'The purchase order could not be produced.',

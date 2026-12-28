@@ -1494,4 +1494,5 @@ return [
     'Without an account' => 'Fiók nélkül',
     'Sign-ins and passwords' => 'Bejelentkezések és jelszavak',
     'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.' => 'A legutóbbi 50 és a már kiválasztott vásárlók láthatók. Írjon be legalább 3 karaktert az összes vásárló közötti kereséshez.',
+    'The expected date cannot be removed: enter another one.' => 'A várt dátum nem törölhető: adjon meg egy másikat.',
 ];

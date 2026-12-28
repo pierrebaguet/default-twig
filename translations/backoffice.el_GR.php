@@ -1493,4 +1493,5 @@ return [
     'Without an account' => 'Χωρίς λογαριασμό',
     'Sign-ins and passwords' => 'Συνδέσεις και κωδικοί πρόσβασης',
     'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.' => 'Εμφανίζονται οι 50 πιο πρόσφατοι πελάτες και όσοι έχουν ήδη επιλεγεί. Πληκτρολογήστε τουλάχιστον 3 χαρακτήρες για αναζήτηση σε όλους τους πελάτες.',
+    'The expected date cannot be removed: enter another one.' => 'Η αναμενόμενη ημερομηνία δεν μπορεί να αφαιρεθεί: εισαγάγετε μια άλλη.',
 ];

@@ -1493,4 +1493,5 @@ return [
     'Without an account' => 'Tanpa akun',
     'Sign-ins and passwords' => 'Login dan kata sandi',
     'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.' => '50 pelanggan terbaru dan yang sudah dipilih ditampilkan. Ketik minimal 3 karakter untuk mencari di semua pelanggan.',
+    'The expected date cannot be removed: enter another one.' => 'Tanggal perkiraan tidak dapat dihapus: masukkan tanggal lain.',
 ];

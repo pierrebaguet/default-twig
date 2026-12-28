@@ -18,6 +18,7 @@ use BackOfficeDefaultTwigBundle\Tests\Support\DrivesStockReportScreen;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Model\OrderStatus;
 use Thelia\Model\Product;
+use Thelia\Test\Trait\RecordsSqlQueries;
 use Thelia\Test\WebIntegrationTestCase;
 
 /**
@@ -25,6 +26,8 @@ use Thelia\Test\WebIntegrationTestCase;
  */
 final class StockRotationReportTest extends WebIntegrationTestCase
 {
+    use RecordsSqlQueries;
+
     use DrivesStockReportScreen;
 
     private const VALUATION_URL = '/admin/reports/stock/valuation';
@@ -285,6 +288,23 @@ final class StockRotationReportTest extends WebIntegrationTestCase
         }
         self::assertSame([], array_diff($fixtures, $listed));
         self::assertSame(array_values(array_unique($listed)), $listed);
+    }
+
+    public function testEveryPagedStockListBreaksItsTiesOnTheCombination(): void
+    {
+        $this->product('ROT-TIE', 10.0, 1);
+
+        foreach ([self::ROTATION_URL => 't.id', '/admin/reports/stock/dormant' => 'pse.id', self::VALUATION_URL => 'pse.id'] as $url => $key) {
+            $sorted = array_filter(
+                $this->recordSqlQueries(function () use ($url): void { $this->assertPageRenders($url); }),
+                static fn (string $statement): bool => str_contains($statement, 'ORDER BY') && str_contains($statement, 'product_sale_elements pse') && str_contains($statement, 'LIMIT'),
+            );
+
+            self::assertNotSame([], $sorted, $url);
+            foreach ($sorted as $statement) {
+                self::assertStringContainsString($key.' LIMIT', $statement, 'Two combinations alike keep the same place from one page to the next.');
+            }
+        }
     }
 
     /**

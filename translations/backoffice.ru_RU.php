@@ -1657,4 +1657,5 @@ return [
     'Without an account' => 'Без учётной записи',
     'Sign-ins and passwords' => 'Входы и пароли',
     'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.' => 'Показаны 50 последних клиентов и уже выбранные. Введите не менее 3 символов для поиска по всем клиентам.',
+    'The expected date cannot be removed: enter another one.' => 'Ожидаемую дату нельзя удалить: укажите другую.',
 ];

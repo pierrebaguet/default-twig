@@ -1494,4 +1494,5 @@ return [
     'Without an account' => 'Sem conta',
     'Sign-ins and passwords' => 'Logins e senhas',
     'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.' => 'São listados os 50 clientes mais recentes e os já selecionados. Digite pelo menos 3 caracteres para pesquisar entre todos os clientes.',
+    'The expected date cannot be removed: enter another one.' => 'A data prevista não pode ser removida: informe outra.',
 ];

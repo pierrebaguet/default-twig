@@ -1657,4 +1657,5 @@ return [
     'Without an account' => 'Zonder account',
     'Sign-ins and passwords' => 'Aanmeldingen en wachtwoorden',
     'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.' => 'De 50 nieuwste en de al geselecteerde klanten worden getoond. Typ minstens 3 tekens om in alle klanten te zoeken.',
+    'The expected date cannot be removed: enter another one.' => 'De verwachte datum kan niet worden verwijderd: voer een andere in.',
 ];

@@ -4967,6 +4967,7 @@ return [
     'The request failed. Check your connection and try again.' => 'La requête a échoué. Vérifiez votre connexion et réessayez.',
     'You are not allowed to link a supplier to a combination.' => 'Vous n’avez pas le droit de lier un fournisseur à une déclinaison.',
     'This is not a valid number.' => 'Ce nombre n’est pas valide.',
+    'The expected date cannot be removed: enter another one.' => 'La date prévue ne peut pas être supprimée : saisissez-en une autre.',
     'This is not a valid date.' => 'Cette date n’est pas valide.',
     'This reception is no longer the last one: reload the page.' => 'Cette réception n’est plus la dernière : rechargez la page.',
     'The purchase order could not be produced.' => 'Le bon de commande n\'a pas pu être produit.',

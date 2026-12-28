@@ -1493,4 +1493,5 @@ return [
     'Without an account' => 'بدون حساب',
     'Sign-ins and passwords' => 'عمليات تسجيل الدخول وكلمات المرور',
     'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.' => 'تُعرض أحدث 50 عميلاً والعملاء المحددون مسبقاً. اكتب 3 أحرف على الأقل للبحث في جميع العملاء.',
+    'The expected date cannot be removed: enter another one.' => 'لا يمكن حذف التاريخ المتوقع: أدخل تاريخًا آخر.',
 ];

@@ -122,12 +122,12 @@ final readonly class StockReportProvider
             $rows = $this->valuationRows($currencyId, $locale, $offset, $method, $withoutCostOnly);
         } elseif (self::TAB_ROTATION === $tab) {
             $count = $this->scalar('SELECT COUNT(*) FROM ('.$this->rotationSql().') AS sub', $this->salesParameters($range, $locale));
-            $rows = $this->page($this->rotationSql().' ORDER BY rotation '.($descending ? 'DESC' : 'ASC').', sold DESC, ref', $this->salesParameters($range, $locale), $offset);
+            $rows = $this->page($this->rotationSql().' ORDER BY rotation '.($descending ? 'DESC' : 'ASC').', sold DESC, ref, t.id', $this->salesParameters($range, $locale), $offset);
         } else {
             $now = new \DateTimeImmutable();
             $dormantRange = new DateRange($now->modify('-'.$dormantDays.' days'), $now, DateRange::PRESET_CUSTOM);
             $count = $this->scalar('SELECT COUNT(*) FROM ('.$this->dormantSql($currencyId, $method).') AS sub', $this->salesParameters($dormantRange, $locale));
-            $rows = $this->page($this->dormantSql($currencyId, $method).' ORDER BY quantity DESC, ref', $this->salesParameters($dormantRange, $locale), $offset);
+            $rows = $this->page($this->dormantSql($currencyId, $method).' ORDER BY quantity DESC, ref, pse.id', $this->salesParameters($dormantRange, $locale), $offset);
         }
 
         // The totals and the number stay those of the whole stock; only the pages follow the filtered list.
@@ -243,7 +243,7 @@ final readonly class StockReportProvider
         $sql = 'SELECT pse.ref, p.id AS product_id, pi.title, pse.quantity, '.$unitValue.' AS unit_value,
                 '.self::fromCostSql($method).' AS from_cost, '.self::lineValueSql($unitValue).' AS value,
                 '.self::lineValueSql(self::unitValueSql(self::METHOD_SELLING)).' AS selling_value'
-            .$this->valuationFrom().($withoutCostOnly ? ' AND ('.self::costSql().') IS NULL' : '').' ORDER BY value DESC, pse.ref';
+            .$this->valuationFrom().($withoutCostOnly ? ' AND ('.self::costSql().') IS NULL' : '').' ORDER BY value DESC, pse.ref, pse.id';
 
         return $this->page($sql, [':currency' => $currencyId, ':locale' => $locale], $offset);
     }
@@ -311,7 +311,7 @@ final readonly class StockReportProvider
         return 'SELECT t.ref, t.product_id, pi.title, t.quantity, t.sold,
                 t.sold / NULLIF(t.quantity + t.sold / 2, 0) AS rotation
             FROM (
-                SELECT pse.ref, pse.product_id, pse.quantity, '.$this->soldSql('pse').' AS sold
+                SELECT pse.id, pse.ref, pse.product_id, pse.quantity, '.$this->soldSql('pse').' AS sold
                 FROM product_sale_elements pse
                 JOIN product p ON p.id = pse.product_id
                 WHERE p.virtual = 0 AND p.is_bundle = 0

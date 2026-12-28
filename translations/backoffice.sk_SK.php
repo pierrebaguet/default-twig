@@ -1493,4 +1493,5 @@ return [
     'Without an account' => 'Bez účtu',
     'Sign-ins and passwords' => 'Prihlásenia a heslá',
     'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.' => 'Zobrazuje sa 50 najnovších zákazníkov a už vybraní zákazníci. Na vyhľadávanie medzi všetkými zákazníkmi zadajte aspoň 3 znaky.',
+    'The expected date cannot be removed: enter another one.' => 'Očakávaný dátum nemožno odstrániť: zadajte iný.',
 ];

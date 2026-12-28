@@ -708,6 +708,12 @@ final class SupplierOrderBackOfficeTest extends WebIntegrationTestCase
 
         $this->client->request('POST', $url.'/settings', ['_token' => $token, 'expected_on' => '2027-03-04', 'updates_restock_date' => '0']);
         self::assertSame('2027-03-04', $this->reload($order)->getExpectedOn('Y-m-d'), 'a valid date is still written');
+
+        $this->client->request('POST', $url.'/settings', ['_token' => $token, 'expected_on' => '', 'updates_restock_date' => '0']);
+        $page = $this->client->getCrawler();
+        self::assertCount(0, $page->filter('[data-testid="bo-flash-success"]'), 'an emptied date is not announced as saved');
+        self::assertStringContainsString('cannot be removed', $page->filter('[data-testid="bo-flash-danger"]')->text());
+        self::assertSame('2027-03-04', $this->reload($order)->getExpectedOn('Y-m-d'));
     }
 
     public function testTheSupplierFilterOfTheListIsOnlyOfferedToWhoMayReadTheSuppliers(): void

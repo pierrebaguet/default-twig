@@ -1493,4 +1493,5 @@ return [
     'Without an account' => '无账户',
     'Sign-ins and passwords' => '登录与密码',
     'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.' => '列出最新的 50 位客户和已选客户。输入至少 3 个字符可搜索所有客户。',
+    'The expected date cannot be removed: enter another one.' => '无法删除预计日期：请输入另一个日期。',
 ];

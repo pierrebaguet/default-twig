@@ -528,7 +528,7 @@ final class QuoteBackOfficeTest extends WebIntegrationTestCase
         $quote = $this->aQuote($this->customer('Extend', 'Refused'), ['state' => 'quoted', 'validUntil' => $this->inDays(3)]);
         $token = $this->sessionToken();
 
-        foreach (['2020-01-01' => 'already past', 'next week' => 'not a valid date', '' => 'not a valid date'] as $day => $message) {
+        foreach (['2020-01-01' => 'already past', 'next week' => 'not a valid date', '2031-02-31' => 'not a valid date', '' => 'not a valid date'] as $day => $message) {
             $this->client->request('POST', self::LIST_URL.'/'.$quote->getId().'/extend', ['_token' => $token, 'valid_until' => (string) $day]);
 
             self::assertSame(302, $this->client->getResponse()->getStatusCode(), $day);
