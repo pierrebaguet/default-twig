@@ -1958,6 +1958,40 @@ $bo-sortable-sticky-state: inset 0 0 0 9999px var(--bs-table-bg-state, var(--bs-
     transition: transform 0.15s;
 }
 
+// Sales by category: a category folds its subcategories. The rows keep one grid whatever their
+// depth, so the figures stay in line; only the title is indented.
+.bo-sales-category {
+    &__summary {
+        display: block;
+        padding: .5rem 1rem;
+        cursor: pointer;
+
+        // Safari draws the marker by its own pseudo-element.
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+
+    &__title {
+        display: flex;
+        align-items: baseline;
+        gap: .375rem;
+        padding-inline-start: calc(var(--bo-depth, 0) * 1.25rem);
+    }
+
+    // As wide on a category without children, which has no chevron: the titles line up.
+    &__chevron {
+        flex: none;
+        width: 1em;
+        font-size: .75em;
+        transition: transform .15s ease;
+    }
+
+    &[open] > &__summary &__chevron {
+        transform: rotate(180deg);
+    }
+}
+
 .bo-ace-editor {
     border: 1px solid var(--bs-border-color, #dee2e6);
     border-radius: var(--bs-border-radius, 0.375rem);
