@@ -146,7 +146,7 @@
     },
 ] %}
 
-{% macro card(testid, url, title, description, icon, slug, link_id) %}
+{% macro card(testid, url, title, description, icon, slug, link_id = null) %}
     <div class="bo-settings__item">
         <a href="{{ url }}"{% if link_id %} id="{{ link_id }}"{% endif %} class="card h-100 text-decoration-none bo-settings__card" aria-labelledby="bo-settings-title-{{ slug }}" aria-describedby="bo-settings-desc-{{ slug }}"{% if testid %} data-testid="{{ testid }}"{% endif %}>
             <span class="card-body d-flex align-items-start gap-3">
