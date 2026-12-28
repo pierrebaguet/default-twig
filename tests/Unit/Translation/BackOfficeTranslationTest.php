@@ -50,25 +50,25 @@ final class BackOfficeTranslationTest extends TestCase
 
     /** The texts each catalogue lacks, as measured when it was last changed. */
     private const KNOWN_GAPS = [
-        'ar_SA' => 3242,
-        'cs_CZ' => 3087,
-        'de_DE' => 2963,
-        'el_GR' => 3242,
-        'es_ES' => 3015,
-        'fa_IR' => 3242,
-        'he_IL' => 3242,
-        'hu_HU' => 3242,
-        'id_ID' => 3242,
-        'it_IT' => 3015,
-        'nl_NL' => 3086,
-        'pl_PL' => 3242,
-        'pt_BR' => 3241,
-        'pt_PT' => 3241,
-        'ru_RU' => 3087,
-        'sk_SK' => 3242,
-        'tr_TR' => 3242,
-        'uk_UA' => 3242,
-        'zh_CN' => 3242,
+        'ar_SA' => 3240,
+        'cs_CZ' => 3085,
+        'de_DE' => 2961,
+        'el_GR' => 3240,
+        'es_ES' => 3013,
+        'fa_IR' => 3240,
+        'he_IL' => 3240,
+        'hu_HU' => 3240,
+        'id_ID' => 3240,
+        'it_IT' => 3013,
+        'nl_NL' => 3084,
+        'pl_PL' => 3240,
+        'pt_BR' => 3239,
+        'pt_PT' => 3239,
+        'ru_RU' => 3085,
+        'sk_SK' => 3240,
+        'tr_TR' => 3240,
+        'uk_UA' => 3240,
+        'zh_CN' => 3240,
     ];
 
     #[DataProvider('catalogues')]
@@ -305,6 +305,13 @@ final class BackOfficeTranslationTest extends TestCase
         yield 'the combinations of a supplier are combinations, as on the product sheet' => ['Supplier combinations', 'Combinaisons'];
         yield 'combinations on the product sheet' => ['Combinations', 'Combinaisons'];
         yield 'on promotion on the product sheet' => ['On promotion', 'En promotion'];
+        yield 'the due payments screen is titled like its menu entry' => ['Due payments', 'Échéances de paiement'];
+        yield 'the menu entry of the due payments' => ['Payment due dates', 'Échéances de paiement'];
+        yield 'the order approvals screen is titled like its menu entry' => ['Order approvals', 'Commandes à valider'];
+        yield 'the menu entry of the order approvals' => ['Orders to approve', 'Commandes à valider'];
+        yield 'the loyalty report is titled like its menu entry' => ['Customer loyalty', 'Fidélité clients'];
+        yield 'the menu entry of the loyalty report' => ['Loyalty', 'Fidélité clients'];
+        yield 'a supplier order is feminine' => ['Fully received', 'Entièrement reçue'];
     }
 
     /**

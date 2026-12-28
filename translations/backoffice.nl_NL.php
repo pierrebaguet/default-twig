@@ -1669,4 +1669,6 @@ return [
     'Remove the assignment' => 'Toewijzing verwijderen',
     'Do you really want to delete %name%?' => 'Wilt u %name% echt verwijderen?',
     'No article has a supplier to order from: attach one first.' => 'Geen enkel artikel heeft een leverancier om bij te bestellen: koppel er eerst een.',
+    'Count the products' => 'Producten tellen',
+    'Fully received' => 'Volledig ontvangen',
 ];

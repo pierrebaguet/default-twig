@@ -1505,4 +1505,6 @@ return [
     'Remove the assignment' => 'Usuń przypisanie',
     'Do you really want to delete %name%?' => 'Czy na pewno chcesz usunąć %name%?',
     'No article has a supplier to order from: attach one first.' => 'Żaden artykuł nie ma dostawcy, u którego można go zamówić: najpierw przypisz dostawcę.',
+    'Count the products' => 'Policz produkty',
+    'Fully received' => 'W pełni odebrane',
 ];

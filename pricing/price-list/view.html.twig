@@ -7,6 +7,7 @@
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ path('admin.home') }}">{{ 'Home'|trans }}</a></li>
+            <li class="breadcrumb-item">{{ 'Prices and promotions'|trans }}</li>
             <li class="breadcrumb-item"><a href="{{ path('admin.pricing.price_list.list') }}">{{ 'Price lists'|trans }}</a></li>
             <li class="breadcrumb-item active" aria-current="page">{{ price_list.title|default(price_list.code) }}</li>
         </ol>

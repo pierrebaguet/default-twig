@@ -60,7 +60,7 @@ final readonly class SupplierOrderPresenter
             'draft' => $this->translator->trans('Draft'),
             'sent' => $this->translator->trans('Sent'),
             'partially_received' => $this->translator->trans('Partially received'),
-            'received' => $this->translator->trans('Received'),
+            'received' => $this->translator->trans('Fully received'),
             'closed' => $this->translator->trans('Closed'),
             'cancelled' => $this->translator->trans('Cancelled'),
         ];

@@ -1505,4 +1505,6 @@ return [
     'Remove the assignment' => '移除分配',
     'Do you really want to delete %name%?' => '确定要删除 %name% 吗？',
     'No article has a supplier to order from: attach one first.' => '没有任何商品有可下单的供应商：请先关联一个。',
+    'Count the products' => '统计商品',
+    'Fully received' => '已全部收货',
 ];

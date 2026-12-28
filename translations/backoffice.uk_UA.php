@@ -1505,4 +1505,6 @@ return [
     'Remove the assignment' => 'Прибрати призначення',
     'Do you really want to delete %name%?' => 'Ви справді хочете видалити %name%?',
     'No article has a supplier to order from: attach one first.' => 'Жоден товар не має постачальника для замовлення: спершу прив\'яжіть його.',
+    'Count the products' => 'Порахувати товари',
+    'Fully received' => 'Отримано повністю',
 ];

@@ -1953,4 +1953,6 @@ return [
     'Remove the assignment' => 'Remove the assignment',
     'Do you really want to delete %name%?' => 'Do you really want to delete %name%?',
     'No article has a supplier to order from: attach one first.' => 'No article has a supplier to order from: attach one first.',
+    'Count the products' => 'Count the products',
+    'Fully received' => 'Fully received',
 ];

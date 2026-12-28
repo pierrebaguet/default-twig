@@ -1763,4 +1763,6 @@ return [
     'Remove the assignment' => 'Quitar la asignación',
     'Do you really want to delete %name%?' => '¿Realmente quiere eliminar %name%?',
     'No article has a supplier to order from: attach one first.' => 'Ningún artículo tiene un proveedor al que pedirlo: asocie uno primero.',
+    'Count the products' => 'Contar los productos',
+    'Fully received' => 'Recibido por completo',
 ];

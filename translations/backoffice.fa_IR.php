@@ -1506,4 +1506,6 @@ return [
     'Remove the assignment' => 'حذف تخصیص',
     'Do you really want to delete %name%?' => 'آیا واقعاً می‌خواهید %name% را حذف کنید؟',
     'No article has a supplier to order from: attach one first.' => 'هیچ کالایی تأمین‌کننده‌ای برای سفارش ندارد: ابتدا یکی را پیوند دهید.',
+    'Count the products' => 'شمارش محصولات',
+    'Fully received' => 'کاملاً دریافت شده',
 ];

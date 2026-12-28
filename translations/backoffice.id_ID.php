@@ -1505,4 +1505,6 @@ return [
     'Remove the assignment' => 'Hapus penetapan',
     'Do you really want to delete %name%?' => 'Apakah Anda yakin ingin menghapus %name%?',
     'No article has a supplier to order from: attach one first.' => 'Tidak ada artikel yang memiliki pemasok untuk dipesan: hubungkan pemasok terlebih dahulu.',
+    'Count the products' => 'Hitung produk',
+    'Fully received' => 'Diterima seluruhnya',
 ];

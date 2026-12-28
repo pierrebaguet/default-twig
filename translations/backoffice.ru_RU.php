@@ -1669,4 +1669,6 @@ return [
     'Remove the assignment' => 'Убрать назначение',
     'Do you really want to delete %name%?' => 'Вы действительно хотите удалить %name%?',
     'No article has a supplier to order from: attach one first.' => 'Ни у одного товара нет поставщика для заказа: сначала привяжите его.',
+    'Count the products' => 'Посчитать товары',
+    'Fully received' => 'Получен полностью',
 ];
