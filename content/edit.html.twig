@@ -220,6 +220,7 @@
                     <div class="card-body">
                         <h2 class="h5">{{ 'Folders this content also belongs to'|trans }}</h2>
                         <form action="{{ path('admin.content.additional-folder.add') }}" method="post" class="mb-3" data-testid="content-additional-folder-form">
+                            <input type="hidden" name="_token" value="{{ assignToken() }}">
                             <input type="hidden" name="content_id" value="{{ content.id }}">
                             <div class="input-group">
                                 <select name="additional_folder_id" class="form-select" data-testid="content-additional-folder-select">

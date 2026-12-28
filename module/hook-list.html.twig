@@ -132,6 +132,7 @@
                     {% if m.can_toggle %}
                         {% set active_html %}
                             <form method="post" action="{{ m.toggle_url }}" class="d-inline" data-testid="module-hook-toggle-form-{{ m.id }}">
+                                <input type="hidden" name="_token" value="{{ update_position_token }}">
                                 <div class="form-check form-switch d-inline-flex justify-content-center m-0">
                                     <input type="checkbox" class="form-check-input" {% if m.active %}checked{% endif %}
                                            data-action="change->bo-module-hooks#submitToggle"
@@ -150,11 +151,10 @@
                         'class_html': class_html,
                         'active_html': active_html,
                         'position': group.by_module ? '-' : m.position,
-                        '_row_attr': {
-                            'class': 'module-hook-row' ~ (not m.module_active ? ' opacity-50' : ''),
+                        '_row_class': 'module-hook-row' ~ (not m.module_active ? ' opacity-50' : ''),
+                        '_attrs': {
                             'data-module-id': m.module_id,
                             'data-active': (m.active and m.module_active and m.hook_active) ? '1' : '0',
-                            'data-testid': 'module-hook-row-' ~ m.id,
                         },
                         '_actions': [
                             row_action('edit', 'Edit'|trans, m.edit_url, null, null, null, {
