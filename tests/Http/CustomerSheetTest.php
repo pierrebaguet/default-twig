@@ -141,7 +141,7 @@ final class CustomerSheetTest extends WebIntegrationTestCase
 
         $this->injector->setAdmin($full);
         $crawler = $this->client->request('GET', $url);
-        self::assertCount(1, $crawler->filter('.bo-customer-total'), 'With the right on the orders the figures are listed.');
+        self::assertCount(1, $crawler->filter('tr[data-row-id] .bo-customer-total'), 'With the right on the orders the figures are listed.');
         self::assertCount(1, $crawler->filter('[name="min_total"]'));
 
         $this->injector->setAdmin($restricted);

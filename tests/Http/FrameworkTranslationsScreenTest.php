@@ -121,10 +121,10 @@ final class FrameworkTranslationsScreenTest extends WebIntegrationTestCase
 
     public function testTheMissingMessagesOfALanguageAreFlaggedAndCounted(): void
     {
-        $crawler = $this->screen('es_ES');
+        $crawler = $this->screen('cs_CZ');
 
         $missing = $crawler->filter('[data-testid="framework-translation-row"][data-missing="1"]')->count();
-        self::assertGreaterThan(300, $missing, 'Spanish lacks most of the Flexy texts.');
+        self::assertGreaterThan(300, $missing, 'Flexy ships no Czech texts.');
         self::assertSame((string) $missing, trim($crawler->filter('[data-testid="framework-translations-missing-count"]')->text()));
     }
 
