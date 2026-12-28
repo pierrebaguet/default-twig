@@ -418,8 +418,8 @@ final class CouponController
         $dateFormat = $this->defaultDateFormat();
         $postedExpiration = trim((string) ($data['expirationDate'] ?? ''));
         $postedStart = trim((string) ($data['startDate'] ?? ''));
-        $expiration = \DateTime::createFromFormat($dateFormat, $postedExpiration);
-        $start = $postedStart !== '' ? \DateTime::createFromFormat($dateFormat, $postedStart) : null;
+        $expiration = self::calendarDate($dateFormat, $postedExpiration);
+        $start = $postedStart !== '' ? self::calendarDate($dateFormat, $postedStart) : null;
 
         if ($postedExpiration !== '' && $expiration === false) {
             return $this->renderWithError($request, $coupon, $this->unreadableDateMessage(false, $dateFormat));
@@ -678,6 +678,18 @@ final class CouponController
         $defaultLang = LangQuery::create()->findOneByByDefault(1);
 
         return $defaultLang?->getLocale() ?? 'en_US';
+    }
+
+    /**
+     * False for a text that is not a date of the format, 31 February included: PHP reads it as
+     * a day of March, with a warning.
+     */
+    private static function calendarDate(string $format, string $typed): \DateTime|false
+    {
+        $date = \DateTime::createFromFormat($format, $typed);
+        $errors = \DateTime::getLastErrors();
+
+        return false === $errors || 0 === $errors['warning_count'] ? $date : false;
     }
 
     private function unreadableDateMessage(bool $startDate, string $dateFormat): string
