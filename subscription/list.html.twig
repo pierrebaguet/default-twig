@@ -4,8 +4,8 @@
 {% block body_testid %}subscription-list{% endblock %}
 
 {% block breadcrumb %}
-    <nav aria-label="breadcrumb" class="mb-1">
-        <ol class="breadcrumb mb-0">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ path('admin.home') }}">{{ 'Home'|trans }}</a></li>
             <li class="breadcrumb-item active" aria-current="page">{{ 'Subscriptions'|trans }}</li>
         </ol>
@@ -47,7 +47,7 @@
                     </select>
                 </div>
                 <div class="col-md-4 d-flex align-items-end gap-2">
-                    <button type="submit" class="btn btn-primary flex-grow-1" data-testid="subscription-search-submit">
+                    <button type="submit" class="btn btn-outline-primary flex-grow-1" data-testid="subscription-search-submit">
                         <i class="bi bi-funnel me-1" aria-hidden="true"></i>{{ 'Apply'|trans }}
                     </button>
                     <a href="{{ filters.clear_all_url }}" class="btn btn-outline-secondary" data-testid="subscription-reset">{{ 'Reset'|trans }}</a>

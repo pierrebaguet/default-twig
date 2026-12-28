@@ -55,8 +55,11 @@
                         <option value="0"{% if filters.active is same as(false) %} selected{% endif %}>{{ 'Suspended'|trans }}</option>
                     </select>
                 </div>
-                <div class="col-md-3 d-flex align-items-end">
-                    <button type="submit" class="btn btn-outline-primary w-100">{{ 'Filter'|trans }}</button>
+                <div class="col-md-auto d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-outline-primary flex-grow-1">{{ 'Filter'|trans }}</button>
+                    {% if filters.q or filters.active is not null %}
+                        <a href="{{ path('admin.company.list') }}" class="btn btn-outline-secondary" data-testid="companies-filter-reset">{{ 'Reset'|trans }}</a>
+                    {% endif %}
                 </div>
             </form>
 

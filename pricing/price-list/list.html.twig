@@ -82,8 +82,11 @@
                     <option value="0"{% if filters.exclusive is same as(false) %} selected{% endif %}>{{ 'No'|trans }}</option>
                 </select>
             </div>
-            <div class="col-md-2 d-flex align-items-end">
-                <button type="submit" class="btn btn-outline-primary w-100">{{ 'Filter'|trans }}</button>
+            <div class="col-md-auto d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-outline-primary flex-grow-1">{{ 'Filter'|trans }}</button>
+                {% if filters.q or filters.currency or filters.active is not null or filters.exclusive is not null %}
+                    <a href="{{ path('admin.pricing.price_list.list') }}" class="btn btn-outline-secondary" data-testid="price-lists-filter-reset">{{ 'Reset'|trans }}</a>
+                {% endif %}
             </div>
         </form>
 

@@ -46,8 +46,11 @@
                     {% endfor %}
                 </select>
             </div>
-            <div class="col-md-2 d-flex align-items-end">
-                <button type="submit" class="btn btn-outline-primary w-100">{{ 'Filter'|trans }}</button>
+            <div class="col-md-auto d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-outline-primary flex-grow-1">{{ 'Filter'|trans }}</button>
+                {% if current_subscription or current_event or current_status %}
+                    <a href="{{ path('admin.configuration.webhooks.deliveries') }}" class="btn btn-outline-secondary" data-testid="webhook-deliveries-filter-reset">{{ 'Reset'|trans }}</a>
+                {% endif %}
             </div>
         </form>
 

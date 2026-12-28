@@ -53,8 +53,11 @@
                     <label class="form-check-label" for="supplier-order-filter-late">{{ 'Late only'|trans }}</label>
                 </div>
             </div>
-            <div class="col-md-2 d-flex align-items-end">
-                <button type="submit" class="btn btn-outline-primary w-100">{{ 'Filter'|trans }}</button>
+            <div class="col-md-auto d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-outline-primary flex-grow-1">{{ 'Filter'|trans }}</button>
+                {% if filters.supplier_id or filters.state or filters.late %}
+                    <a href="{{ path('admin.supplier_order.list') }}" class="btn btn-outline-secondary" data-testid="supplier-orders-filter-reset">{{ 'Reset'|trans }}</a>
+                {% endif %}
             </div>
         </form>
 

@@ -396,6 +396,11 @@ input[type="color"].form-control {
     @extend .btn-outline-secondary;
 }
 
+// The button of a filter bar sits on the line of its fields: as high as they are.
+form[method="get"] .align-items-end > .btn:not(.btn-sm) {
+    --bs-btn-padding-y: #{$input-padding-y};
+}
+
 .btn {
     transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
 }

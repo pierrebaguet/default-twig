@@ -26,7 +26,7 @@
             {% endblock %}
         {% endembed %}
 
-        <form method="get" action="{{ path('admin.products.default') }}" class="bo-order-filters" data-testid="product-search-form">
+        <form method="get" action="{{ path('admin.products.default') }}" class="bo-order-filters mb-3" data-testid="product-search-form">
             <div class="row g-2 align-items-end">
                 <div class="col-md-5">
                     <label class="form-label" for="product-search-q">{{ 'Search'|trans }}</label>
@@ -44,7 +44,7 @@
                     </select>
                 </div>
                 <div class="col-md-3 d-flex align-items-end gap-2">
-                    <button type="submit" class="btn btn-primary flex-grow-1" data-testid="product-search-submit">
+                    <button type="submit" class="btn btn-outline-primary flex-grow-1" data-testid="product-search-submit">
                         <i class="bi bi-funnel me-1" aria-hidden="true"></i>{{ 'Apply'|trans }}
                     </button>
                     <a href="{{ filters.clear_all_url }}" class="btn btn-outline-secondary" data-testid="product-search-clear">{{ 'Reset'|trans }}</a>
