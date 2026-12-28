@@ -107,6 +107,8 @@ final class CompanyBuyerController
                 $periodLimit,
                 $period,
             );
+            // The buyer a sales representative creates is one of their customers.
+            $this->portfolio->adopt($customerId);
 
             return \sprintf('Customer %d created and attached to company %d', $customerId, $company_id);
         }, keepInput: true);

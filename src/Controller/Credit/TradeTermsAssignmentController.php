@@ -19,6 +19,7 @@ use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
 use BackOfficeDefaultTwigBundle\Service\Credit\CreditRefusedException;
 use BackOfficeDefaultTwigBundle\Service\Credit\CreditWriteGate;
 use BackOfficeDefaultTwigBundle\Service\Credit\TradeTermsWriter;
+use BackOfficeDefaultTwigBundle\Service\Sales\PortfolioAccess;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -48,6 +49,7 @@ final class TradeTermsAssignmentController
         private readonly CreditWriteGate $gate,
         private readonly UrlGeneratorInterface $urls,
         private readonly TranslatorInterface $translator,
+        private readonly PortfolioAccess $portfolio,
     ) {
     }
 
@@ -72,6 +74,10 @@ final class TradeTermsAssignmentController
         $customerId = (int) $request->request->get('customer_id', 0);
 
         return $this->write($trade_terms_id, $request, self::CUSTOMER_LABEL, 'Customer added.', function (TradeTerms $terms) use ($customerId): string {
+            // A customer out of the portfolio does not exist for a sales representative.
+            if (!$this->portfolio->reaches($customerId)) {
+                throw new CreditRefusedException($this->translator->trans('The customer does not exist.'));
+            }
             $this->writer->assignCustomer($terms, $customerId);
 
             return \sprintf('Trade terms %s assigned to the customer %d', $terms->getCode(), $customerId);

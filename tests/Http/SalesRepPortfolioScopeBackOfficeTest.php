@@ -29,9 +29,12 @@ use Thelia\Model\Company;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\Currency;
 use Thelia\Model\Customer;
+use Thelia\Model\CustomerQuery;
 use Thelia\Model\ExportQuery;
 use Thelia\Model\Order;
 use Thelia\Model\OrderApprovalRequest;
+use Thelia\Model\TradeTerms;
+use Thelia\Model\TradeTermsAssignmentQuery;
 use Thelia\Test\FixtureFactory;
 use Thelia\Test\Trait\RecordsSqlQueries;
 use Thelia\Test\WebIntegrationTestCase;
@@ -377,6 +380,38 @@ final class SalesRepPortfolioScopeBackOfficeTest extends WebIntegrationTestCase
         $crawler = $this->client->request('GET', '/admin/export');
         self::assertCount(1, $crawler->filter('[data-testid="bo-nav-reports"] a[href$="/admin/reports/conversion"]'));
         self::assertGreaterThan(0, $crawler->filter('a[href$="/admin/export/'.$funnel->getId().'"]')->count());
+    }
+
+    public function testARepresentativeAssignsTradeTermsInTheirPortfolioOnlyAndKeepsTheBuyerTheyCreate(): void
+    {
+        $terms = new TradeTerms();
+        $terms->setCode('rep-'.strtolower($this->word));
+        $terms->setLocale('en_US')->setTitle($this->word);
+        $terms->save($this->getPropelConnection());
+        $company = $this->getService(CompanyFacade::class)->create(new CompanyData(name: 'Buyers '.$this->word));
+
+        $rep = $this->factory->restrictedAdmin([
+            AdminResources::CUSTOMER => [AccessManager::VIEW, AccessManager::UPDATE, AccessManager::CREATE],
+            AdminResources::COMPANY => [AccessManager::VIEW, AccessManager::UPDATE],
+            AdminResources::CUSTOMER_CREDIT => [AccessManager::VIEW, AccessManager::UPDATE],
+            AdminResources::ORDER => [AccessManager::VIEW],
+        ]);
+        $rep->eraseCredentials();
+        $this->portfolios->markSalesRep((int) $rep->getId(), true);
+        $rep->setIsSalesRep(1);
+        $this->actAs($rep);
+        $token = $this->sessionToken();
+
+        $this->client->request('POST', '/admin/configuration/trade-terms/'.$terms->getId().'/assignments/customers/add', ['_token' => $token, 'customer_id' => $this->outside->getId()]);
+        self::assertSame(0, TradeTermsAssignmentQuery::create()->filterByTradeTermsId($terms->getId())->count(), 'A customer out of the portfolio takes no terms from the representative.');
+
+        $email = strtolower($this->word).'@buyers.test';
+        $this->client->request('POST', '/admin/companies/'.$company->getId().'/buyers/create', ['_token' => $token, 'firstname' => 'Nina', 'lastname' => 'New', 'email' => $email, 'role_code' => 'approver']);
+        $created = CustomerQuery::create()->findOneByEmail($email);
+        self::assertNotNull($created);
+        $this->getService(PortfolioResolver::class)->reset();
+        $this->client->request('GET', '/admin/customer/update?customer_id='.$created->getId());
+        self::assertSame(200, $this->client->getResponse()->getStatusCode(), 'The representative reaches the buyer they created.');
     }
 
     private function approvalOf(Customer $buyer, Company $company): OrderApprovalRequest
