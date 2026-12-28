@@ -43,7 +43,7 @@
                             <tr data-testid="company-role-row-{{ role.code }}">
                                 <td>{{ role.title }}{% if role.shipped %} <span class="badge text-bg-secondary">{{ 'Installed'|trans }}</span>{% endif %}</td>
                                 <td><code>{{ role.code }}</code></td>
-                                <td class="small">
+                                <td class="small text-wrap">
                                     {% for permission in role.permissions %}
                                         <span class="badge text-bg-light border">{{ (permission_labels[permission] ?? permission)|trans }}</span>
                                     {% endfor %}
