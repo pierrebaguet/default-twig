@@ -80,7 +80,7 @@ final class FrenchBackOfficeTextsTest extends WebIntegrationTestCase
         $page = (string) $this->client->getResponse()->getContent();
 
         self::assertStringContainsString('Définir comme adresse par défaut', $page);
-        self::assertStringContainsString('Définir cette adresse comme adresse par défaut de ce client ?', $page);
+        self::assertStringContainsString("Définir cette adresse comme adresse par défaut de ce client\u{00A0}?", $page);
         self::assertStringContainsString('Supprimer l&#039;adresse', $page);
     }
 

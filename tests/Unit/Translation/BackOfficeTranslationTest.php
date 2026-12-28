@@ -278,6 +278,16 @@ final class BackOfficeTranslationTest extends TestCase
     }
 
     /**
+     * With an ordinary space, a line may break right before the sign and start with it.
+     */
+    public function testNoFrenchTextLetsALineStartWithItsPunctuation(): void
+    {
+        $catalogue = require self::root().'/translations/backoffice.fr_FR.php';
+
+        self::assertSame([], preg_grep('/[^\s=>{|(] [:;?!»](?:[\s<"\'.,)&]|$)|« |\d %(?!\w)/u', $catalogue));
+    }
+
+    /**
      * @return iterable<string, array{string, string}>
      */
     public static function reviewedFrenchTexts(): iterable
@@ -290,13 +300,13 @@ final class BackOfficeTranslationTest extends TestCase
         yield 'attributes are called variations' => ['Attributes', 'Déclinaisons'];
         yield 'the source text is English' => ['Add an attribute value', 'Ajouter une valeur de déclinaison'];
         yield 'an accent' => ['Edit order address', 'Modifier l\'adresse de commande'];
-        yield 'a failed job is a task' => ['Delete this failed job? It can no longer be replayed.', 'Supprimer cette tâche en échec ? Elle ne pourra plus être rejouée.'];
+        yield 'a failed job is a task' => ['Delete this failed job? It can no longer be replayed.', "Supprimer cette tâche en échec\u{00A0}? Elle ne pourra plus être rejouée."];
         yield 'the end of the period of a log filter' => ['Started until', 'Commencé au plus tard le'];
         yield 'a sale is a promotion' => ['Customer groups this sale is reserved for', 'Groupes de clients auxquels cette promotion est réservée'];
         yield 'a free cart line' => ['Offered line', 'Offert'];
         yield 'the kind of relation stays' => ['Offered', 'Proposé'];
-        yield 'an export title' => ['Export: %name%', 'Export : %name%'];
-        yield 'an import title' => ['Import: %name%', 'Import : %name%'];
+        yield 'an export title' => ['Export: %name%', "Export\u{00A0}: %name%"];
+        yield 'an import title' => ['Import: %name%', "Import\u{00A0}: %name%"];
         yield 'the verb of a button stays' => ['Export', 'Exporter'];
         yield 'the name column of the exports' => ['Export name', 'Nom de l\'export'];
         yield 'the states are regions too' => ['States', 'États/régions'];
