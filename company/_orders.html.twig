@@ -19,7 +19,7 @@
                                 <td>{% if order.url %}<a href="{{ order.url }}">{{ order.ref }}</a>{% else %}{{ order.ref }}{% endif %}</td>
                                 <td>{{ order.createdAt ? order.createdAt|format_datetime('short', 'short') : '-' }}</td>
                                 <td>{{ order.placedBy ?? '-' }}</td>
-                                <td><span class="badge" style="background-color: {{ order.statusColor|e('css') }}">{{ order.status }}</span></td>
+                                <td><span class="badge" style="background-color: {{ order.statusColor }}; color: {{ contrast_text_color(order.statusColor) }};">{{ order.status }}</span></td>
                                 <td class="text-end" dir="ltr">{{ order.total }}</td>
                             </tr>
                         {% endfor %}

@@ -101,8 +101,8 @@
                         </div>
                         <div class="card-body">
                             <div class="row g-3">
-                                <div class="col-md-2">{{ form_row(form.title) }}</div>
-                                <div class="col-md-5">{{ form_row(form.firstname) }}</div>
+                                <div class="col-md-3">{{ form_row(form.title) }}</div>
+                                <div class="col-md-4">{{ form_row(form.firstname) }}</div>
                                 <div class="col-md-5">{{ form_row(form.lastname) }}</div>
                                 <div class="col-12">{{ form_row(form.email) }}</div>
                             </div>
@@ -458,7 +458,7 @@
                 'id': order.id,
                 'ref_html': '<a href="' ~ order.edit_url|e ~ '" class="link-primary text-decoration-none fw-medium">' ~ order.ref|e ~ '</a>',
                 'created_at': order.created_at ? order.created_at|format_datetime('medium', 'short') : '-',
-                'status_html': '<span class="badge" style="background-color: ' ~ order.status_color|e ~ ';">' ~ order.status_title|e ~ '</span>',
+                'status_html': '<span class="badge" style="background-color: ' ~ order.status_color|e ~ '; color: ' ~ contrast_text_color(order.status_color) ~ ';">' ~ order.status_title|e ~ '</span>',
                 'total': order.amount|format_currency(order.currency_code),
                 '_actions': [
                     row_action('view', 'View'|trans, order.edit_url),
