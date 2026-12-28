@@ -474,6 +474,21 @@ final class SupplierOrderBackOfficeTest extends WebIntegrationTestCase
         self::assertStringStartsWith('%PDF', (string) $this->client->getResponse()->getContent());
     }
 
+    public function testThePurchaseOrderIsRefusedWithoutTheRightOnPurchasePrices(): void
+    {
+        $supplier = $this->supplier('Blind pdf');
+        [$article] = $this->article($supplier, 'BLIND-PDF', price: '1');
+        $order = $this->draft($supplier, [$article]);
+        $this->injector->setAdmin($this->restrictedAdmin([AdminResources::SUPPLIER_ORDER => self::ALL]));
+
+        $crawler = $this->client->request('GET', self::LIST_URL.'/'.$order->getId());
+        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+        self::assertCount(0, $crawler->filter('[data-testid="supplier-order-pdf"]'), 'No link to a document full of purchase prices.');
+
+        $this->client->request('GET', self::LIST_URL.'/'.$order->getId().'/pdf');
+        self::assertSame(403, $this->client->getResponse()->getStatusCode());
+    }
+
     public function testWithoutTheSupplierOrderRightNothingIsShownOrWritten(): void
     {
         $supplier = $this->supplier('Rights');

@@ -51,7 +51,9 @@
                 </div>
             </div>
             <div class="d-flex flex-wrap gap-2" data-testid="supplier-order-actions">
-                <a class="btn btn-outline-secondary" href="{{ path('admin.supplier_order.pdf', { id: order_id }) }}" target="_blank" rel="noopener" data-testid="supplier-order-pdf"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> {{ 'Purchase order (PDF)'|trans }}</a>
+                {% if show_prices %}
+                    <a class="btn btn-outline-secondary" href="{{ path('admin.supplier_order.pdf', { id: order_id }) }}" target="_blank" rel="noopener" data-testid="supplier-order-pdf"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> {{ 'Purchase order (PDF)'|trans }}</a>
+                {% endif %}
                 {% if can_update and (is_draft or resend_needed) %}
                     <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#supplier-order-send-modal" data-testid="supplier-order-send-button"><i class="bi bi-send" aria-hidden="true"></i> {{ is_draft ? 'Send'|trans : 'Resend'|trans }}</button>
                     <form method="post" action="{{ path('admin.supplier_order.mark-sent', { id: order_id }) }}" class="d-inline">

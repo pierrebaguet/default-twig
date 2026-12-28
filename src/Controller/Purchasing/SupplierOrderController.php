@@ -353,6 +353,11 @@ final class SupplierOrderController
             return $denied;
         }
 
+        // The purchase order carries the purchase prices of its lines.
+        if ($denied = $this->access->check(SupplierOrderPresenter::PRICE_RESOURCE, [], AccessManager::VIEW)) {
+            return $denied;
+        }
+
         $order = $this->orders->find($id);
         if (null === $order) {
             return new RedirectResponse($this->urls->generate(self::LIST_ROUTE));
