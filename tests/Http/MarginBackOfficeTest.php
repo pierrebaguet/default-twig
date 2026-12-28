@@ -19,6 +19,8 @@ use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
 use Thelia\Domain\Catalog\Bundle\BundleCompositionService;
 use Thelia\Domain\Purchasing\Margin\MarginCalculator;
+use Thelia\Domain\Sales\Service\PortfolioResolver;
+use Thelia\Domain\Sales\Service\SalesRepPortfolioService;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\Currency;
 use Thelia\Model\Order;
@@ -188,6 +190,30 @@ final class MarginBackOfficeTest extends WebIntegrationTestCase
         $this->as([AdminResources::ORDER => self::ALL, AdminResources::EXPORT => self::ALL]);
         $this->client->request('GET', '/admin/reports/margin');
         self::assertSame(403, $this->client->getResponse()->getStatusCode());
+    }
+
+    public function testTheMarginReportOfASalesRepresentativeCountsTheirPortfolioOnly(): void
+    {
+        if ((new \ReflectionMethod(MarginCalculator::class, 'report'))->getNumberOfParameters() < 6) {
+            self::markTestSkipped('The margin report of this core takes no portfolio.');
+        }
+
+        $this->orderWithACost();
+        $url = '/admin/reports/margin?period=today&by=product';
+
+        $this->as([AdminResources::PURCHASE_PRICE => [AccessManager::VIEW]]);
+        self::assertStringContainsString('MARGIN-COSTED', $this->client->request('GET', $url)->filter('body')->text());
+
+        $rep = $this->factory->restrictedAdmin([AdminResources::PURCHASE_PRICE => [AccessManager::VIEW]]);
+        $this->getService(SalesRepPortfolioService::class)->markSalesRep((int) $rep->getId(), true);
+        $rep->setIsSalesRep(1);
+        $rep->eraseCredentials();
+        $this->getService(PortfolioResolver::class)->reset();
+        $this->injector->setAdmin($rep);
+
+        $page = $this->client->request('GET', $url)->filter('body')->text();
+        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+        self::assertStringNotContainsString('MARGIN-COSTED', $page, 'The order is of nobody in the portfolio.');
     }
 
     /**

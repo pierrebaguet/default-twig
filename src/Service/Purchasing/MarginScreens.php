@@ -19,6 +19,7 @@ use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
 use BackOfficeDefaultTwigBundle\Service\Bundle\BundleCore;
 use BackOfficeDefaultTwigBundle\Service\Dashboard\PeriodOptions;
 use BackOfficeDefaultTwigBundle\Service\Report\ReportScreen;
+use BackOfficeDefaultTwigBundle\Service\Sales\PortfolioAccess;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Core\Security\AccessManager;
@@ -62,6 +63,7 @@ final readonly class MarginScreens
         private ReportScreen $screen,
         private UrlGeneratorInterface $urls,
         private BundleCore $bundles,
+        private PortfolioAccess $portfolio,
     ) {
     }
 
@@ -104,7 +106,8 @@ final readonly class MarginScreens
     public function report(DateRange $range, string $grouping, string $locale): array
     {
         $by = MarginGrouping::from($grouping);
-        $rows = (new MarginCalculator())->report($range->from, $range->to, $by, $this->saleUnitScope->allowedSaleUnitIds(), $locale);
+        // By position: a core that predates the portfolio scope ignores one argument too many, not an unknown name.
+        $rows = (new MarginCalculator())->report($range->from, $range->to, $by, $this->saleUnitScope->allowedSaleUnitIds(), $locale, $this->portfolio->scopeAdminId());
         $kept = ['by' => $grouping];
 
         return [
