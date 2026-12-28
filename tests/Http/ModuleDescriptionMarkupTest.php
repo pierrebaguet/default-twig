@@ -28,7 +28,7 @@ use Thelia\Tests\Support\BackOffice\AdminSessionInjector;
  */
 final class ModuleDescriptionMarkupTest extends WebIntegrationTestCase
 {
-    private const DESCRIPTION = '<strong>Next day</strong> delivery<img src="x" onerror="window.typed=1"><script>window.typed=2</script>';
+    private const DESCRIPTION = '<h3>Carrier</h3><strong>Next day</strong> delivery<img src="x" onerror="window.typed=1"><script>window.typed=2</script>';
 
     private AdminSessionInjector $injector;
 
@@ -86,7 +86,7 @@ final class ModuleDescriptionMarkupTest extends WebIntegrationTestCase
         self::assertResponseStatusCodeSame(200);
         $html = (string) $this->client->getResponse()->getContent();
 
-        self::assertStringContainsString('<strong>Next day</strong> delivery', $html);
+        self::assertStringContainsString('Carrier<strong>Next day</strong> delivery', $html);
         self::assertStringNotContainsString('window.typed', $html);
     }
 }

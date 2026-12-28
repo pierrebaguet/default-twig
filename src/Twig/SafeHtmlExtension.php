@@ -54,6 +54,11 @@ final class SafeHtmlExtension extends AbstractExtension
             $config = $config->allowElement($element);
         }
 
+        // Not kept, but the text they hold is.
+        foreach (['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'section', 'article', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'small', 'font'] as $element) {
+            $config = $config->blockElement($element);
+        }
+
         return $config;
     }
 }

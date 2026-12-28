@@ -239,7 +239,7 @@
                         {% for folder in additional_folders %}
                             {% set rows = rows|merge([{
                                 'id': folder.id,
-                                'title_html': folder.title ~ (folder.is_default ? ' <span class="badge bg-secondary ms-2">' ~ 'Default folder'|trans ~ '</span>' : ''),
+                                'title_html': folder.title|e ~ (folder.is_default ? ' <span class="badge bg-secondary ms-2">' ~ 'Default folder'|trans ~ '</span>' : ''),
                                 '_actions': folder.is_default ? [] : [ row_action('delete', 'Delete'|trans, folder.delete_url, dataAttributes: { 'bo-post': '' }) ],
                             }]) %}
                         {% endfor %}
