@@ -1495,4 +1495,8 @@ return [
     'Sign-ins and passwords' => 'Bejelentkezések és jelszavak',
     'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.' => 'A legutóbbi 50 és a már kiválasztott vásárlók láthatók. Írjon be legalább 3 karaktert az összes vásárló közötti kereséshez.',
     'The expected date cannot be removed: enter another one.' => 'A várt dátum nem törölhető: adjon meg egy másikat.',
+    'Delete company' => 'Cég törlése',
+    'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'Biztosan törli ezt a céget? A vásárlói leválnak róla, a megosztott címei pedig személyes címekké válnak. Rendeléssel rendelkező cég nem törölhető: inkább függessze fel.',
+    'Delete trade terms' => 'Kereskedelmi feltételek törlése',
+    'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'Biztosan törli ezeket a kereskedelmi feltételeket? A csoportokhoz, vevőkhöz vagy cégekhez rendelt feltételek csak a saját adatlapjukon történő megerősítés után törlődnek.',
 ];

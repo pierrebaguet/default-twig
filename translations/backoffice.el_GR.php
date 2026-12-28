@@ -1494,4 +1494,8 @@ return [
     'Sign-ins and passwords' => 'Συνδέσεις και κωδικοί πρόσβασης',
     'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.' => 'Εμφανίζονται οι 50 πιο πρόσφατοι πελάτες και όσοι έχουν ήδη επιλεγεί. Πληκτρολογήστε τουλάχιστον 3 χαρακτήρες για αναζήτηση σε όλους τους πελάτες.',
     'The expected date cannot be removed: enter another one.' => 'Η αναμενόμενη ημερομηνία δεν μπορεί να αφαιρεθεί: εισαγάγετε μια άλλη.',
+    'Delete company' => 'Διαγραφή εταιρείας',
+    'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'Θέλετε πραγματικά να διαγράψετε αυτή την εταιρεία; Οι αγοραστές της αποσυνδέονται και οι διευθύνσεις που μοιραζόταν γίνονται προσωπικές. Μια εταιρεία με παραγγελίες δεν μπορεί να διαγραφεί: αναστείλετέ την.',
+    'Delete trade terms' => 'Διαγραφή εμπορικών όρων',
+    'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'Θέλετε πραγματικά να διαγράψετε αυτούς τους εμπορικούς όρους; Όροι που έχουν ανατεθεί σε ομάδες, πελάτες ή εταιρείες διαγράφονται μόνο μετά από επιβεβαίωση στη δική τους καρτέλα.',
 ];

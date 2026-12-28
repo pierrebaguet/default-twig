@@ -1495,4 +1495,8 @@ return [
     'Sign-ins and passwords' => 'Oturum açma ve parolalar',
     'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.' => 'Son 50 müşteri ve seçili olanlar listelenir. Tüm müşterilerde aramak için en az 3 karakter yazın.',
     'The expected date cannot be removed: enter another one.' => 'Beklenen tarih kaldırılamaz: başka bir tarih girin.',
+    'Delete company' => 'Şirketi sil',
+    'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'Bu şirketi gerçekten silmek istiyor musunuz? Alıcıları şirketten ayrılır ve paylaştığı adresler kişisel adres olur. Siparişi olan bir şirket silinemez: bunun yerine askıya alın.',
+    'Delete trade terms' => 'Ticari koşulları sil',
+    'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'Bu ticari koşulları gerçekten silmek istiyor musunuz? Gruplara, müşterilere veya şirketlere atanmış koşullar yalnızca kendi sayfalarında onaylandıktan sonra silinir.',
 ];

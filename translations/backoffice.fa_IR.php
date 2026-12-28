@@ -1495,4 +1495,8 @@ return [
     'Sign-ins and passwords' => 'ورودها و گذرواژه‌ها',
     'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.' => '۵۰ مشتری آخر و مشتریان انتخاب‌شده فهرست می‌شوند. برای جستجو در همه مشتریان دست‌کم ۳ نویسه وارد کنید.',
     'The expected date cannot be removed: enter another one.' => 'تاریخ مورد انتظار را نمی‌توان حذف کرد: تاریخ دیگری وارد کنید.',
+    'Delete company' => 'حذف شرکت',
+    'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'آیا واقعاً می‌خواهید این شرکت را حذف کنید؟ خریداران آن جدا می‌شوند و نشانی‌های اشتراکی آن شخصی می‌شوند. شرکتی که سفارش دارد حذف نمی‌شود: به‌جای آن تعلیقش کنید.',
+    'Delete trade terms' => 'حذف شرایط تجاری',
+    'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'آیا واقعاً می‌خواهید این شرایط تجاری را حذف کنید؟ شرایطی که به گروه‌ها، مشتریان یا شرکت‌ها اختصاص داده شده‌اند فقط پس از تأیید در برگه خودشان حذف می‌شوند.',
 ];

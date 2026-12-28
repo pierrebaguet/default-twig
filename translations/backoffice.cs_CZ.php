@@ -1657,4 +1657,8 @@ return [
     'Sign-ins and passwords' => 'Přihlášení a hesla',
     'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.' => 'Zobrazuje se 50 nejnovějších zákazníků a již vybraní zákazníci. Pro hledání mezi všemi zákazníky zadejte alespoň 3 znaky.',
     'The expected date cannot be removed: enter another one.' => 'Očekávané datum nelze odstranit: zadejte jiné.',
+    'Delete company' => 'Smazat společnost',
+    'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'Opravdu chcete tuto společnost smazat? Její nákupčí od ní budou odpojeni a adresy, které sdílela, se stanou osobními. Společnost s objednávkami nelze smazat: pozastavte ji.',
+    'Delete trade terms' => 'Smazat obchodní podmínky',
+    'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'Opravdu chcete tyto obchodní podmínky smazat? Podmínky přiřazené skupinám, zákazníkům nebo společnostem se smažou až po potvrzení na jejich vlastní kartě.',
 ];

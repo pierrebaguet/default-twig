@@ -1495,4 +1495,8 @@ return [
     'Sign-ins and passwords' => 'Logins e senhas',
     'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.' => 'São listados os 50 clientes mais recentes e os já selecionados. Digite pelo menos 3 caracteres para pesquisar entre todos os clientes.',
     'The expected date cannot be removed: enter another one.' => 'A data prevista não pode ser removida: informe outra.',
+    'Delete company' => 'Excluir a empresa',
+    'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'Deseja realmente excluir esta empresa? Seus compradores são desvinculados e os endereços que ela compartilhava se tornam pessoais. Uma empresa com pedidos não pode ser excluída: suspenda-a.',
+    'Delete trade terms' => 'Excluir as condições comerciais',
+    'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'Deseja realmente excluir estas condições comerciais? As atribuídas a grupos, clientes ou empresas só são excluídas após confirmação na própria ficha.',
 ];

@@ -1658,4 +1658,8 @@ return [
     'Sign-ins and passwords' => 'Входы и пароли',
     'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.' => 'Показаны 50 последних клиентов и уже выбранные. Введите не менее 3 символов для поиска по всем клиентам.',
     'The expected date cannot be removed: enter another one.' => 'Ожидаемую дату нельзя удалить: укажите другую.',
+    'Delete company' => 'Удалить компанию',
+    'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'Вы действительно хотите удалить эту компанию? Её покупатели будут откреплены, а общие адреса станут личными. Компанию с заказами удалить нельзя: приостановите её.',
+    'Delete trade terms' => 'Удалить торговые условия',
+    'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'Вы действительно хотите удалить эти торговые условия? Условия, назначенные группам, клиентам или компаниям, удаляются только после подтверждения в их карточке.',
 ];

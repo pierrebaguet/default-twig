@@ -1494,4 +1494,8 @@ return [
     'Sign-ins and passwords' => '登录与密码',
     'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.' => '列出最新的 50 位客户和已选客户。输入至少 3 个字符可搜索所有客户。',
     'The expected date cannot be removed: enter another one.' => '无法删除预计日期：请输入另一个日期。',
+    'Delete company' => '删除公司',
+    'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => '确定要删除此公司吗？其采购人员将被解除关联，共享的地址将变为个人地址。有订单的公司无法删除：请改为暂停。',
+    'Delete trade terms' => '删除贸易条件',
+    'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => '确定要删除这些贸易条件吗？已分配给客户组、客户或公司的条件，需在其详情页确认后才会删除。',
 ];

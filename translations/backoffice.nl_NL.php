@@ -1658,4 +1658,8 @@ return [
     'Sign-ins and passwords' => 'Aanmeldingen en wachtwoorden',
     'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.' => 'De 50 nieuwste en de al geselecteerde klanten worden getoond. Typ minstens 3 tekens om in alle klanten te zoeken.',
     'The expected date cannot be removed: enter another one.' => 'De verwachte datum kan niet worden verwijderd: voer een andere in.',
+    'Delete company' => 'Bedrijf verwijderen',
+    'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'Wilt u dit bedrijf echt verwijderen? De inkopers worden ervan losgekoppeld en de gedeelde adressen worden persoonlijk. Een bedrijf met bestellingen kan niet worden verwijderd: schort het in plaats daarvan op.',
+    'Delete trade terms' => 'Handelsvoorwaarden verwijderen',
+    'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'Wilt u deze handelsvoorwaarden echt verwijderen? Voorwaarden die aan groepen, klanten of bedrijven zijn toegewezen, worden pas verwijderd na bevestiging op hun eigen blad.',
 ];

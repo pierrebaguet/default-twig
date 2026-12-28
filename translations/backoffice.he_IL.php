@@ -1494,4 +1494,8 @@ return [
     'Sign-ins and passwords' => 'כניסות וסיסמאות',
     'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.' => 'מוצגים 50 הלקוחות האחרונים והלקוחות שכבר נבחרו. הקלידו לפחות 3 תווים כדי לחפש בכל הלקוחות.',
     'The expected date cannot be removed: enter another one.' => 'לא ניתן להסיר את התאריך הצפוי: הזינו תאריך אחר.',
+    'Delete company' => 'מחיקת החברה',
+    'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'האם באמת למחוק את החברה? הקונים שלה ינותקו ממנה והכתובות ששיתפה יהפכו לאישיות. לא ניתן למחוק חברה שיש לה הזמנות: השעו אותה במקום זאת.',
+    'Delete trade terms' => 'מחיקת תנאי המסחר',
+    'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'האם באמת למחוק את תנאי המסחר האלה? תנאים שהוקצו לקבוצות, ללקוחות או לחברות נמחקים רק לאחר אישור בדף שלהם.',
 ];

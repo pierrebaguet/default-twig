@@ -5436,4 +5436,8 @@ return [
     'Cancellation: choose days or hours.' => 'Annulation : choisissez jours ou heures.',
     'Cancellation: the delay is a whole number, from 1 hour to %max% hours (365 days).' => 'Annulation : le délai est un nombre entier, de 1 heure à %max% heures (365 jours).',
     'Cancellation: it comes after the last reminder, not before it nor at the same time.' => 'Annulation : elle vient après la dernière relance, ni avant ni en même temps.',
+    'Delete company' => 'Supprimer la société',
+    'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'Voulez-vous vraiment supprimer cette société ? Ses acheteurs en sont détachés et les adresses qu\'elle partageait deviennent personnelles. Une société qui a des commandes ne peut pas être supprimée : suspendez-la.',
+    'Delete trade terms' => 'Supprimer les conditions commerciales',
+    'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'Voulez-vous vraiment supprimer ces conditions commerciales ? Des conditions attribuées à des groupes, des clients ou des sociétés ne se suppriment qu\'après une confirmation sur leur propre fiche.',
 ];

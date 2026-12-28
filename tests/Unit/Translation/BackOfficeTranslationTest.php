@@ -249,6 +249,10 @@ final class BackOfficeTranslationTest extends TestCase
             'Set as default address',
             'Set this address as the default address for this customer?',
             'Delete address',
+            'Delete company',
+            'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.',
+            'Delete trade terms',
+            'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.',
             // The access codes of the rights columns of a profile.
             'VIEW',
             'CREATE',

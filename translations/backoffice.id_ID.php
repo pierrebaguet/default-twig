@@ -1494,4 +1494,8 @@ return [
     'Sign-ins and passwords' => 'Login dan kata sandi',
     'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.' => '50 pelanggan terbaru dan yang sudah dipilih ditampilkan. Ketik minimal 3 karakter untuk mencari di semua pelanggan.',
     'The expected date cannot be removed: enter another one.' => 'Tanggal perkiraan tidak dapat dihapus: masukkan tanggal lain.',
+    'Delete company' => 'Hapus perusahaan',
+    'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'Apakah Anda yakin ingin menghapus perusahaan ini? Pembelinya dilepaskan dan alamat yang dibagikannya menjadi alamat pribadi. Perusahaan yang memiliki pesanan tidak dapat dihapus: tangguhkan saja.',
+    'Delete trade terms' => 'Hapus syarat dagang',
+    'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'Apakah Anda yakin ingin menghapus syarat dagang ini? Syarat yang ditetapkan ke grup, pelanggan, atau perusahaan hanya dihapus setelah dikonfirmasi di lembarnya sendiri.',
 ];

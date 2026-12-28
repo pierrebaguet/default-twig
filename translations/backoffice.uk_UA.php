@@ -1494,4 +1494,8 @@ return [
     'Sign-ins and passwords' => 'Входи та паролі',
     'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.' => 'Показано 50 останніх клієнтів і вже вибраних. Введіть щонайменше 3 символи для пошуку серед усіх клієнтів.',
     'The expected date cannot be removed: enter another one.' => 'Очікувану дату не можна видалити: вкажіть іншу.',
+    'Delete company' => 'Видалити компанію',
+    'Do you really want to delete this company? Its buyers are released and the addresses it shared become personal ones. A company with orders cannot be deleted: suspend it instead.' => 'Ви справді хочете видалити цю компанію? Її покупців буде відкріплено, а спільні адреси стануть особистими. Компанію із замовленнями видалити не можна: призупиніть її.',
+    'Delete trade terms' => 'Видалити торговельні умови',
+    'Do you really want to delete these trade terms? A set assigned to groups, customers or companies is deleted only once confirmed on its own sheet.' => 'Ви справді хочете видалити ці торговельні умови? Умови, призначені групам, клієнтам або компаніям, видаляються лише після підтвердження в їхній картці.',
 ];
