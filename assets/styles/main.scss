@@ -399,6 +399,7 @@ input[type="color"].form-control {
 // The button of a filter bar sits on the line of its fields: as high as they are.
 form[method="get"] .align-items-end > .btn:not(.btn-sm) {
     --bs-btn-padding-y: #{$input-padding-y};
+    white-space: nowrap;
 }
 
 .btn {
@@ -451,6 +452,30 @@ button.btn {
         > td {
             vertical-align: middle;
             white-space: nowrap;
+        }
+    }
+}
+
+// Up to a common laptop width a grid gives its columns the room its cells would keep empty.
+@media (max-width: 1599.98px) {
+    .bo-datatable > :not(caption) > tr > * {
+        padding-inline: .5rem;
+    }
+}
+
+// On a phone a long state breaks over two lines rather than run under the actions.
+@include media-breakpoint-down(sm) {
+    .bo-datatable {
+        > :not(caption) > tr > * {
+            padding-inline: .375rem;
+        }
+
+        .badge {
+            white-space: normal;
+        }
+
+        .bo-datatable__wrap {
+            min-width: 6.5rem;
         }
     }
 }
@@ -562,6 +587,9 @@ td.bo-datatable__details-col {
 }
 
 .bo-datatable__details-toggle {
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+
     // Same pattern as .bo-order-filters__toggle: bi-chevron-down points down
     // at rest (closed), and rotates 180deg to point up once expanded.
     .bi-chevron-down {
@@ -640,7 +668,7 @@ td.bo-datatable__details-col {
 .bo-datatable__wrap {
     white-space: normal;
     overflow-wrap: anywhere;
-    min-width: 6rem;
+    min-width: 8rem;
     max-width: 24rem;
 
     // A reference has no space to break at, and the `break-word` Bootstrap gives `code`
@@ -1974,6 +2002,27 @@ $bo-sortable-sticky-state: inset 0 0 0 9999px var(--bs-table-bg-state, var(--bs-
 
 // Sales by category: a category folds its subcategories. The rows keep one grid whatever their
 // depth, so the figures stay in line; only the title is indented.
+// Every level shares these tracks, wherever it is nested, so the figures line up; on a phone the
+// Bootstrap row shows each figure under its label.
+.bo-sales-category__row {
+    @include media-breakpoint-up(md) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 6.5rem 6.5rem 5rem 4.75rem 5.5rem 4rem;
+        gap: .5rem;
+        margin: 0;
+
+        > * {
+            width: auto;
+            margin: 0;
+            padding: 0;
+        }
+    }
+
+    @include media-breakpoint-up(xl) {
+        grid-template-columns: minmax(0, 1fr) 11rem 9rem 7rem 6rem 7rem 5rem;
+    }
+}
+
 .bo-sales-category {
     &__summary {
         display: block;
