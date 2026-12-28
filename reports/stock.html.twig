@@ -179,7 +179,7 @@
                                     {% endif %}
                                 {% else %}
                                     <td class="text-end">{{ row.sold|format_number({max_fraction_digit: 3}) }}</td>
-                                    <td class="text-end">{{ row.rotation is null ? '-' : row.rotation|number_format(2, ',', ' ') }}</td>
+                                    <td class="text-end">{{ row.rotation is null ? '-' : row.rotation|format_number({min_fraction_digit: 2, max_fraction_digit: 2}) }}</td>
                                 {% endif %}
                             </tr>
                         {% else %}

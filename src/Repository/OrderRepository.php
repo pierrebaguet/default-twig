@@ -828,15 +828,17 @@ final class OrderRepository implements ResetInterface
      *
      * @return array{labels: list<string>, revenue: list<float>, orders: list<int>}
      */
-    public function getDailyBuckets(DateRange $range): array
+    public function getDailyBuckets(DateRange $range, string $locale = 'en_US'): array
     {
         $figures = $this->dailyFigures($range);
 
         $labels = [];
         $revenue = [];
         $orders = [];
+        // Day and month, in the order of the language of the administrator.
+        $dayOfMonth = new \IntlDateFormatter($locale, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, null, null, (string) \IntlDatePatternGenerator::create($locale)?->getBestPattern('ddMM'));
         foreach ($figures as $day => $figure) {
-            $labels[] = (new \DateTimeImmutable($day))->format('d/m');
+            $labels[] = (string) $dayOfMonth->format(new \DateTimeImmutable($day));
             $revenue[] = $figure['revenue'];
             $orders[] = $figure['orders'];
         }

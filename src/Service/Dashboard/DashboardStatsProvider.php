@@ -207,7 +207,7 @@ final readonly class DashboardStatsProvider
         return new DashboardData(
             range: $range,
             kpis: $kpis,
-            chart: $canViewOrders ? $this->orders->getDailyBuckets($range) : ['labels' => [], 'revenue' => []],
+            chart: $canViewOrders ? $this->orders->getDailyBuckets($range, $locale) : ['labels' => [], 'revenue' => []],
             statusBreakdown: $canViewOrders ? $this->orders->getStatusBreakdown($locale) : [],
             recentOrders: $recentOrders,
             recentOrderAmounts: $this->orders->findTotalAmountByOrder(

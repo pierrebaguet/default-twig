@@ -16,7 +16,7 @@
     {% for entry in entries %}
         {% set rows = rows|merge([{
             'id':       loop.index,
-            'date':     '<code>' ~ entry.date|e ~ '</code>',
+            'date':     '<code>' ~ (entry.date ? entry.date|format_datetime('medium', 'medium'))|e ~ '</code>',
             'admin':    entry.admin,
             'resource': '<code>' ~ entry.resource|e ~ ':' ~ entry.action|e ~ (entry.resource_id ? ':' ~ entry.resource_id|e : '') ~ '</code>',
             'message':  entry.message,

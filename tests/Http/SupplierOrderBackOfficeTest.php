@@ -489,6 +489,20 @@ final class SupplierOrderBackOfficeTest extends WebIntegrationTestCase
         self::assertSame(403, $this->client->getResponse()->getStatusCode());
     }
 
+    public function testTheDayOfAReceptionIsWrittenTheWayOfTheLanguage(): void
+    {
+        $supplier = $this->supplier('Dated');
+        [$article] = $this->article($supplier, 'DATED-A', price: '1', stock: 0);
+        $order = $this->sentOrder($supplier, [$article]);
+        $this->client->request('POST', self::LIST_URL.'/'.$order->getId().'/receive-all', ['_token' => $this->sessionToken()]);
+
+        $cell = $this->client->request('GET', self::LIST_URL.'/'.$order->getId().'?lang=fr_FR')
+            ->filter('[data-testid="supplier-order-receptions"] tbody tr td')->first()->text();
+
+        self::assertNotSame('', $cell);
+        self::assertDoesNotMatchRegularExpression('/\d{4}-\d{2}-\d{2}/', $cell);
+    }
+
     public function testWithoutTheSupplierOrderRightNothingIsShownOrWritten(): void
     {
         $supplier = $this->supplier('Rights');

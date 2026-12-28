@@ -174,10 +174,10 @@
                                             <form method="post" id="so-line-form-{{ line.id }}" action="{{ path('admin.supplier_order.line.save', { id: order_id, lineId: line.id }) }}" data-bo-supplier-order-target="lineForm">{{ ui.token() }}</form>
                                             <input type="number" form="so-line-form-{{ line.id }}" name="quantity" min="0" step="any" class="form-control form-control-sm text-end ms-auto" style="max-width: 7rem;" value="{{ line.quantity_label }}" data-so-qty data-action="input->bo-supplier-order#recompute change->bo-supplier-order#saveLine" data-testid="line-quantity" aria-label="{{ 'Quantity'|trans }}">
                                         {% else %}
-                                            <span data-so-qty-text data-testid="line-quantity-text">{{ line.quantity_label }}</span>
+                                            <span data-so-qty-text data-testid="line-quantity-text">{{ line.quantity|format_number({max_fraction_digit: 6}) }}</span>
                                         {% endif %}
                                         {% if line.confirmed_quantity is not null and line.gap %}
-                                            <div><span class="badge text-bg-warning" data-testid="line-gap">{{ 'Confirmed: %quantity%'|trans({ '%quantity%': line.confirmed_quantity_label }) }}</span></div>
+                                            <div><span class="badge text-bg-warning" data-testid="line-gap">{{ 'Confirmed: %quantity%'|trans({ '%quantity%': line.confirmed_quantity|format_number({max_fraction_digit: 6}) }) }}</span></div>
                                         {% endif %}
                                     </td>
                                     {% if show_prices %}
@@ -274,7 +274,7 @@
                                     {% for line in lines %}
                                         <tr data-testid="confirm-line-{{ line.id }}">
                                             <td>{{ line.ref }}</td>
-                                            <td class="text-end">{{ line.quantity_label }}</td>
+                                            <td class="text-end">{{ line.quantity|format_number({max_fraction_digit: 6}) }}</td>
                                             <td class="text-end"><input type="number" min="0" step="any" class="form-control form-control-sm text-end ms-auto" style="max-width: 7rem;" name="lines[{{ line.id }}][quantity]" value="{{ input.lines[line.id].quantity ?? line.confirmed_quantity_label }}" data-testid="confirm-quantity"{% if not awaits_goods or not can_update %} disabled{% endif %}></td>
                                             <td>{{ line.planned_on_label }}</td>
                                             <td><input type="date" class="form-control form-control-sm" style="max-width: 11rem;" name="lines[{{ line.id }}][date]" value="{{ input.lines[line.id].date ?? line.confirmed_on }}" data-testid="confirm-date"{% if not awaits_goods or not can_update %} disabled{% endif %}></td>
@@ -319,9 +319,9 @@
                                     <tr data-testid="receive-line-{{ line.id }}">
                                         <td>{{ line.ref }}</td>
                                         <td>{{ line.title }}</td>
-                                        <td class="text-end">{{ line.confirmed_quantity_label ?: line.quantity_label }}</td>
-                                        <td class="text-end">{{ line.received_label }}</td>
-                                        <td class="text-end">{{ line.still_expected_label }}</td>
+                                        <td class="text-end">{{ (line.confirmed_quantity ?? line.quantity)|format_number({max_fraction_digit: 6}) }}</td>
+                                        <td class="text-end">{{ line.received|format_number({max_fraction_digit: 6}) }}</td>
+                                        <td class="text-end">{{ line.still_expected|format_number({max_fraction_digit: 6}) }}</td>
                                         <td class="text-end">
                                             {% if line.deleted %}
                                                 <span class="text-muted small" data-testid="receive-deleted">{{ 'Article deleted: close the order to give it up.'|trans }}</span>
@@ -429,7 +429,7 @@
                                 {{ 'Part of it was sold since: the stock of these articles will go below what the reception brought in.'|trans }}
                                 <ul class="mb-0 mt-2">
                                     {% for warning in last_reception_warnings %}
-                                        <li>{{ warning.title }}: {{ 'in stock %stock%, received %received%'|trans({ '%stock%': warning.stock, '%received%': warning.received }) }}</li>
+                                        <li>{{ warning.title }}: {{ 'in stock %stock%, received %received%'|trans({ '%stock%': warning.stock|format_number({max_fraction_digit: 6}), '%received%': warning.received|format_number({max_fraction_digit: 6}) }) }}</li>
                                     {% endfor %}
                                 </ul>
                             </div>

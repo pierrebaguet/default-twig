@@ -167,7 +167,7 @@
                             <td><a href="{{ path('admin.supplier_order.view', { id: line.order_id }) }}">{{ line.ref }}</a></td>
                             <td>{{ line.state_label }}{% if line.draft %} <span class="badge text-bg-secondary">{{ 'In draft'|trans }}</span>{% endif %}</td>
                             <td>{{ line.product_sale_elements_ref }}</td>
-                            <td class="text-end">{{ line.still_expected_label }}</td>
+                            <td class="text-end">{{ line.still_expected|format_number({max_fraction_digit: 6}) }}</td>
                             <td>{{ line.expected_on_label }}</td>
                         </tr>
                     {% endfor %}

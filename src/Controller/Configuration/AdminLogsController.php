@@ -120,7 +120,7 @@ final class AdminLogsController
     /**
      * @param iterable<AdminLog> $entries
      *
-     * @return list<array{date: string, admin: string, resource: string, action: string, resource_id: ?int, message: string}>
+     * @return list<array{date: ?\DateTimeInterface, admin: string, resource: string, action: string, resource_id: ?int, message: string}>
      */
     private function formatEntries(iterable $entries): array
     {
@@ -128,7 +128,7 @@ final class AdminLogsController
 
         foreach ($entries as $entry) {
             $rows[] = [
-                'date' => $entry->getCreatedAt()?->format('Y-m-d H:i:s') ?? '',
+                'date' => $entry->getCreatedAt(),
                 'admin' => (string) $entry->getAdminLogin(),
                 'resource' => (string) $entry->getResource(),
                 'action' => (string) $entry->getAction(),

@@ -80,7 +80,7 @@ final class NewsletterController
         $rows = [];
         foreach ($subscribers as $subscriber) {
             \assert($subscriber instanceof Newsletter);
-            $rows[] = $this->subscriberToRow($subscriber);
+            $rows[] = $this->subscriberToRow($subscriber, $request->getLocale());
         }
 
         return new Response($this->twig->render(self::LIST_TEMPLATE, [
@@ -189,7 +189,7 @@ final class NewsletterController
     }
 
     /** @return array<string, mixed> */
-    private function subscriberToRow(Newsletter $subscriber): array
+    private function subscriberToRow(Newsletter $subscriber, string $locale): array
     {
         $id = (int) $subscriber->getId();
         $actions = [
@@ -202,7 +202,7 @@ final class NewsletterController
             'firstname' => (string) $subscriber->getFirstname(),
             'lastname' => (string) $subscriber->getLastname(),
             'locale' => $this->localeFlagHtml((string) $subscriber->getLocale()),
-            'created_at' => $subscriber->getCreatedAt() instanceof \DateTimeInterface ? $subscriber->getCreatedAt()->format('Y-m-d H:i') : '',
+            'created_at' => $subscriber->getCreatedAt() instanceof \DateTimeInterface ? (string) (new \IntlDateFormatter($locale, \IntlDateFormatter::MEDIUM, \IntlDateFormatter::SHORT))->format($subscriber->getCreatedAt()) : '',
             '_actions' => $actions,
         ];
     }
