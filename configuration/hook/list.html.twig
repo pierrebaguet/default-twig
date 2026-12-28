@@ -26,7 +26,7 @@
         <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
             <h1 class="h3 mb-0">{{ 'Hooks'|trans }}</h1>
             <div class="d-flex gap-2 align-items-center">
-                <select class="form-select form-select-sm" data-bo-hooks-target="filter" data-action="change->bo-hooks#filter">
+                <select class="form-select form-select-sm" aria-label="{{ 'Type'|trans }}" data-bo-hooks-target="filter" data-action="change->bo-hooks#filter">
                     {% for value, label in type_options %}
                         <option value="{{ value }}"{% if value == current_type %} selected{% endif %}>{{ label }}</option>
                     {% endfor %}
@@ -44,7 +44,7 @@
                 <div class="card-body">
                     <h2 class="h5">{{ 'Check the support of hooks.'|trans }}</h2>
                     <div class="input-group mt-3" style="max-width:380px">
-                        <select class="form-select" data-bo-hooks-target="discoverType">
+                        <select class="form-select" aria-label="{{ 'Type'|trans }}" data-bo-hooks-target="discoverType">
                             <option value="1">{{ 'Front Office'|trans }}</option>
                             <option value="2">{{ 'Back Office'|trans }}</option>
                             <option value="3">{{ 'pdf'|trans }}</option>

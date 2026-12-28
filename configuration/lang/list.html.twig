@@ -91,7 +91,8 @@
                                                        class="form-control"
                                                        name="{{ field.vars.full_name }}"
                                                        value="{{ field.vars.value }}"
-                                                       placeholder="http://www.example.com">
+                                                       placeholder="http://www.example.com"
+                                                       aria-label="{{ field.vars.label }}">
                                                 {% do field.setRendered %}
                                             </td>
                                         </tr>

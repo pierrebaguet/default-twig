@@ -239,7 +239,7 @@
                             {% endif %}
                             <div class="mb-3">
                                 {{ form_label(form.default_category) }}
-                                <select name="{{ form.default_category.vars.full_name }}" class="form-select" data-testid="product-edit-category" required>
+                                <select id="{{ form.default_category.vars.id }}" name="{{ form.default_category.vars.full_name }}" class="form-select" data-testid="product-edit-category" required>
                                     {% for cat in available_categories %}
                                         <option value="{{ cat.id }}"{{ cat.id == form.default_category.vars.value ? ' selected' }}>{% if cat.depth > 0 %}{% for i in 1..cat.depth %}&nbsp;&nbsp;&nbsp;{% endfor %}{% endif %}{{ cat.title }}</option>
                                     {% endfor %}
@@ -248,7 +248,7 @@
                             </div>
                             <div class="mb-3">
                                 {{ form_label(form.template_id) }}
-                                <select name="{{ form.template_id.vars.full_name }}"
+                                <select id="{{ form.template_id.vars.id }}" name="{{ form.template_id.vars.full_name }}"
                                         class="form-select"
                                         data-testid="product-edit-template"
                                         data-controller="bo-template-notice"
@@ -262,7 +262,7 @@
                             </div>
                             <div class="mb-3">
                                 {{ form_label(form.brand_id) }}
-                                <select name="{{ form.brand_id.vars.full_name }}" class="form-select" data-testid="product-edit-brand">
+                                <select id="{{ form.brand_id.vars.id }}" name="{{ form.brand_id.vars.full_name }}" class="form-select" data-testid="product-edit-brand">
                                     <option value="0">{{ '- No brand -'|trans }}</option>
                                     {% for brand in available_brands %}
                                         <option value="{{ brand.id }}"{{ brand.id == form.brand_id.vars.value ? ' selected' }}>{{ brand.title }}</option>
@@ -277,7 +277,7 @@
                                     <input type="hidden" name="{{ form.virtual_document_id.vars.full_name }}" value="-1">
                                     <small class="form-text text-muted d-block" data-testid="product-edit-virtual-document-per-combination">{{ 'This product has several combinations: attach a document to each of them in the Prices & stock tab.'|trans }}</small>
                                 {% else %}
-                                    <select name="{{ form.virtual_document_id.vars.full_name }}" class="form-select" data-testid="product-edit-virtual-document">
+                                    <select id="{{ form.virtual_document_id.vars.id }}" name="{{ form.virtual_document_id.vars.full_name }}" class="form-select" data-testid="product-edit-virtual-document">
                                         <option value="0">{{ '- No document -'|trans }}</option>
                                         {% for doc in available_documents %}
                                             <option value="{{ doc.id }}"{{ doc.id == form.virtual_document_id.vars.value ? ' selected' }}>{{ doc.title }}</option>
