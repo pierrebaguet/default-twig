@@ -18,6 +18,7 @@ use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
 use BackOfficeDefaultTwigBundle\Service\Catalog\ProductDestinationRestrictionContext;
 use BackOfficeDefaultTwigBundle\Service\Configuration\FeatureFlagSupport;
 use BackOfficeDefaultTwigBundle\Service\Configuration\OneStopShopContext;
+use BackOfficeDefaultTwigBundle\Service\Sales\PortfolioAccess;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Thelia\Core\Security\AccessManager;
@@ -29,6 +30,7 @@ final class ConfigurationController
     public function __construct(
         private readonly AdminAccessChecker $access,
         private readonly Environment $twig,
+        private readonly PortfolioAccess $portfolio,
     ) {
     }
 
@@ -44,7 +46,7 @@ final class ConfigurationController
             'destination_restrictions' => ProductDestinationRestrictionContext::coreHasDestinationRestrictions(),
             // The menu offers the feature flags only on a core that carries them.
             'feature_flags' => FeatureFlagSupport::coreHasFeatureFlags(),
-            'one_stop_shop' => OneStopShopContext::coreHasOneStopShop(),
+            'one_stop_shop' => OneStopShopContext::coreHasOneStopShop() && !$this->portfolio->isRestricted(),
         ]));
     }
 }

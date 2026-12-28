@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\UiComponents\OneStopShopNotice;
 
+use BackOfficeDefaultTwigBundle\Service\Sales\PortfolioAccess;
 use BackOfficeDefaultTwigBundle\Service\Taxation\OneStopShopScreen;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
@@ -34,6 +35,7 @@ final class OneStopShopNotice
         private readonly RequestStack $requestStack,
         // Null on a core that predates the one-stop shop.
         private readonly ?OneStopShopScreen $screen = null,
+        private readonly ?PortfolioAccess $portfolio = null,
     ) {
     }
 
@@ -42,7 +44,8 @@ final class OneStopShopNotice
      */
     public function getNotice(): ?array
     {
-        if (null === $this->screen || !$this->securityContext->isGranted(['ADMIN'], [AdminResources::TAX], [], [AccessManager::VIEW])) {
+        // The threshold counts the sales of the whole shop: not shown to a sales representative.
+        if (null === $this->screen || $this->portfolio?->isRestricted() || !$this->securityContext->isGranted(['ADMIN'], [AdminResources::TAX], [], [AccessManager::VIEW])) {
             return null;
         }
 

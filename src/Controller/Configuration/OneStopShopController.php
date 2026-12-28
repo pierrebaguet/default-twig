@@ -16,10 +16,12 @@ namespace BackOfficeDefaultTwigBundle\Controller\Configuration;
 
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
 use BackOfficeDefaultTwigBundle\Service\Export\SpreadsheetCsv;
+use BackOfficeDefaultTwigBundle\Service\Sales\PortfolioAccess;
 use BackOfficeDefaultTwigBundle\Service\Taxation\OneStopShopScreen;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
@@ -39,6 +41,7 @@ final readonly class OneStopShopController
         private AdminAccessChecker $access,
         private OneStopShopScreen $screen,
         private Environment $twig,
+        private PortfolioAccess $portfolio,
     ) {
     }
 
@@ -49,6 +52,8 @@ final readonly class OneStopShopController
             return $denied;
         }
 
+        $this->refuseASalesRepresentative();
+
         return new Response($this->twig->render('@BackOfficeDefaultTwig/configuration/one-stop-shop/index.html.twig', $this->screen->view($request)));
     }
 
@@ -58,6 +63,8 @@ final readonly class OneStopShopController
         if ($denied = $this->access->check(self::RESOURCE, [], AccessManager::VIEW)) {
             return $denied;
         }
+
+        $this->refuseASalesRepresentative();
 
         [$from, $to] = $this->screen->period($request);
         $lines = $this->screen->csvLines($request);
@@ -80,5 +87,16 @@ final readonly class OneStopShopController
         $response->headers->set('Content-Disposition', 'attachment; filename="vat-by-country-'.$from->format('Y-m-d').'-'.$to->format('Y-m-d').'.csv"');
 
         return $response;
+    }
+
+    /**
+     * The sales by country are the ones of the whole shop, which no portfolio bounds: the screen
+     * does not exist for a sales representative.
+     */
+    private function refuseASalesRepresentative(): void
+    {
+        if ($this->portfolio->isRestricted()) {
+            throw new NotFoundHttpException();
+        }
     }
 }
