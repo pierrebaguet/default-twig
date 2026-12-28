@@ -135,7 +135,19 @@
                         {% endfor %}
                     </tbody>
                     <tfoot>
-                        {% if approval.postage != '0.000000' and approval.postage != '0' %}
+                        {# A core that says what the buyer pays lets the total be read line by line, as in the shop. #}
+                        {% set amount_to_pay_known = approval.deliveryAmount is defined and approval.deliveryAmount is not null %}
+                        {% if amount_to_pay_known %}
+                            {% if approval.discount|default(0) != 0 %}
+                                <tr data-testid="order-approval-discount"><th colspan="5" class="text-end fw-normal">{{ 'Discount'|trans }}</th><td class="text-end"><span dir="ltr">-{{ approval.discount|format_currency(currency) }}</span></td><td></td></tr>
+                            {% endif %}
+                            {% if approval.deliveryAmount != 0 %}
+                                <tr data-testid="order-approval-delivery-amount"><th colspan="5" class="text-end fw-normal">{{ 'Delivery'|trans }}</th><td class="text-end"><span dir="ltr">{{ approval.deliveryAmount|format_currency(currency) }}</span></td><td></td></tr>
+                            {% endif %}
+                            {% if approval.giftWrappingAmount is not null and approval.giftWrappingAmount != 0 %}
+                                <tr data-testid="order-approval-gift-wrapping"><th colspan="5" class="text-end fw-normal">{{ approval.giftWrappingTitle ?: 'Gift wrapping'|trans }}</th><td class="text-end"><span dir="ltr">{{ approval.giftWrappingAmount|format_currency(currency) }}</span></td><td></td></tr>
+                            {% endif %}
+                        {% elseif approval.postage != '0.000000' and approval.postage != '0' %}
                             <tr><th colspan="5" class="text-end fw-normal">{{ 'Postage'|trans }}</th><td class="text-end"><span dir="ltr">{{ approval.postage|format_currency(currency) }}</span></td><td></td></tr>
                         {% endif %}
                         <tr><th colspan="5" class="text-end">{{ 'Total'|trans }}</th><td class="text-end fw-semibold" data-testid="order-approval-total"><span dir="ltr">{{ total }}</span></td><td></td></tr>
