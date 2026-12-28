@@ -60,7 +60,7 @@
         {#- The columns a module adds through the table-header / table-row hooks come before the
             actions, as the Smarty lists had them, and the actions stay the last column. -#}
         {%- set hooked_columns_before = columns|filter(column => column.kind.value == 'actions')|map(column => column.key)|first|default(null) -%}
-        <table class="table table-striped table-hover align-middle mb-0" data-testid="datatable-{{ id }}-table">
+        <table class="table table-striped table-hover align-middle mb-0 bo-datatable" data-testid="datatable-{{ id }}-table">
             <thead class="table-light">
                 <tr>
                     {% if reorderable %}

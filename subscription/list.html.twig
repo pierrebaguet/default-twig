@@ -32,7 +32,7 @@
 
         <form method="get" action="{{ path('admin.subscription.list') }}" class="bo-order-filters" data-testid="subscription-search-form">
             <div class="row g-2 align-items-end">
-                <div class="col-md-5">
+                <div class="col-md">
                     <label class="form-label" for="subscription-filter-q">{{ 'Search'|trans }}</label>
                     <input type="search" id="subscription-filter-q" name="q" value="{{ filters.search_input }}"
                            class="form-control" placeholder="{{ 'Reference, customer name or email'|trans }}" data-testid="subscription-filter-q">
@@ -46,7 +46,7 @@
                         {% endfor %}
                     </select>
                 </div>
-                <div class="col-md-4 d-flex align-items-end gap-2">
+                <div class="col-md-auto d-flex align-items-end gap-2">
                     <button type="submit" class="btn btn-outline-primary flex-grow-1" data-testid="subscription-search-submit">
                         <i class="bi bi-funnel me-1" aria-hidden="true"></i>{{ 'Apply'|trans }}
                     </button>
@@ -117,11 +117,11 @@
                 columns: [
                     column_html('ref_html', 'Reference'|trans, 'start', 'created_at'),
                     column_html('customer_html', 'Customer'|trans, visibleFrom: 'md'),
-                    column_html('product_html', 'Product'|trans, visibleFrom: 'lg'),
+                    column_html('product_html', 'Product'|trans, visibleFrom: 'xl'),
                     column_text('plan', 'Period'|trans, visibleFrom: 'xxl'),
                     column_text('amount', 'Installment'|trans, 'end', leftToRight: true, visibleFrom: 'sm'),
                     column_badge('status_code', 'Status'|trans, {}, 'start', 'status', 'status_color'),
-                    column_text('next_billing', 'Next billing'|trans, 'start', 'next_billing_at', visibleFrom: 'lg', wrapHead: true),
+                    column_text('next_billing', 'Next billing'|trans, 'start', 'next_billing_at', visibleFrom: 'xl', wrapHead: true),
                     column_actions('_actions', 'Actions'|trans),
                 ],
                 rows: rows,

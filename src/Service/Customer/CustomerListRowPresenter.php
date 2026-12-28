@@ -145,7 +145,7 @@ final readonly class CustomerListRowPresenter
         }
 
         return \sprintf(
-            '<a href="%s" class="text-decoration-none" data-testid="bo-customer-company-link">%s</a>',
+            '<div class="bo-datatable__wrap"><a href="%s" class="text-decoration-none" data-testid="bo-customer-company-link">%s</a></div>',
             htmlspecialchars($this->urls->generate('admin.company.view', ['company_id' => $company['id']])),
             htmlspecialchars($company['name']),
         );

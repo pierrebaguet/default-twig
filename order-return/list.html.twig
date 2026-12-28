@@ -38,14 +38,14 @@
 
         <form method="get" action="{{ path('admin.order-return.list') }}" class="bo-order-filters" data-testid="order-return-search-form">
             <div class="row g-2 align-items-end">
-                <div class="col-md-9">
+                <div class="col-md">
                     <label class="form-label" for="order-return-search-q">{{ 'Search'|trans }}</label>
                     <input type="search" id="order-return-search-q" name="q" value="{{ filters.search_input }}"
                            class="form-control"
                            placeholder="{{ 'Return or order reference, customer name or email'|trans }}"
                            data-testid="order-return-search-input">
                 </div>
-                <div class="col-md-3 d-flex align-items-end gap-2">
+                <div class="col-md-auto d-flex align-items-end gap-2">
                     <button type="submit" class="btn btn-outline-primary flex-grow-1" data-testid="order-return-search-submit">
                         <i class="bi bi-funnel me-1" aria-hidden="true"></i>{{ 'Apply'|trans }}
                     </button>

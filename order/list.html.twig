@@ -33,14 +33,14 @@
         <form method="get" action="{{ path('admin.order.list') }}" class="bo-order-filters" data-testid="order-search-form"
               data-controller="bo-lazy-bounds" data-bo-lazy-bounds-url-value="{{ filters.bounds_url }}">
             <div class="row g-2 align-items-end">
-                <div class="col-md-9">
+                <div class="col-md">
                     <label class="form-label" for="order-search-q">{{ 'Search'|trans }}</label>
                     <input type="search" id="order-search-q" name="q" value="{{ filters.search_input }}"
                            class="form-control"
                            placeholder="{{ 'Reference, customer name or email'|trans }}"
                            data-testid="order-search-input">
                 </div>
-                <div class="col-md-3 d-flex align-items-end gap-2">
+                <div class="col-md-auto d-flex align-items-end gap-2">
                     <button type="submit" class="btn btn-outline-primary flex-grow-1" data-testid="order-search-submit">
                         <i class="bi bi-funnel me-1" aria-hidden="true"></i>{{ 'Apply'|trans }}
                     </button>
@@ -421,7 +421,7 @@
             ] %}
             {#- A selection serves to change the status, or to print the picking slip, which a viewer may do. -#}
             {% if is_granted('UPDATE', 'admin.order') or picking_slip_available %}
-                {% set order_columns = [column_select('_select', 'Select this order'|trans, 'id', 'ref', stateKey: 'status_id')]|merge(order_columns) %}
+                {% set order_columns = [column_select('_select', 'Select this order'|trans, 'id', 'ref', visibleFrom: 'md', stateKey: 'status_id')]|merge(order_columns) %}
             {% endif %}
 
             {#- On a phone the status sits under the order: its own column would push the total out of sight. -#}

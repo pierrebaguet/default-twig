@@ -63,7 +63,7 @@
 
         <p class="text-body-secondary small" data-testid="supplier-orders-total">{{ '%count% order(s)'|trans({'%count%': total}) }}</p>
 
-        {% set total_column = show_prices ? [column('total', 'Total excl. tax'|trans, 'end', 'total', leftToRight: true)] : [] %}
+        {% set total_column = show_prices ? [column('total', 'Total excl. tax'|trans, 'end', 'total', leftToRight: true, visibleFrom: 'xl')] : [] %}
         {{ component('BoDataTable', {
             id: 'supplier-orders',
             columns: [

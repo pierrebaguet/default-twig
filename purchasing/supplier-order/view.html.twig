@@ -102,14 +102,14 @@
                         <label class="form-label" for="supplier-order-expected-on">{{ 'Expected on'|trans }}</label>
                         <input type="date" class="form-control" id="supplier-order-expected-on" name="expected_on" value="{{ input.expected_on ?? expected_on }}" data-testid="supplier-order-expected-on"{% if not editable %} disabled{% endif %}>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md">
                         <input type="hidden" name="updates_restock_date" value="0">
                         <div class="form-check">
                             <input type="checkbox" class="form-check-input" id="supplier-order-updates-restock" name="updates_restock_date" value="1"{% if input.updates_restock_date is defined ? input.updates_restock_date == '1' : updates_restock_date %} checked{% endif %}{% if not can_update %} disabled{% endif %} data-testid="supplier-order-updates-restock">
                             <label class="form-check-label" for="supplier-order-updates-restock">{{ 'Update the restock date of the preorder articles'|trans }}</label>
                         </div>
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-md-auto">
                         {% if can_update %}<button type="submit" class="btn btn-outline-primary w-100" data-testid="supplier-order-settings-save">{{ 'Save'|trans }}</button>{% endif %}
                     </div>
                 </form>

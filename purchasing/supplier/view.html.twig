@@ -119,7 +119,7 @@
                         </div>
                         <div class="collapse{{ has_terms ? ' show' : '' }}" id="supplier-terms">
                             <div class="row g-2 pt-2 pb-3">
-                                <div class="col-md-4">
+                                <div class="col-md-4 col-xl-6">
                                     <label class="form-label" for="supplier-currency">{{ 'Currency of its prices'|trans }}</label>
                                     <select name="currency_id" id="supplier-currency" class="form-select" data-testid="supplier-currency"{{ disabled }}>
                                         {% for currency in currencies %}
@@ -128,12 +128,12 @@
                                     </select>
                                     <div class="form-text">{{ 'Changing it keeps the prices as they are: they are then read in the new currency.'|trans }}</div>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-4 col-xl-6">
                                     <label class="form-label" for="supplier-lead-time">{{ 'Lead time (days)'|trans }}</label>
                                     <input type="number" min="0" step="1" name="lead_time_days" id="supplier-lead-time" class="form-control" value="{{ input.lead_time_days ?? supplier.leadTimeDays }}" data-testid="supplier-lead-time"{{ disabled }}>
                                     <div class="form-text">{{ 'Calendar days from sending an order to its delivery, closures not counted.'|trans }}</div>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-4 col-xl-6">
                                     <label class="form-label" for="supplier-sending-mode">{{ 'Orders created at a sale'|trans }}</label>
                                     <select name="sending_mode" id="supplier-sending-mode" class="form-select"{{ disabled }}>
                                         {% for mode in sending_modes %}
@@ -142,16 +142,16 @@
                                     </select>
                                 </div>
                                 {% if can_see_prices %}
-                                    <div class="col-md-4">
+                                    <div class="col-md-4 col-xl-6">
                                         <label class="form-label" for="supplier-minimum">{{ 'Minimum order excl. tax'|trans }}</label>
                                         <input type="text" inputmode="decimal" name="minimum_order_amount" id="supplier-minimum" class="form-control" value="{{ input.minimum_order_amount ?? supplier.minimumOrderAmount|decimal_field }}"{{ disabled }}>
                                     </div>
-                                    <div class="col-md-4">
+                                    <div class="col-md-4 col-xl-6">
                                         <label class="form-label" for="supplier-free-shipping">{{ 'Free shipping from excl. tax'|trans }}</label>
                                         <input type="text" inputmode="decimal" name="free_shipping_amount" id="supplier-free-shipping" class="form-control" value="{{ input.free_shipping_amount ?? supplier.freeShippingAmount|decimal_field }}"{{ disabled }}>
                                     </div>
                                 {% endif %}
-                                <div class="col-md-4">
+                                <div class="col-md-4 col-xl-6">
                                     <label class="form-label" for="supplier-payment-terms">{{ 'Payment terms'|trans }}</label>
                                     <input type="text" name="payment_terms" id="supplier-payment-terms" class="form-control" value="{{ input.payment_terms ?? supplier.paymentTerms }}" maxlength="255"{{ disabled }}>
                                 </div>

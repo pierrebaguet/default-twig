@@ -28,7 +28,7 @@
 
         <form method="get" action="{{ path('admin.products.default') }}" class="bo-order-filters mb-3" data-testid="product-search-form">
             <div class="row g-2 align-items-end">
-                <div class="col-md-5">
+                <div class="col-md">
                     <label class="form-label" for="product-search-q">{{ 'Search'|trans }}</label>
                     <input type="search" id="product-search-q" name="q" value="{{ filters.search_input }}"
                            class="form-control"
@@ -43,7 +43,7 @@
                         {% endfor %}
                     </select>
                 </div>
-                <div class="col-md-3 d-flex align-items-end gap-2">
+                <div class="col-md-auto d-flex align-items-end gap-2">
                     <button type="submit" class="btn btn-outline-primary flex-grow-1" data-testid="product-search-submit">
                         <i class="bi bi-funnel me-1" aria-hidden="true"></i>{{ 'Apply'|trans }}
                     </button>
@@ -296,14 +296,14 @@
             id: 'products',
             columns: [
                 column_select('_select', 'Select this product'|trans, 'id', 'ref', visibleFrom: 'md'),
-                column('id', 'ID'|trans, 'start', 'id', visibleFrom: 'md'),
+                column('id', 'ID'|trans, 'start', 'id', visibleFrom: 'xl'),
                 column_html('thumbnail_html', 'Image'|trans, 'center', visibleFrom: 'md'),
                 column_html('ref_html', 'Reference'|trans, 'start', 'ref', visibleFrom: 'md'),
                 column_html('title_html', 'Title'|trans, 'start', 'title'),
                 column_html('price_html', 'Price'|trans, 'end', 'price'),
-                column_html('promo_price_html', 'Sale price'|trans, 'end', visibleFrom: 'lg'),
+                column_html('promo_price_html', 'Sale price'|trans, 'end', visibleFrom: 'xl'),
                 column_html('stock_html', 'Stock'|trans, 'center', 'quantity', visibleFrom: 'md'),
-                column_toggle('visible', 'Online'|trans, 'toggle_visible_url'),
+                column_toggle('visible', 'Online'|trans, 'toggle_visible_url', visibleFrom: 'sm'),
                 column_actions('_actions', 'Actions'|trans),
             ],
             rows: rows,

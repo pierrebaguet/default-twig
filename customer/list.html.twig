@@ -41,14 +41,14 @@
         <form method="get" action="{{ path('admin.customers') }}" class="bo-customer-filters" data-testid="customer-search-form"
               data-controller="bo-lazy-bounds" data-bo-lazy-bounds-url-value="{{ filters.bounds_url }}">
             <div class="row g-2 align-items-end">
-                <div class="col-md-9">
+                <div class="col-md">
                     <label class="form-label" for="customer-search-q">{{ 'Search'|trans }}</label>
                     <input type="search" id="customer-search-q" name="q" value="{{ filters.search_input }}"
                            class="form-control"
                            placeholder="{{ 'Reference, name, email or phone'|trans }}"
                            data-testid="customer-search-input">
                 </div>
-                <div class="col-md-3 d-flex align-items-end gap-2">
+                <div class="col-md-auto d-flex align-items-end gap-2">
                     <button type="submit" class="btn btn-outline-primary flex-grow-1" data-testid="customer-search-submit">
                         <i class="bi bi-funnel me-1" aria-hidden="true"></i>{{ 'Apply'|trans }}
                     </button>
@@ -461,17 +461,17 @@
                     column_html('ref_html', 'Reference'|trans, 'start', 'ref', visibleFrom: 'lg'),
                     column_html('name_html', 'Customer'|trans, 'start', 'lastname'),
                     column_html('phone_html', 'Phone'|trans, visibleFrom: 'xl'),
-                    column_html('group_html', 'Group'|trans, 'start', 'group', visibleFrom: 'lg'),
+                    column_html('group_html', 'Group'|trans, 'start', 'group', visibleFrom: 'xl'),
                     ...(company_column ? [column_html('company_html', 'Company'|trans, 'start', visibleFrom: 'xl')] : []),
                     ...(sales_rep_column ? [column_html('sales_rep_html', 'Sales rep'|trans, 'start', visibleFrom: 'xl')] : []),
                     ...(order_columns ? [
                         column_html('orders_html', 'Orders'|trans, 'center', visibleFrom: 'lg'),
-                        column_html('total_spent_html', 'Total spent'|trans, 'end', 'total_spent'),
-                        column_html('last_order_html', 'Last order'|trans, 'start', visibleFrom: 'xl'),
+                        column_html('total_spent_html', 'Total spent'|trans, 'end', 'total_spent', visibleFrom: 'md'),
+                        column_html('last_order_html', 'Last order'|trans, 'start', visibleFrom: 'xl', wrapHead: true),
                     ] : []),
-                    column_html('created_html', 'Registered on'|trans, 'start', 'created_at', visibleFrom: 'lg'),
+                    column_html('created_html', 'Registered on'|trans, 'start', 'created_at', visibleFrom: 'xl'),
                     column_html('tags_html', 'Tags'|trans, 'start', visibleFrom: 'xxl'),
-                    column_html('guest_html', 'Account'|trans, 'center'),
+                    column_html('guest_html', 'Account'|trans, 'center', visibleFrom: 'md'),
                     column_actions('_actions', 'Actions'|trans),
                 ],
                 rows: rows,

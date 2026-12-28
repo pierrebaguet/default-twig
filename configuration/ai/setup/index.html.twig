@@ -101,7 +101,7 @@
                         <form method="post" action="{{ path('admin.configuration.ai.setup.connection') }}" class="row g-3 mt-1" data-testid="ai-setup-connection-form">
                             <input type="hidden" name="_token" value="{{ assignToken() }}">
                             <input type="hidden" name="usage" value="{{ usage }}">
-                            <div class="col-md-5">
+                            <div class="col-md">
                                 <label class="form-label" for="ai-setup-provider">{{ 'Provider'|trans }}</label>
                                 <select class="form-select" id="ai-setup-provider" name="provider" data-testid="ai-setup-provider">
                                     {% for provider in connection.providers %}
@@ -110,12 +110,13 @@
                                 </select>
                                 <div class="form-text">{{ 'Mistral AI processes your data in the European Union. Other providers (Scaleway, OVHcloud, your own server) are in the advanced settings.'|trans }}</div>
                             </div>
-                            <div class="col-md-5">
+                            <div class="col-md">
                                 <label class="form-label" for="ai-setup-api-key">{{ 'API key'|trans }}</label>
                                 <input type="password" class="form-control" id="ai-setup-api-key" name="api_key" autocomplete="new-password" required data-testid="ai-setup-api-key">
                                 <div class="form-text">{{ 'Paste the key given by the provider. It is stored encrypted and never shown again.'|trans }}</div>
                             </div>
-                            <div class="col-md-2 d-flex align-items-start align-items-md-center">
+                            <div class="col-md-auto">
+                                <span class="form-label d-none d-md-block" aria-hidden="true">&nbsp;</span>
                                 <button type="submit" class="btn btn-primary w-100" data-testid="ai-setup-connection-save"><i class="bi bi-plug" aria-hidden="true"></i> {{ 'Save and test'|trans }}</button>
                             </div>
                         </form>
