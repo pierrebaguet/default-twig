@@ -354,7 +354,7 @@ final class ConfigController
         }
 
         return $this->wrapWithRevert(\sprintf(
-            '<input type="text" class="form-control form-control-sm" name="variable[%d]" value="%s" aria-label="%s" data-bo-inline-revert-target="field" data-action="input->bo-inline-revert#dirty change->bo-inline-revert#dirty" data-testid="variable-inline-value-%d">',
+            '<input type="text" form="variable-values-form" class="form-control form-control-sm" name="variable[%d]" value="%s" aria-label="%s" data-bo-inline-revert-target="field" data-action="input->bo-inline-revert#dirty change->bo-inline-revert#dirty" data-testid="variable-inline-value-%d">',
             $id,
             $escapedValue,
             htmlspecialchars((string) $name, \ENT_QUOTES | \ENT_HTML5),
@@ -403,7 +403,7 @@ final class ConfigController
         }
 
         return \sprintf(
-            '<select class="form-select form-select-sm" name="variable[%d]" aria-label="%s" data-bo-inline-revert-target="field" data-action="change->bo-inline-revert#dirty" data-testid="variable-inline-value-%d">%s</select>',
+            '<select form="variable-values-form" class="form-select form-select-sm" name="variable[%d]" aria-label="%s" data-bo-inline-revert-target="field" data-action="change->bo-inline-revert#dirty" data-testid="variable-inline-value-%d">%s</select>',
             $id,
             htmlspecialchars($name, \ENT_QUOTES | \ENT_HTML5),
             $id,
