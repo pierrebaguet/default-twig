@@ -718,7 +718,7 @@
                     <div class="card-body small">
                         <p class="mb-1"><strong>{{ delivery.module_title|default('-') }}</strong></p>
                         {% if delivery.module_description %}
-                            <div class="text-muted small mb-2">{{ delivery.module_description|raw }}</div>
+                            <div class="text-muted small mb-2">{{ delivery.module_description|bo_safe_html }}</div>
                         {% endif %}
                         {% if delivery.delivery_ref %}
                             <p class="mb-1 text-muted">{{ 'Tracking reference'|trans }}{{ ':'|trans }} <code>{{ delivery.delivery_ref }}</code></p>

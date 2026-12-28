@@ -20,8 +20,8 @@ use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 
 /**
- * `bo_safe_html`: HTML written by a module (the description of an export, of an
- * import) shown as HTML, without what would run in the page of the administrator
+ * `bo_safe_html`: HTML written by a module or typed on its page (the description of an export, of an
+ * import, of a module) shown as HTML, without what would run in the page of the administrator
  * reading it, or reach out of it: only text formatting, lists and links are kept.
  * No style sheet, no image or medium loaded from elsewhere, no id or name that
  * would shadow the scripts of the back office.
