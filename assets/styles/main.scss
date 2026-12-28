@@ -455,6 +455,15 @@ button.btn {
     }
 }
 
+// The green and red of a figure or a message, readable on the page as on a card.
+.text-success {
+    color: $btn-success-outline !important;
+}
+
+.text-danger {
+    color: $btn-danger-outline !important;
+}
+
 // Actions column pinned to the right of scrollable tables (DataTable component)
 // so row actions stay reachable without hunting for the end of a wide table.
 .table-responsive {

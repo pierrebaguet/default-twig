@@ -23,7 +23,7 @@
     {% if total > rows|length %}
         <p class="small text-muted mt-3 mb-0" data-testid="customer-returns-more">
             {{ 'Only the %count% most recent returns are shown.'|trans({ '%count%': rows|length }) }}
-            <a href="{{ list_url }}" class="link-primary text-decoration-none" data-testid="customer-returns-all-link">{{ 'See the %count% returns of this customer'|trans({ '%count%': total }) }}</a>
+            <a href="{{ list_url }}" class="text-decoration-none" data-testid="customer-returns-all-link">{{ 'See the %count% returns of this customer'|trans({ '%count%': total }) }}</a>
         </p>
     {% endif %}
 </div>

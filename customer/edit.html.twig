@@ -440,7 +440,7 @@
                         }) }}
                         {% if subscriptions.total > subscriptions.rows|length %}
                             <p class="small text-muted mt-3 mb-0">
-                                <a href="{{ subscriptions.list_url }}" class="link-primary text-decoration-none" data-testid="customer-subscriptions-all-link">{{ 'See the %count% subscriptions of this customer'|trans({ '%count%': subscriptions.total }) }}</a>
+                                <a href="{{ subscriptions.list_url }}" class="text-decoration-none" data-testid="customer-subscriptions-all-link">{{ 'See the %count% subscriptions of this customer'|trans({ '%count%': subscriptions.total }) }}</a>
                             </p>
                         {% endif %}
                     {% else %}
@@ -456,7 +456,7 @@
         {% for order in recent_orders %}
             {% set orders_rows = orders_rows|merge([{
                 'id': order.id,
-                'ref_html': '<a href="' ~ order.edit_url|e ~ '" class="link-primary text-decoration-none fw-medium">' ~ order.ref|e ~ '</a>',
+                'ref_html': '<a href="' ~ order.edit_url|e ~ '" class="text-decoration-none fw-medium">' ~ order.ref|e ~ '</a>',
                 'created_at': order.created_at ? order.created_at|format_datetime('medium', 'short') : '-',
                 'status_html': '<span class="badge" style="background-color: ' ~ order.status_color|e ~ '; color: ' ~ contrast_text_color(order.status_color) ~ ';">' ~ order.status_title|e ~ '</span>',
                 'total': order.amount|format_currency(order.currency_code),

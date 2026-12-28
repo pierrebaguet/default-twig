@@ -65,7 +65,7 @@ final readonly class SubscriptionListRowPresenter
             'id' => $id,
             'ref' => (string) $subscription['ref'],
             'ref_html' => \sprintf(
-                '<a href="%s" class="link-primary text-decoration-none fw-medium" data-testid="subscription-ref-link">%s</a>',
+                '<a href="%s" class="text-decoration-none fw-medium" data-testid="subscription-ref-link">%s</a>',
                 $this->escape($detailUrl),
                 $this->escape((string) $subscription['ref']),
             ),
