@@ -291,7 +291,7 @@
                                 {% if coverage.dirty %}
                                     {{ 'The stored prices of this rule are pending: the scheduled command finishes them.'|trans }}
                                 {% elseif coverage.computed_at %}
-                                    {{ 'Stored prices computed on %date%.'|trans({'%date%': coverage.computed_at}) }}
+                                    {{ 'Stored prices computed on %date%.'|trans({'%date%': coverage.computed_at|format_datetime('medium', 'short')}) }}
                                 {% endif %}
                             </div>
                         </div>

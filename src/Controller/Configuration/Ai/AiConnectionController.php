@@ -79,7 +79,7 @@ final class AiConnectionController
     }
 
     #[Route('', name: 'default', methods: ['GET'])]
-    public function list(): Response
+    public function list(Request $request): Response
     {
         if ($denied = $this->access->check(self::RESOURCE, [], AccessManager::VIEW)) {
             return $denied;
@@ -87,7 +87,7 @@ final class AiConnectionController
 
         $rows = [];
         foreach ($this->connections->all() as $connection) {
-            $rows[] = $this->toRow($connection);
+            $rows[] = $this->toRow($connection, $request->getLocale());
         }
 
         return new Response($this->twig->render(self::LIST_TEMPLATE, [
@@ -339,11 +339,12 @@ final class AiConnectionController
     /**
      * @return array<string, mixed>
      */
-    private function toRow(AiConnection $connection): array
+    private function toRow(AiConnection $connection, string $locale): array
     {
         $id = (int) $connection->getId();
         $checkError = (string) $connection->getCheckError();
         $checked = $connection->getCheckedAt();
+        $tested = null === $checked ? '' : (string) (new \IntlDateFormatter($locale, \IntlDateFormatter::MEDIUM, \IntlDateFormatter::SHORT))->format($checked);
 
         return [
             'id' => $id,
@@ -356,7 +357,7 @@ final class AiConnectionController
             'has_key_label' => $this->translator->trans($connection->getHasKey() ? 'Key saved: yes' : 'Key saved: no'),
             'status' => $connection->getActive() ? 'active' : 'inactive',
             'status_label' => $this->translator->trans($connection->getActive() ? 'In use' : 'Not in use'),
-            'last_test' => null === $checked ? $this->translator->trans('Never tested') : ('' === $checkError ? $this->translator->trans('Worked on %date%', ['%date%' => $checked->format('Y-m-d H:i')]) : $this->translator->trans('Failed on %date%', ['%date%' => $checked->format('Y-m-d H:i')])),
+            'last_test' => null === $checked ? $this->translator->trans('Never tested') : ('' === $checkError ? $this->translator->trans('Worked on %date%', ['%date%' => $tested]) : $this->translator->trans('Failed on %date%', ['%date%' => $tested])),
             '_actions' => [
                 new RowAction(kind: 'edit', label: $this->translator->trans('Edit'), href: $this->urls->generate(self::EDIT_ROUTE, ['id' => $id]), grantedAttribute: AccessManager::VIEW, grantedSubject: self::RESOURCE),
                 new RowAction(kind: 'delete', label: $this->translator->trans('Delete'), modalTarget: '#ai-connection-delete-modal', grantedAttribute: AccessManager::DELETE, grantedSubject: self::RESOURCE, dataAttributes: ['connection-id' => $id, 'connection-label' => (string) $connection->getTitle()]),

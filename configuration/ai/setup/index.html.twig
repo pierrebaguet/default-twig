@@ -73,9 +73,9 @@
                         {% if item.provider != item.title %}<span class="text-body-secondary">{{ item.provider }}</span>{% endif %}
                         {% if not item.active %}<span class="badge text-bg-secondary">{{ 'Not in use'|trans }}</span>{% endif %}
                         {% if item.status == 'worked' %}
-                            <span class="badge text-bg-success" data-testid="ai-setup-connection-status" data-state="worked">{{ 'Worked on %date%'|trans({ '%date%': item.checked_at }) }}</span>
+                            <span class="badge text-bg-success" data-testid="ai-setup-connection-status" data-state="worked">{{ 'Worked on %date%'|trans({ '%date%': item.checked_at|format_datetime('medium', 'short') }) }}</span>
                         {% elseif item.status == 'failed' %}
-                            <span class="badge text-bg-danger" data-testid="ai-setup-connection-status" data-state="failed">{{ 'Failed on %date%'|trans({ '%date%': item.checked_at }) }}</span>
+                            <span class="badge text-bg-danger" data-testid="ai-setup-connection-status" data-state="failed">{{ 'Failed on %date%'|trans({ '%date%': item.checked_at|format_datetime('medium', 'short') }) }}</span>
                         {% else %}
                             <span class="badge text-bg-secondary" data-testid="ai-setup-connection-status" data-state="never">{{ 'Never tested'|trans }}</span>
                         {% endif %}

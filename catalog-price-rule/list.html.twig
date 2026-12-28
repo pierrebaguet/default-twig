@@ -55,8 +55,8 @@
                 'title_html': '<a href="' ~ row.edit_url|e ~ '" class="fw-semibold text-decoration-none" data-testid="catalog-price-rule-edit-' ~ row.id ~ '">' ~ (row.title ?: '#' ~ row.id)|e ~ '</a>' ~ badges,
                 'priority': row.priority,
                 'effect': row.effect_label,
-                'start_date': row.start_date ?? '-',
-                'end_date': row.end_date ?? ('Until turned off'|trans),
+                'start_date': row.start_date ? row.start_date|format_datetime('medium', 'short') : '-',
+                'end_date': row.end_date ? row.end_date|format_datetime('medium', 'short') : 'Until turned off'|trans,
                 'products': row.product_count,
                 'state_html': '<a href="' ~ row.toggle_url|e ~ '" data-bo-post class="text-decoration-none" data-testid="catalog-price-rule-toggle-' ~ row.id ~ '" title="' ~ (row.active ? 'Turn off'|trans : 'Turn on'|trans)|e ~ '"><span class="badge bg-' ~ row.state_color ~ '" data-state="' ~ row.state ~ '">' ~ row.state_label|e ~ '</span></a>',
                 '_actions': [

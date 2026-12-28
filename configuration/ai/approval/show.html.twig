@@ -43,10 +43,10 @@
                 <pre class="bo-ai-json border rounded p-2 bg-body-tertiary" data-testid="ai-approval-after">{{ approval.after_state_json }}</pre>
                 <dl class="row small mb-0">
                     <dt class="col-sm-3">{{ 'Proposed by'|trans }}</dt><dd class="col-sm-9">{{ approval.proposed_by }}{% if approval.token_prefix %} ({{ 'token'|trans }} {{ approval.token_prefix }}){% endif %}</dd>
-                    <dt class="col-sm-3">{{ 'Proposed on'|trans }}</dt><dd class="col-sm-9">{{ approval.created_at }}</dd>
-                    <dt class="col-sm-3">{{ 'Expires on'|trans }}</dt><dd class="col-sm-9">{{ approval.expires_at }}</dd>
+                    <dt class="col-sm-3">{{ 'Proposed on'|trans }}</dt><dd class="col-sm-9">{{ approval.created_at|format_datetime('medium', 'short') }}</dd>
+                    <dt class="col-sm-3">{{ 'Expires on'|trans }}</dt><dd class="col-sm-9">{{ approval.expires_at|format_datetime('medium', 'short') }}</dd>
                     {% if approval.decided_by %}
-                        <dt class="col-sm-3">{{ 'Decided by'|trans }}</dt><dd class="col-sm-9">{{ approval.decided_by }} {{ approval.decided_at }}</dd>
+                        <dt class="col-sm-3">{{ 'Decided by'|trans }}</dt><dd class="col-sm-9">{{ approval.decided_by }} {{ approval.decided_at ? approval.decided_at|format_datetime('medium', 'short') }}</dd>
                     {% endif %}
                     {% if approval.decision_note %}
                         <dt class="col-sm-3">{{ 'Note'|trans }}</dt><dd class="col-sm-9" data-testid="ai-approval-note">{{ approval.decision_note }}</dd>

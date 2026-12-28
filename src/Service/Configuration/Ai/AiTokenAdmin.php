@@ -63,7 +63,7 @@ final readonly class AiTokenAdmin
                 'prefix' => (string) $token->getTokenPrefix(),
                 'reach' => $token->getAllRights() ? $this->translator->trans('All the rights of its administrator') : $this->scopesLabel($token),
                 'expires_at' => $token->getExpiresAt()?->format('Y-m-d'),
-                'last_used_at' => $token->getLastUsedAt()?->format('Y-m-d H:i') ?? $this->translator->trans('Never used'),
+                'last_used_at' => $token->getLastUsedAt()?->format('Y-m-d H:i'),
                 'state' => $revoked ? 'revoked' : ($expired ? 'expired' : 'active'),
                 'state_label' => $this->translator->trans($revoked ? 'Revoked' : ($expired ? 'Expired' : 'Active')),
                 'trifecta' => !$revoked && !$expired && $this->tools->isLethalTrifecta($this->tools->toolsOfToken($token)),

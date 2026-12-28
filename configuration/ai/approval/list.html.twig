@@ -52,8 +52,8 @@
                             <td>{{ row.summary }}</td>
                             <td><code>{{ row.tool }}</code></td>
                             <td>{{ row.target }}</td>
-                            <td>{{ row.created_at }}</td>
-                            <td>{{ row.expires_at }}</td>
+                            <td>{{ row.created_at|format_datetime('medium', 'short') }}</td>
+                            <td>{{ row.expires_at|format_datetime('medium', 'short') }}</td>
                             <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ path('admin.configuration.ai.approvals.show', { id: row.id }) }}" data-testid="ai-approval-open">{{ 'Review'|trans }}</a></td>
                         </tr>
                     {% else %}
