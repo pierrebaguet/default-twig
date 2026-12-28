@@ -100,9 +100,9 @@ final class CompanyBackOfficeTest extends WebIntegrationTestCase
 
         $crawler = $this->client->request('GET', self::LIST_URL);
         self::assertSame(200, $this->client->getResponse()->getStatusCode());
-        $row = $crawler->filter('table tbody tr')->reduce(static fn ($row): bool => str_contains($row->text(), 'Acme Lists'))->first();
+        $row = $crawler->filter('table tbody tr[data-row-id]')->reduce(static fn ($row): bool => str_contains($row->text(), 'Acme Lists'))->first();
         self::assertCount(1, $row);
-        $cells = array_map('trim', $row->filter('td')->each(static fn ($cell): string => $cell->text()));
+        $cells = array_map('trim', $row->filter('td:not(.bo-datatable__details-col)')->each(static fn ($cell): string => $cell->text()));
         self::assertContains('3', $cells, 'The buyers are counted by an aggregation.');
         self::assertContains('2', $cells, 'The orders are counted by an aggregation.');
 
@@ -571,8 +571,8 @@ final class CompanyBackOfficeTest extends WebIntegrationTestCase
         self::assertStringContainsString('0 order', $crawler->filter('[data-testid="company-orders-total"]')->text(), 'Nor does the total count them.');
 
         $crawler = $this->client->request('GET', self::LIST_URL);
-        $row = $crawler->filter('table tbody tr')->reduce(static fn ($row): bool => str_contains($row->text(), 'Units Co'))->first();
-        $cells = array_map('trim', $row->filter('td')->each(static fn ($cell): string => $cell->text()));
+        $row = $crawler->filter('table tbody tr[data-row-id]')->reduce(static fn ($row): bool => str_contains($row->text(), 'Units Co'))->first();
+        $cells = array_map('trim', $row->filter('td:not(.bo-datatable__details-col)')->each(static fn ($cell): string => $cell->text()));
         self::assertNotContains('1', \array_slice($cells, 4, 1), 'The orders of the list are counted within the sale units of the administrator.');
     }
 

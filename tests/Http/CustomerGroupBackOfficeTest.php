@@ -638,16 +638,14 @@ final class CustomerGroupBackOfficeTest extends WebIntegrationTestCase
 
         // No group: an error on the screen, the rule keeps its groups, no 500.
         $this->client->request('POST', '/admin/catalog-price-rule/save/'.$rule->getId(), $payload([]));
-        self::assertTrue($this->client->getResponse()->isRedirect($url), 'the refusal goes back to the screen');
+        self::assertSame(422, $this->client->getResponse()->getStatusCode(), 'the refusal shows the screen again');
         self::assertEqualsCanonicalizing([$group->getId(), $other->getId()], $this->ruleGroupIds($rule));
-        $this->client->followRedirect();
         self::assertStringContainsString('must name at least one group', (string) $this->client->getResponse()->getContent());
 
         // A group that no longer exists is as good as none: the form counts the groups that exist.
         $this->client->request('POST', '/admin/catalog-price-rule/save/'.$rule->getId(), $payload([99999999]));
-        self::assertTrue($this->client->getResponse()->isRedirect($url), 'an unknown group is a refusal, not an error page');
+        self::assertSame(422, $this->client->getResponse()->getStatusCode(), 'an unknown group is a refusal, not an error page');
         self::assertEqualsCanonicalizing([$group->getId(), $other->getId()], $this->ruleGroupIds($rule));
-        $this->client->followRedirect();
         self::assertStringContainsString('must name at least one group', (string) $this->client->getResponse()->getContent());
 
         // Back to everyone: the groups go.

@@ -567,7 +567,7 @@ final class SupplierOrderBackOfficeTest extends WebIntegrationTestCase
         // With the right on the prices: the total is there and sorts the list.
         $crawler = $this->client->request('GET', self::LIST_URL.'?order=total&direction=desc');
         self::assertStringContainsString('31.08', $crawler->filter('table tbody')->text());
-        self::assertSame($big->getRef(), trim($crawler->filter('table tbody tr')->eq(0)->filter('td')->eq(0)->text()), 'sorted by total, the dearest first');
+        self::assertSame($big->getRef(), trim($crawler->filter('table tbody tr[data-row-id]')->eq(0)->filter('td:not(.bo-datatable__details-col)')->eq(0)->text()), 'sorted by total, the dearest first');
 
         $this->injector->setAdmin($this->restrictedAdmin($buyer));
 
@@ -575,7 +575,7 @@ final class SupplierOrderBackOfficeTest extends WebIntegrationTestCase
         self::assertSame(200, $this->client->getResponse()->getStatusCode());
         self::assertStringNotContainsString('Total excl. tax', $crawler->filter('table thead')->text(), 'no total column');
         self::assertStringNotContainsString('31.08', (string) $this->client->getResponse()->getContent());
-        self::assertSame($small->getRef(), trim($crawler->filter('table tbody tr')->eq(0)->filter('td')->eq(0)->text()), 'the sort by total is not available: the list keeps its default order, the latest first');
+        self::assertSame($small->getRef(), trim($crawler->filter('table tbody tr[data-row-id]')->eq(0)->filter('td:not(.bo-datatable__details-col)')->eq(0)->text()), 'the sort by total is not available: the list keeps its default order, the latest first');
 
         $url = self::LIST_URL.'/'.$big->getId();
         $crawler = $this->client->request('GET', $url);

@@ -130,10 +130,10 @@ final class RefusedSubmissionBackOfficeTest extends WebIntegrationTestCase
 
     public function testARefusedWebhookKeepsWhatWasTyped(): void
     {
-        $page = $this->submit('/admin/configuration/webhooks', '#webhook-create-modal form', ['thelia_webhook_creation[title]' => 'Typed hook', 'thelia_webhook_creation[url]' => 'not an address']);
+        $page = $this->submit('/admin/configuration/webhooks', '#webhook-create-modal form', ['thelia_webhook_create[title]' => 'Typed hook', 'thelia_webhook_create[url]' => 'not an address']);
 
-        self::assertSame('Typed hook', $page->filter('input[name="thelia_webhook_creation[title]"]')->attr('value'));
-        self::assertSame('not an address', $page->filter('input[name="thelia_webhook_creation[url]"]')->attr('value'));
+        self::assertSame('Typed hook', $page->filter('input[name="thelia_webhook_create[title]"]')->attr('value'));
+        self::assertSame('not an address', $page->filter('input[name="thelia_webhook_create[url]"]')->attr('value'));
     }
 
     public function testAProductReferenceAlreadyTakenIsNamedInsteadOfAnInternalError(): void

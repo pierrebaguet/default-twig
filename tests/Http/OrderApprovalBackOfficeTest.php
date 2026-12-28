@@ -136,11 +136,11 @@ final class OrderApprovalBackOfficeTest extends WebIntegrationTestCase
         }
 
         $crawler = $this->client->request('GET', self::LIST_URL.'?company_id='.$company->getId());
-        self::assertCount(20, $crawler->filter('table tbody tr'));
+        self::assertCount(20, $crawler->filter('table tbody tr[data-row-id]'));
         self::assertCount(1, $crawler->filter('[data-testid="order-approvals-pagination"]'));
 
         $crawler = $this->client->request('GET', self::LIST_URL.'?company_id='.$company->getId().'&page=2');
-        self::assertCount(1, $crawler->filter('table tbody tr'), 'The second page holds the last request.');
+        self::assertCount(1, $crawler->filter('table tbody tr[data-row-id]'), 'The second page holds the last request.');
     }
 
     public function testTheMenuCountsTheRequestsWaitingForADecision(): void
