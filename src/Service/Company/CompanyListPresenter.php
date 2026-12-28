@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Service\Company;
 
+use BackOfficeDefaultTwigBundle\Service\Listing\LinkCell;
 use BackOfficeDefaultTwigBundle\UiComponents\DataTable\RowAction;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -41,6 +42,7 @@ final readonly class CompanyListPresenter
             $rows[] = [
                 'id' => $id,
                 'name' => (string) $company['name'],
+                'name_html' => LinkCell::html($this->urls->generate('admin.company.view', ['company_id' => $id]), (string) $company['name']),
                 'siret' => '' === $company['siret'] ? '-' : (string) $company['siret'],
                 'buyers' => (int) $company['buyers'],
                 'orders' => (int) $company['orders'],

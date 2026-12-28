@@ -92,9 +92,9 @@
         {{ component('BoDataTable', {
             id: 'price-lists',
             columns: [
-                column('id', 'ID'|trans, 'start', 'id', hideBelow: 'md'),
-                column('code', 'Code'|trans, 'start', 'code'),
-                column('title', 'Title'|trans, 'start', 'title', hideBelow: 'md', wrap: true),
+                column('id', 'ID'|trans, 'start', 'id', visibleFrom: 'md'),
+                column_html('code_html', 'Code'|trans, 'start', 'code'),
+                column('title', 'Title'|trans, 'start', 'title', visibleFrom: 'md', wrap: true),
                 column('currency', 'Currency'|trans, 'center'),
                 column('priority', 'Priority'|trans, 'end', 'priority'),
                 column('exclusive', 'Exclusive'|trans, 'center', visibleFrom: 'xxl'),

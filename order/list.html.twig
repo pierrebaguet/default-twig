@@ -415,7 +415,7 @@
                 column_html('order_html', 'Order'|trans, 'start', 'created_at'),
                 column_html('customer_html', 'Customer'|trans, visibleFrom: 'lg'),
                 column_html('total_html', 'Total'|trans, 'end'),
-                column_badge('status_code', 'Status'|trans, {}, 'start', 'status', 'status_color', noteKey: 'sale_unit'),
+                column_badge('status_code', 'Status'|trans, {}, 'start', 'status', 'status_color', visibleFrom: 'md', noteKey: 'sale_unit'),
                 column_html('payment_delivery_html', ('Payment'|trans) ~ ' / ' ~ ('Delivery'|trans), visibleFrom: 'xl'),
                 column_actions('_actions', 'Actions'|trans, labelHidden: true),
             ] %}
@@ -424,10 +424,15 @@
                 {% set order_columns = [column_select('_select', 'Select this order'|trans, 'id', 'ref', stateKey: 'status_id')]|merge(order_columns) %}
             {% endif %}
 
+            {#- On a phone the status sits under the order: its own column would push the total out of sight. -#}
+            {% set order_rows = rows|map(row => row|merge({
+                order_html: row.order_html ~ '<div class="d-md-none mt-1"><span class="badge" style="background-color: ' ~ row.status_color|e ~ '; color: ' ~ contrast_text_color(row.status_color) ~ ';">' ~ row.status|e ~ '</span></div>',
+            })) %}
+
             {{ component('BoDataTable', {
                 id: 'orders',
                 columns: order_columns,
-                rows: rows,
+                rows: order_rows,
                 emptyMessage: 'No order matches the current filters.'|trans,
                 sortField: filters.sort_field,
                 sortDirection: filters.sort_direction,

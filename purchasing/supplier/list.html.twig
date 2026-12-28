@@ -63,12 +63,12 @@
             {{ component('BoDataTable', {
                 id: 'suppliers',
                 columns: [
-                    column('id', 'ID'|trans, 'start', 'id', hideBelow: 'md'),
-                    column('name', 'Name'|trans, 'start', 'name'),
-                    column('city', 'City'|trans, 'start', 'city', hideBelow: 'md'),
-                    column('currency', 'Currency'|trans, 'start'),
-                    column('lead_time_days', 'Lead time'|trans, 'start', 'lead_time_days'),
-                    column('combinations', 'Supplier combinations'|trans, 'end'),
+                    column('id', 'ID'|trans, 'start', 'id', visibleFrom: 'md'),
+                    column_html('name_html', 'Name'|trans, 'start', 'name'),
+                    column('city', 'City'|trans, 'start', 'city', visibleFrom: 'md'),
+                    column('currency', 'Currency'|trans, 'start', visibleFrom: 'lg'),
+                    column('lead_time_days', 'Lead time'|trans, 'start', 'lead_time_days', visibleFrom: 'md'),
+                    column('combinations', 'Supplier combinations'|trans, 'end', visibleFrom: 'lg'),
                     column_badge('active', 'Supplier status'|trans, { active: 'success', inactive: 'secondary' }, 'center', 'active_label'),
                     column_actions('_actions', 'Actions'|trans),
                 ],

@@ -64,13 +64,13 @@
         {{ component('BoDataTable', {
             id: 'supplier-orders',
             columns: [
-                column('ref', 'Reference'|trans, 'start', 'ref'),
-                column('supplier', 'Supplier'|trans, 'start'),
-                column_badge('state', 'Status'|trans, { draft: 'secondary', sent: 'primary', partially_received: 'info', received: 'success', closed: 'dark', cancelled: 'secondary', late: 'danger' }, 'center', 'state_label', sortKey: 'state'),
-                column('lines', 'Lines'|trans, 'end', hideBelow: 'md'),
+                column_html('ref_html', 'Reference'|trans, 'start', 'ref'),
+                column('supplier', 'Supplier'|trans, 'start', visibleFrom: 'md', wrap: true),
+                column_badge('state', 'Status'|trans, { draft: 'secondary', sent: 'info', partially_received: 'warning', received: 'success', closed: 'dark', cancelled: 'secondary', late: 'danger' }, 'center', 'state_label', sortKey: 'state'),
+                column('expected_on', 'Expected on'|trans, 'start', 'expected_on', visibleFrom: 'md'),
             ]|merge(total_column)|merge([
-                column('sent_at', 'Sent on'|trans, 'start', 'sent_at', hideBelow: 'lg'),
-                column('expected_on', 'Expected on'|trans, 'start', 'expected_on', hideBelow: 'md'),
+                column('lines', 'Lines'|trans, 'end', visibleFrom: 'lg'),
+                column('sent_at', 'Sent on'|trans, 'start', 'sent_at', visibleFrom: 'xl'),
                 column_actions('_actions', 'Actions'|trans),
             ]),
             rows: rows,

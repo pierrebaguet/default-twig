@@ -65,9 +65,9 @@
             {{ component('BoDataTable', {
                 id: 'companies',
                 columns: [
-                    column('id', 'ID'|trans, 'start', 'id', hideBelow: 'md'),
-                    column('name', 'Name'|trans, 'start', 'name'),
-                    column('siret', 'SIRET'|trans, 'start', 'siret', hideBelow: 'md'),
+                    column('id', 'ID'|trans, 'start', 'id', visibleFrom: 'md'),
+                    column_html('name_html', 'Name'|trans, 'start', 'name'),
+                    column('siret', 'SIRET'|trans, 'start', 'siret', visibleFrom: 'md'),
                     column('buyers', 'Buyers'|trans, 'end'),
                     ...(order_column ? [column('orders', 'Orders'|trans, 'end')] : []),
                     column_badge('active', 'Status'|trans, { active: 'success', suspended: 'warning' }, 'center', 'active_label'),

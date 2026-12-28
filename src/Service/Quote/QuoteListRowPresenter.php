@@ -112,9 +112,11 @@ final readonly class QuoteListRowPresenter
 
         $name = htmlspecialchars($quote['companyName']);
 
-        return $link
-            ? \sprintf('<a href="%s" class="text-decoration-none">%s</a>', htmlspecialchars($this->urls->generate('admin.company.view', ['company_id' => $quote['companyId']])), $name)
-            : $name;
+        if ($link) {
+            $name = \sprintf('<a href="%s" class="text-decoration-none">%s</a>', htmlspecialchars($this->urls->generate('admin.company.view', ['company_id' => $quote['companyId']])), $name);
+        }
+
+        return '<div class="bo-datatable__wrap">'.$name.'</div>';
     }
 
     private function day(?\DateTimeImmutable $day, string $locale): string

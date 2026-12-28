@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Service\PriceList;
 
+use BackOfficeDefaultTwigBundle\Service\Listing\LinkCell;
 use BackOfficeDefaultTwigBundle\Service\SaleUnit\RestrictedAdminGuard;
 use BackOfficeDefaultTwigBundle\UiComponents\DataTable\RowAction;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -82,6 +83,7 @@ final readonly class PriceListListPresenter
         return [
             'id' => $id,
             'code' => (string) $list['code'],
+            'code_html' => LinkCell::html($this->urls->generate('admin.pricing.price_list.view', ['price_list_id' => $id]), (string) $list['code']),
             'title' => (string) $list['title'],
             'currency' => (string) $list['currency'],
             'priority' => (int) $list['priority'],

@@ -87,8 +87,8 @@
                 columns: [
                     column_html('ref_html', 'Reference'|trans, 'start', 'ref'),
                     column_html('customer_html', 'Customer'|trans, 'start'),
-                    column_html('company_html', 'Company'|trans, 'start', visibleFrom: 'xl'),
-                    column_badge('state', 'Quote status'|trans, { draft: 'secondary', requested: 'info', quoted: 'primary', countered: 'warning', accepted: 'success', rejected: 'danger', expired: 'dark', ordered: 'success' }, 'center', 'state_label', sortKey: 'state'),
+                    column_html('company_html', 'Company'|trans, 'start', visibleFrom: 'xxl'),
+                    column_badge('state', 'Quote status'|trans, { draft: 'secondary', requested: 'warning', quoted: 'info', countered: 'warning', accepted: 'success', rejected: 'danger', expired: 'dark', ordered: 'success' }, 'center', 'state_label', sortKey: 'state'),
                     column_html('total_html', 'Total with taxes'|trans, 'end', 'total'),
                     column_html('valid_until_html', 'Valid until'|trans, 'start', 'valid_until', visibleFrom: 'lg'),
                     column_html('created_html', 'Created on'|trans, 'start', 'created_at', visibleFrom: 'lg'),

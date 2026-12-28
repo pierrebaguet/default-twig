@@ -17,6 +17,7 @@ namespace BackOfficeDefaultTwigBundle\Service\Purchasing;
 use BackOfficeDefaultTwigBundle\Repository\ReplenishmentRepository;
 use BackOfficeDefaultTwigBundle\Repository\SupplierOrderRepository;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
+use BackOfficeDefaultTwigBundle\Service\Listing\LinkCell;
 use BackOfficeDefaultTwigBundle\UiComponents\DataTable\RowAction;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -130,6 +131,7 @@ final readonly class SupplierOrderPresenter
             $rows[] = [
                 'id' => $id,
                 'ref' => (string) $order['ref'],
+                'ref_html' => LinkCell::html($this->urls->generate('admin.supplier_order.view', ['id' => $id]), (string) $order['ref']),
                 'supplier' => (string) $order['supplier_name'],
                 'state' => $late ? 'late' : $state,
                 'state_label' => $late ? $this->translator->trans('Late') : ($labels[$state] ?? $state),

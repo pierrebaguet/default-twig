@@ -48,9 +48,8 @@ final readonly class QuoteStateCatalog
     {
         return match ($state) {
             QuoteState::Draft => 'secondary',
-            QuoteState::Requested => 'info',
-            QuoteState::Quoted => 'primary',
-            QuoteState::Countered => 'warning',
+            QuoteState::Quoted => 'info',
+            QuoteState::Requested, QuoteState::Countered => 'warning',
             QuoteState::Accepted, QuoteState::Ordered => 'success',
             QuoteState::Rejected => 'danger',
             QuoteState::Expired => 'dark',

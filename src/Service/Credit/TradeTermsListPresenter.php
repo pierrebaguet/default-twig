@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Service\Credit;
 
+use BackOfficeDefaultTwigBundle\Service\Listing\LinkCell;
 use BackOfficeDefaultTwigBundle\UiComponents\DataTable\RowAction;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -42,6 +43,7 @@ final readonly class TradeTermsListPresenter
             $rows[] = [
                 'id' => $id,
                 'code' => (string) $set['code'],
+                'code_html' => LinkCell::html($this->urls->generate('admin.trade_terms.view', ['trade_terms_id' => $id]), (string) $set['code']),
                 'title' => '' === $set['title'] ? '-' : (string) $set['title'],
                 'delay' => $this->translator->trans('%days% days', ['%days%' => (int) $set['delay']]),
                 'start' => PaymentDelayStart::EndOfMonth->value === $set['start'] ? $this->translator->trans('End of month') : $this->translator->trans('Invoice date'),

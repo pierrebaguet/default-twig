@@ -114,8 +114,8 @@
                                 {% for row in rows %}
                                     <tr data-testid="due-payment-{{ row.id }}">
                                         <td><a href="{{ row.url }}">{{ row.ref }}</a></td>
-                                        <td><a href="{{ row.accountUrl }}">{{ row.customer }}</a></td>
-                                        <td>{{ row.company ?? '-' }}</td>
+                                        <td><div class="bo-datatable__wrap"><a href="{{ row.accountUrl }}">{{ row.customer }}</a></div></td>
+                                        <td><div class="bo-datatable__wrap">{{ row.company ?? '-' }}</div></td>
                                         <td>{{ row.orderedAt ? row.orderedAt|format_date('short') : '-' }}</td>
                                         <td>{{ row.dueDate ? row.dueDate|format_date('short') : '-' }}</td>
                                         <td class="text-end" dir="ltr">{{ row.total }}</td>
