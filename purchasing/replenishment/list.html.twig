@@ -214,8 +214,10 @@
                 {% endfor %}
 
                 {% if can_create %}
-                    <div class="d-flex justify-content-end mb-4">
-                        <button type="submit" class="btn btn-primary" data-testid="replenishment-create-orders">
+                    {% set orderable = groups|filter(group => group.supplier_id is not null and group.lines is not empty) is not empty %}
+                    <div class="d-flex flex-wrap justify-content-end align-items-center gap-3 mb-4">
+                        {% if not orderable %}<span class="small text-body-secondary" id="replenishment-create-orders-reason" data-testid="replenishment-nothing-to-order">{{ 'No article has a supplier to order from: attach one first.'|trans }}</span>{% endif %}
+                        <button type="submit" class="btn btn-primary" data-testid="replenishment-create-orders"{% if not orderable %} disabled aria-describedby="replenishment-create-orders-reason"{% endif %}>
                             <i class="bi bi-cart-plus" aria-hidden="true"></i> {{ 'Create the orders'|trans }}
                         </button>
                     </div>

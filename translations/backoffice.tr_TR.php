@@ -1505,4 +1505,5 @@ return [
     'Delete the line' => 'Satırı sil',
     'Remove the assignment' => 'Atamayı kaldır',
     'Do you really want to delete %name%?' => '%name% öğesini gerçekten silmek istiyor musunuz?',
+    'No article has a supplier to order from: attach one first.' => 'Hiçbir ürünün sipariş verilecek bir tedarikçisi yok: önce bir tane ekleyin.',
 ];

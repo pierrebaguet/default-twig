@@ -1811,4 +1811,5 @@ return [
     'Delete the line' => 'Zeile löschen',
     'Remove the assignment' => 'Zuweisung entfernen',
     'Do you really want to delete %name%?' => 'Möchten Sie %name% wirklich löschen?',
+    'No article has a supplier to order from: attach one first.' => 'Kein Artikel hat einen Lieferanten, bei dem er bestellt werden kann: Ordnen Sie zuerst einen zu.',
 ];

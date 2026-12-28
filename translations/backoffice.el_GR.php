@@ -1504,4 +1504,5 @@ return [
     'Delete the line' => 'Διαγραφή γραμμής',
     'Remove the assignment' => 'Αφαίρεση ανάθεσης',
     'Do you really want to delete %name%?' => 'Θέλετε πραγματικά να διαγράψετε το %name%;',
+    'No article has a supplier to order from: attach one first.' => 'Κανένα είδος δεν έχει προμηθευτή για παραγγελία: συνδέστε πρώτα έναν.',
 ];

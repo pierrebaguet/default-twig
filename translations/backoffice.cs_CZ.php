@@ -1667,4 +1667,5 @@ return [
     'Delete the line' => 'Smazat řádek',
     'Remove the assignment' => 'Odebrat přiřazení',
     'Do you really want to delete %name%?' => 'Opravdu chcete smazat %name%?',
+    'No article has a supplier to order from: attach one first.' => 'Žádný artikl nemá dodavatele, u kterého by jej bylo možné objednat: nejprve nějakého přiřaďte.',
 ];

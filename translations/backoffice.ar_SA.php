@@ -1504,4 +1504,5 @@ return [
     'Delete the line' => 'حذف السطر',
     'Remove the assignment' => 'إزالة التخصيص',
     'Do you really want to delete %name%?' => 'هل تريد حقًا حذف %name%؟',
+    'No article has a supplier to order from: attach one first.' => 'لا يوجد مورّد لأي صنف لطلبه منه: اربط موردًا أولًا.',
 ];

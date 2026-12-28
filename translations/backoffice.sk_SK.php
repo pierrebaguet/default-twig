@@ -1504,4 +1504,5 @@ return [
     'Delete the line' => 'Odstrániť riadok',
     'Remove the assignment' => 'Odobrať priradenie',
     'Do you really want to delete %name%?' => 'Naozaj chcete odstrániť %name%?',
+    'No article has a supplier to order from: attach one first.' => 'Žiadny artikel nemá dodávateľa, u ktorého by sa dal objednať: najprv nejakého priraďte.',
 ];

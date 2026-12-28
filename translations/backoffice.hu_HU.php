@@ -1505,4 +1505,5 @@ return [
     'Delete the line' => 'Sor törlése',
     'Remove the assignment' => 'Hozzárendelés eltávolítása',
     'Do you really want to delete %name%?' => 'Biztosan törli ezt: %name%?',
+    'No article has a supplier to order from: attach one first.' => 'Egyik cikknek sincs szállítója, akitől rendelhető lenne: előbb rendeljen hozzá egyet.',
 ];

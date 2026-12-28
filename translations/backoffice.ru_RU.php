@@ -1668,4 +1668,5 @@ return [
     'Delete the line' => 'Удалить строку',
     'Remove the assignment' => 'Убрать назначение',
     'Do you really want to delete %name%?' => 'Вы действительно хотите удалить %name%?',
+    'No article has a supplier to order from: attach one first.' => 'Ни у одного товара нет поставщика для заказа: сначала привяжите его.',
 ];

@@ -1504,4 +1504,5 @@ return [
     'Delete the line' => 'מחיקת השורה',
     'Remove the assignment' => 'הסרת ההקצאה',
     'Do you really want to delete %name%?' => 'האם באמת למחוק את %name%?',
+    'No article has a supplier to order from: attach one first.' => 'לאף פריט אין ספק שניתן להזמין ממנו: יש לקשר ספק תחילה.',
 ];

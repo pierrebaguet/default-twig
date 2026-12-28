@@ -1505,4 +1505,5 @@ return [
     'Delete the line' => 'Eliminar a linha',
     'Remove the assignment' => 'Remover a atribuição',
     'Do you really want to delete %name%?' => 'Deseja mesmo eliminar %name%?',
+    'No article has a supplier to order from: attach one first.' => 'Nenhum artigo tem um fornecedor a quem o encomendar: associe primeiro um.',
 ];
