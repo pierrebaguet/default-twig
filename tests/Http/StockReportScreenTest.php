@@ -106,7 +106,7 @@ final class StockReportScreenTest extends WebIntegrationTestCase
 
         $row = $this->rowOf('ROTATING');
         // 4 sold on an average stock of 8 + 4 / 2 = 10.
-        self::assertStringContainsString('0,40', $row);
+        self::assertStringContainsString('0.40', $row);
         self::assertStringContainsString('Estimate', $this->client->getCrawler()->filter('[data-testid="report-stock-note"]')->text());
     }
 
@@ -137,8 +137,8 @@ final class StockReportScreenTest extends WebIntegrationTestCase
         $this->assertPageRenders(self::ROTATION_URL);
 
         // No sale in the period: a rotation of zero, listed before the references that sold.
-        self::assertStringContainsString('0,00', $this->rowOf('ROT-NEVER'));
-        self::assertStringContainsString('0,00', $this->rowOf('ROT-UNPAID'));
+        self::assertStringContainsString('0.00', $this->rowOf('ROT-NEVER'));
+        self::assertStringContainsString('0.00', $this->rowOf('ROT-UNPAID'));
         self::assertLessThan(strpos($this->rowsText(), 'ROT-SOLD'), strpos($this->rowsText(), 'ROT-NEVER'));
         // Nothing in stock and nothing sold: no stock turns over, the dormant tab is where it shows.
         self::assertStringNotContainsString('ROT-NEVER-EMPTY', $this->rowsText());
