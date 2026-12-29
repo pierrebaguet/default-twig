@@ -215,6 +215,29 @@ final class SupplierOrderBackOfficeTest extends WebIntegrationTestCase
         self::assertStringContainsString('Nothing to receive', (string) $this->client->getCrawler()->text());
     }
 
+    public function testAnArticleAddedAfterARefusalIsReadOnTheSheetNotAtTheAddressOfTheRefusedForm(): void
+    {
+        $supplier = $this->supplier('Refused');
+        [$article] = $this->article($supplier, 'REFUSED-A', price: '1');
+        $order = $this->draft($supplier, []);
+        $url = self::LIST_URL.'/'.$order->getId();
+        $token = $this->sessionToken();
+
+        $page = $this->client->request('POST', $url.'/settings', ['_token' => $token, 'expected_on' => 'not a day']);
+        self::assertResponseStatusCodeSame(422);
+        $sheet = (string) $page->filter('[data-controller="bo-supplier-order"]')->attr('data-bo-supplier-order-sheet-url-value');
+        self::assertSame($url, $sheet);
+
+        $this->client->request('POST', $url.'/lines', ['_token' => $token, 'product_sale_elements_id' => $article->getId(), 'quantity' => '2']);
+        $region = $this->client->request('GET', $sheet)->filter('[data-bo-supplier-order-target="region"]');
+        self::assertStringContainsString('REFUSED-A', $region->text());
+
+        $script = (string) file_get_contents(__DIR__.'/../../assets/controllers/bo-supplier-order_controller.js');
+        self::assertStringContainsString('fetch(this.sheetUrlValue', $script);
+        self::assertStringNotContainsString('window.location.href', $script);
+        self::assertStringNotContainsString('window.location.reload', $script);
+    }
+
     public function testAPartiallyReceivedOrderIsClosedAndTheRestIsGivenUp(): void
     {
         $supplier = $this->supplier('Closing');

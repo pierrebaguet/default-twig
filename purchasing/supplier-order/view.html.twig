@@ -25,6 +25,7 @@
          data-controller="bo-supplier-order"
          data-bo-supplier-order-search-url-value="{{ path('admin.supplier_order.search', { id: order_id }) }}"
          data-bo-supplier-order-add-url-value="{{ path('admin.supplier_order.line.add', { id: order_id }) }}"
+         data-bo-supplier-order-sheet-url-value="{{ path('admin.supplier_order.view', { id: order_id }) }}"
          data-bo-supplier-order-token-value="{{ assignToken() }}"
          data-bo-supplier-order-currency-value="{{ currency_code }}"
          data-bo-supplier-order-locale-value="{{ locale }}"
