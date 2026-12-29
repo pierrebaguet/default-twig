@@ -162,6 +162,10 @@ final readonly class OneStopShopScreen
             'remaining' => $this->money->format($threshold->remainingCents() / 100, $locale),
             'percent' => $threshold->thresholdCents > 0 ? min(100, (int) floor($threshold->salesCents * 100 / $threshold->thresholdCents)) : 0,
             'reconstituted' => $threshold->reconstitutedCount,
+            'last_year' => !$threshold->isCrossedByLastYearOnly() ? null : [
+                'year' => $threshold->year - 1,
+                'sales' => $this->money->format($threshold->previousYearSalesCents / 100, $locale),
+            ],
         ];
     }
 

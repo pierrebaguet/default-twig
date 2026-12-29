@@ -6,7 +6,8 @@
     Expects (OneStopShopScreen::view()):
       - regime:          per_country_rules | national | one_stop_shop
       - in_union:        whether the shop is in the European Union
-      - threshold:       { year, state, sales, threshold, remaining, percent, reconstituted }, null out of the Union
+      - threshold:       { year, state, sales, threshold, remaining, percent, reconstituted, last_year }, null out of the Union;
+                         last_year is { year, sales } when only the sales of the year before are above the threshold
       - period:          { from, to, quarters: list of { label, from, to, active } }
       - rows:            rows of the table, by scope, country, then rate
       - totals:          { taxable, tax, declared_taxable, declared_tax }, formatted
@@ -84,6 +85,9 @@
                     <div class="progress mb-3" role="progressbar" aria-label="{{ 'Threshold'|trans }}" aria-valuenow="{{ threshold.percent }}" aria-valuemin="0" aria-valuemax="100">
                         <div class="progress-bar bg-{{ variants[threshold.state] }}" style="width: {{ threshold.percent }}%"></div>
                     </div>
+                    {% if threshold.last_year %}
+                        <p class="mb-3" data-testid="one-stop-shop-last-year">{{ 'Crossed in %year% with %sales%: the threshold must not be exceeded in the current year nor in the previous one, so the VAT stays due in the country of the consumer this year.'|trans({'%year%': threshold.last_year.year, '%sales%': threshold.last_year.sales}) }}</p>
+                    {% endif %}
                     <p class="text-muted small mb-0">
                         {{ 'Counted: the invoices of the calendar year by invoice date (an order is invoiced when it is paid) less the credit notes, excluding VAT, shipping included, sent to a consumer of another member state (the delivery address, the invoice address for a product that is not shipped). Exempt sales to businesses are not counted. Crossing the threshold changes no VAT by itself: the regime is the one you chose.'|trans }}
                     </p>

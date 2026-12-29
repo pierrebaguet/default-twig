@@ -8,7 +8,9 @@
         <div class="alert {{ notice.state == 'crossed' ? 'alert-danger' : 'alert-warning' }} d-flex flex-wrap align-items-center gap-2" role="status" data-testid="one-stop-shop-notice" data-state="{{ notice.state }}">
             <i class="bi bi-globe-europe-africa" aria-hidden="true"></i>
             <span class="flex-grow-1">
-                {% if notice.state == 'crossed' %}
+                {% if notice.last_year %}
+                    {{ 'Your sales of %year% to consumers of other member states, %sales%, were above the one-stop shop threshold of %threshold%: their VAT stays due in the country of the consumer this year.'|trans({'%year%': notice.last_year.year, '%sales%': notice.last_year.sales, '%threshold%': notice.threshold}) }}
+                {% elseif notice.state == 'crossed' %}
                     {{ 'Your sales of %year% to consumers of other member states, %sales%, are above the one-stop shop threshold of %threshold%: their VAT is due in the country of the consumer.'|trans({'%year%': notice.year, '%sales%': notice.sales, '%threshold%': notice.threshold}) }}
                 {% else %}
                     {{ 'Your sales of %year% to consumers of other member states, %sales%, approach the one-stop shop threshold of %threshold%: %remaining% left.'|trans({'%year%': notice.year, '%sales%': notice.sales, '%threshold%': notice.threshold, '%remaining%': notice.remaining}) }}

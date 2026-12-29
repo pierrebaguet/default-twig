@@ -31,6 +31,9 @@ final readonly class OneStopShopThresholdCache
 
     private const KEPT_SECONDS = 600;
 
+    /** The sales of the year before hardly change any more. */
+    private const PAST_YEAR_KEPT_SECONDS = 86400;
+
     public function __construct(
         private CacheInterface $cache,
     ) {
@@ -38,15 +41,22 @@ final readonly class OneStopShopThresholdCache
 
     public function threshold(int $year, string $locale): OneStopShopThreshold
     {
-        /** @var array{int, int} $sales */
-        $sales = $this->cache->get(\sprintf(self::KEY, $year), static function (ItemInterface $item) use ($year, $locale): array {
-            $item->expiresAfter(self::KEPT_SECONDS);
-            $threshold = (new OneStopShopLedger())->threshold($year, $locale);
+        [$sales, $reconstituted] = $this->salesOf($year, $locale, self::KEPT_SECONDS);
 
-            return [$threshold->salesCents, $threshold->reconstitutedCount];
+        return new OneStopShopThreshold($year, $sales, OneStopShopThreshold::configuredCents(), $reconstituted, $this->salesOf($year - 1, $locale, self::PAST_YEAR_KEPT_SECONDS)[0]);
+    }
+
+    /**
+     * @return array{int, int} the sales in cents, and how many of their pieces have a reconstituted country
+     */
+    private function salesOf(int $year, string $locale, int $keptSeconds): array
+    {
+        return $this->cache->get(\sprintf(self::KEY, $year), static function (ItemInterface $item) use ($year, $locale, $keptSeconds): array {
+            $item->expiresAfter($keptSeconds);
+            $report = (new OneStopShopLedger())->ofYear($year, $locale);
+
+            return [$report->crossBorderCents, $report->reconstitutedCount];
         });
-
-        return new OneStopShopThreshold($year, $sales[0], OneStopShopThreshold::configuredCents(), $sales[1]);
     }
 
     public function forget(int $year): void

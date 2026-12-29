@@ -148,6 +148,21 @@ final class OneStopShopScreenTest extends WebIntegrationTestCase
         self::assertCount(0, $crawler->filter('[data-testid="one-stop-shop-notice"]'), 'Already under the one-stop shop: nothing to warn about.');
     }
 
+    public function testAThresholdCrossedLastYearIsStillSaidCrossed(): void
+    {
+        $lastYear = (int) date('Y') - 1;
+        $order = $this->invoicedOrder('DE');
+        $order->setInvoiceDate(new \DateTime($lastYear.'-11-15 10:00:00'))->save();
+        $this->line($order, 150.0, '19', 'DE');
+
+        $crawler = $this->client->request('GET', self::PAGE);
+        self::assertSame('crossed', $crawler->filter('[data-testid="one-stop-shop-threshold"]')->attr('data-state'));
+        self::assertStringContainsString('150', $crawler->filter('[data-testid="one-stop-shop-last-year"]')->text());
+
+        $crawler = $this->client->request('GET', '/admin');
+        self::assertStringContainsString((string) $lastYear, $crawler->filter('[data-testid="one-stop-shop-notice"]')->text());
+    }
+
     public function testAChangeOfOrderStatusMakesTheHomePageReadTheSalesAgain(): void
     {
         ConfigQuery::write(OneStopShopThreshold::CONFIG_KEY, '200');
@@ -251,6 +266,7 @@ final class OneStopShopScreenTest extends WebIntegrationTestCase
     private function forgetTheSalesOfTheYear(): void
     {
         $this->getService('cache.app')->delete('bo_one_stop_shop_sales_'.date('Y'));
+        $this->getService('cache.app')->delete('bo_one_stop_shop_sales_'.((int) date('Y') - 1));
     }
 
     private function signIn(Admin $admin): void
