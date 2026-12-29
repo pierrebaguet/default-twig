@@ -416,6 +416,26 @@ final class SettlementBackOfficeTest extends WebIntegrationTestCase
         self::assertCount(1, $crawler->filter('[data-testid="settlement-'.$settlement->getId().'-cancel-open"]'), 'A settlement entered by mistake can still be cancelled.');
     }
 
+    public function testTheAmountProposedInACurrencyWithThreeDecimalsSettlesTheOrder(): void
+    {
+        [$customer, $order] = $this->customerWithOrder('100');
+        $currency = $this->factory->currency(['code' => 'KWD', 'symbol' => 'KD']);
+        $order->setCurrencyId($currency->getId())->save($this->getPropelConnection());
+        $token = $this->sessionToken($order);
+        $this->client->request('POST', $this->recordUrl($order), ['_token' => $token, 'amount' => '10.555', 'paid_at' => $this->today(), 'method' => 'Cheque']);
+
+        $crawler = $this->client->request('GET', '/admin/order/update/'.$order->getId());
+        $proposed = (string) $crawler->filter('[data-testid="order-settle-amount"]')->attr('value');
+        self::assertSame('89.445', $proposed);
+        self::assertStringContainsString('89.445', $crawler->filter('[data-testid="order-settlements-balance"]')->text());
+
+        $account = $this->client->request('GET', '/admin/customer/'.$customer->getId().'/account');
+        self::assertSame('89.445', $account->filter('[data-testid="account-settle-'.$order->getId().'-amount"]')->attr('value'));
+
+        $this->client->request('POST', $this->recordUrl($order), ['_token' => $token, 'amount' => $proposed, 'paid_at' => $this->today(), 'method' => 'Cheque']);
+        self::assertSame('0.000000', $this->outstanding($customer));
+    }
+
     public function testAnOrderNotCountedInAnOutstandingHasNoSettlementBlock(): void
     {
         $customer = $this->factory->customer($this->factory->customerTitle());

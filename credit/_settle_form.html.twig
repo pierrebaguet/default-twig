@@ -3,7 +3,7 @@
     one open form per row.
 
     order_id    the order
-    balance     what is left to settle, as it is typed back into the field (the whole of it by default)
+    balance     what is left to settle, written in the decimals of the currency (the whole of it by default)
     return_to   the screen the answer lands on: 'order' or 'account'
     today       the day the date field starts at, and its latest value
     testid      prefix of the data-testid of the form
@@ -16,7 +16,7 @@
         <input type="hidden" name="return" value="{{ return_to }}">
         <div class="mb-2">
             <label class="form-label small mb-1" for="{{ testid }}-amount">{{ 'Amount'|trans }}</label>
-            <input type="text" inputmode="decimal" id="{{ testid }}-amount" name="amount" class="form-control form-control-sm" value="{{ input.amount ?? balance|number_format(2, '.', '') }}" required dir="ltr" data-testid="{{ testid }}-amount">
+            <input type="text" inputmode="decimal" id="{{ testid }}-amount" name="amount" class="form-control form-control-sm" value="{{ input.amount ?? balance }}" required dir="ltr" data-testid="{{ testid }}-amount">
         </div>
         <div class="mb-2">
             <label class="form-label small mb-1" for="{{ testid }}-paid-at">{{ 'Paid on'|trans }}</label>

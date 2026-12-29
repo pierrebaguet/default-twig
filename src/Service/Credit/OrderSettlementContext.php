@@ -61,7 +61,7 @@ final readonly class OrderSettlementContext
             'total' => $this->money->format($total, $locale, $code),
             'settled' => $this->money->format($settled, $locale, $code),
             'balance' => $this->money->format($balance, $locale, $code),
-            'balance_raw' => CreditAmount::compare($balance, '0') > 0 ? CreditMoney::plain($balance) : '',
+            'balance_raw' => CreditAmount::compare($balance, '0') > 0 ? CreditMoney::field($balance, $code) : '',
             'is_settled' => CreditAmount::compare($balance, '0') <= 0,
             'can_update' => $this->access->can(CreditWriteGate::RESOURCE, AccessManager::UPDATE),
             'is_closed' => $closed,

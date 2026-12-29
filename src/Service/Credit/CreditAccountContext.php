@@ -104,7 +104,7 @@ final readonly class CreditAccountContext
                 'total' => $this->money->format($row->total, $locale, $row->currencyCode),
                 'settled' => $this->money->format($row->settled, $locale, $row->currencyCode),
                 'balance' => $this->money->format($row->balance, $locale, $row->currencyCode),
-                'balanceRaw' => CreditMoney::plain($row->balance),
+                'balanceRaw' => CreditMoney::field($row->balance, $row->currencyCode),
                 'daysOverdue' => $row->daysOverdue,
             ], $orders->rows),
             'orders_total' => $orders->total,
