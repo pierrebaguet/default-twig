@@ -215,6 +215,24 @@ final class SupplierOrderBackOfficeTest extends WebIntegrationTestCase
         self::assertStringContainsString('Nothing to receive', (string) $this->client->getCrawler()->text());
     }
 
+    public function testARefusedReceptionKeepsTheBoxOfTheAverageCostUnticked(): void
+    {
+        $supplier = $this->supplier('Box');
+        [$article] = $this->article($supplier, 'BOX-A', price: '9', stock: 10);
+        $order = $this->sentOrder($supplier, [$article]);
+        $line = (string) SupplierOrderLineQuery::create()->filterBySupplierOrderId($order->getId())->findOne()?->getId();
+
+        $form = $this->client->request('GET', self::LIST_URL.'/'.$order->getId())->filter('[data-testid="supplier-order-receive"]')->form();
+        self::assertSame('1', $form['update_purchase_price']->getValue(), 'The box starts ticked.');
+        $form['update_purchase_price']->untick();
+        $form['received['.$line.']'] = '1.5';
+        $again = $this->client->submit($form)->filter('[data-testid="supplier-order-receive"]')->form();
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame('1.5', $again['received['.$line.']']->getValue());
+        self::assertFalse($again['update_purchase_price']->hasValue(), 'What was unticked stays unticked.');
+    }
+
     public function testAnArticleAddedAfterARefusalIsReadOnTheSheetNotAtTheAddressOfTheRefusedForm(): void
     {
         $supplier = $this->supplier('Refused');
