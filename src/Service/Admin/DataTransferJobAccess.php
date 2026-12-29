@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Service\Admin;
 
+use BackOfficeDefaultTwigBundle\Service\Sales\PortfolioAccess;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -21,13 +22,16 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * An exported file and the refused rows of an import hold customer and order data:
  * they are the business of the administrator who asked for them, and of a
- * super-administrator, not of every colleague who may run an export.
+ * super-administrator, not of every colleague who may run an export. A super-administrator
+ * marked a sales representative is bounded to their portfolio, and the jobs of others hold
+ * the whole shop.
  */
 final readonly class DataTransferJobAccess
 {
     public function __construct(
         private CurrentAdministrator $administrator,
         private AccessDeniedResponse $accessDenied,
+        private ?PortfolioAccess $portfolio = null,
     ) {
     }
 
@@ -46,7 +50,7 @@ final readonly class DataTransferJobAccess
 
     public function isSuperAdministrator(): bool
     {
-        return $this->administrator->isSuperAdministrator();
+        return $this->administrator->isSuperAdministrator() && !$this->portfolio?->isRestricted();
     }
 
     public function currentAdminId(): ?int
