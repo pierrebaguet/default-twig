@@ -141,6 +141,7 @@ return [
     'Countdown' => 'Cuenta atrás',
     'Country code followed by the national number, without spaces.' => 'Country code followed by the national number, without spaces.',
     'Currently targeted: %count% customer(s).' => 'Actualmente designados: %count% cliente(s).',
+    'Outside your portfolio and still targeted: %count% customer(s).' => 'Fuera de tu cartera y todavía designados: %count% cliente(s).',
     'Customers this sale is reserved for' => 'Clientes a los que está reservada esta promoción',
     'Deselect all' => 'Deseleccionar todo',
     'Drag a row to change the order the buyer walks through the tunnel. The checkout opens on the cart, takes the payment next to last and ends on the confirmation: those three cannot be moved out of place, nor turned off.' => 'Arrastre una fila para cambiar el orden en que el comprador recorre el proceso. La compra empieza por el carrito, cobra el pago en penúltimo lugar y termina en la confirmación: esos tres pasos no se pueden mover ni desactivar.',

@@ -141,6 +141,7 @@ return [
     'Countdown' => 'Conto alla rovescia',
     'Country code followed by the national number, without spaces.' => 'Country code followed by the national number, without spaces.',
     'Currently targeted: %count% customer(s).' => 'Attualmente indicati: %count% cliente(i).',
+    'Outside your portfolio and still targeted: %count% customer(s).' => 'Fuori dal tuo portafoglio e ancora indicati: %count% cliente(i).',
     'Customers this sale is reserved for' => 'Clienti a cui è riservata questa promozione',
     'Deselect all' => 'Deseleziona tutto',
     'Drag a row to change the order the buyer walks through the tunnel. The checkout opens on the cart, takes the payment next to last and ends on the confirmation: those three cannot be moved out of place, nor turned off.' => 'Trascina una riga per cambiare l\'ordine in cui l\'acquirente percorre il processo. L\'acquisto inizia dal carrello, riceve il pagamento al penultimo posto e termina con la conferma: questi tre passaggi non possono essere spostati né disattivati.',

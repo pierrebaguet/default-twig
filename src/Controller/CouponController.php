@@ -311,8 +311,12 @@ final class CouponController
 
         $manager = $this->couponFactory->buildCouponFromModel($coupon);
 
+        $conditions = $manager->getConditions();
+        $conditionIndex = $request->request->get('conditionIndex');
+        $editedIndex = $conditionIndex !== null && $conditionIndex !== '' && (int) $conditionIndex >= 0 ? (int) $conditionIndex : null;
+
         try {
-            $built = $this->conditionsRenderer->buildConditionFromRequest($request);
+            $built = $this->conditionsRenderer->buildConditionFromRequest($request, null === $editedIndex ? null : ($conditions[$editedIndex] ?? null));
         } catch (InvalidConditionOperatorException|InvalidConditionValueException) {
             // The exception constructor already logged the detailed error.
             return new Response(
@@ -325,11 +329,8 @@ final class CouponController
             return new Response('', Response::HTTP_NOT_FOUND);
         }
 
-        $conditions = $manager->getConditions();
-        $conditionIndex = $request->request->get('conditionIndex');
-
-        if ($conditionIndex !== null && $conditionIndex !== '' && (int) $conditionIndex >= 0) {
-            $conditions[(int) $conditionIndex] = $built;
+        if (null !== $editedIndex) {
+            $conditions[$editedIndex] = $built;
         } else {
             $conditions[] = $built;
         }

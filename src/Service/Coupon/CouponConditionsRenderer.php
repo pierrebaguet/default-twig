@@ -17,6 +17,7 @@ namespace BackOfficeDefaultTwigBundle\Service\Coupon;
 use BackOfficeDefaultTwigBundle\Repository\CustomerGroupRepository;
 use BackOfficeDefaultTwigBundle\Service\Coupon\Extension\CouponConditionFragmentInterface;
 use BackOfficeDefaultTwigBundle\Service\Customer\CustomerChoiceProvider;
+use BackOfficeDefaultTwigBundle\Service\Sales\PortfolioAudience;
 use BackOfficeDefaultTwigBundle\Service\I18n\CountryStateProvider;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -83,6 +84,7 @@ final readonly class CouponConditionsRenderer
         /** @var iterable<CouponConditionFragmentInterface> the fragments of the modules, asked for every condition that is not one of the core */
         #[AutowireIterator('thelia.bo_twig.coupon_condition_fragment')]
         private iterable $moduleFragments = [],
+        private ?PortfolioAudience $portfolioAudience = null,
     ) {
     }
 
@@ -132,10 +134,12 @@ final readonly class CouponConditionsRenderer
     }
 
     /**
+     * @param ConditionInterface|null $replaced the condition the posted one takes the place of, if any
+     *
      * @throws InvalidConditionOperatorException if an operator submitted for this condition is not allowed
      * @throws InvalidConditionValueException    if a value submitted for this condition is missing or invalid
      */
-    public function buildConditionFromRequest(Request $request): ?ConditionInterface
+    public function buildConditionFromRequest(Request $request, ?ConditionInterface $replaced = null): ?ConditionInterface
     {
         $serviceId = urldecode((string) $request->request->get('categoryCondition'));
         if (!$this->container->has($serviceId)) {
@@ -144,8 +148,9 @@ final readonly class CouponConditionsRenderer
 
         $operators = [];
         $values = [];
+        $posted = $this->keepCustomersOutOfReach($serviceId, $request->request->all(), $replaced);
 
-        foreach ($request->request->all() as $key => $input) {
+        foreach ($posted as $key => $input) {
             // A list left without any choice is not sent: the condition would
             // otherwise reach the factory without that value. Every other field of
             // a condition fragment posts its value, even empty.
@@ -159,6 +164,34 @@ final readonly class CouponConditionsRenderer
         }
 
         return $this->conditionFactory->build($serviceId, $operators, $values);
+    }
+
+    /**
+     * The customers a representative does not reach stay in the condition they edit: the picker
+     * offers their portfolio only.
+     *
+     * @param array<mixed> $posted
+     *
+     * @return array<mixed>
+     */
+    private function keepCustomersOutOfReach(string $serviceId, array $posted, ?ConditionInterface $replaced): array
+    {
+        $field = ForSomeCustomers::CUSTOMERS_LIST;
+
+        if (null === $this->portfolioAudience || 'thelia.condition.for_some_customers' !== $serviceId || !isset($posted[$field]['operator'])) {
+            return $posted;
+        }
+
+        $stored = $replaced instanceof ForSomeCustomers ? $this->normalizeIdList($replaced->getValidators()['setValues'][$field] ?? []) : [];
+        $ids = $this->portfolioAudience->written($this->normalizeIdList($posted[$field]['value'] ?? []), $stored);
+
+        if ([] !== $ids) {
+            $posted[$field]['value'] = $ids;
+        } else {
+            unset($posted[$field]['value']);
+        }
+
+        return $posted;
     }
 
     private function renderInputs(ConditionInterface $condition): string
@@ -261,6 +294,7 @@ final readonly class CouponConditionsRenderer
                 'selected_values' => $this->normalizeIdList($setValues[ForSomeCustomers::CUSTOMERS_LIST] ?? []),
                 'customers_choices' => $this->customerChoices($setValues[ForSomeCustomers::CUSTOMERS_LIST] ?? []),
                 'customers_choices_show_email' => $this->customerChoiceProvider->labelsIncludeEmail(),
+                'out_of_reach_customers_count' => \count($this->portfolioAudience?->outOfReach($this->normalizeIdList($setValues[ForSomeCustomers::CUSTOMERS_LIST] ?? [])) ?? []),
             ]),
             $condition instanceof ForSomeCustomerGroups => array_merge($params, [
                 'field_name' => ForSomeCustomerGroups::CUSTOMER_GROUPS_LIST,

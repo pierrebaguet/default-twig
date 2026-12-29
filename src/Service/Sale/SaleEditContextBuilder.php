@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Service\Sale;
 
+use BackOfficeDefaultTwigBundle\Service\Sales\PortfolioAudience;
 use BackOfficeDefaultTwigBundle\Repository\CustomerGroupRepository;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
 use BackOfficeDefaultTwigBundle\Service\Customer\CustomerChoiceProvider;
@@ -36,6 +37,7 @@ final readonly class SaleEditContextBuilder
         private CustomerChoiceProvider $customerChoices,
         private AdminAccessChecker $access,
         private CustomerGroupRepository $customerGroups,
+        private ?PortfolioAudience $portfolioAudience = null,
     ) {
     }
 
@@ -124,6 +126,7 @@ final readonly class SaleEditContextBuilder
             'sale_is_reserved' => $sale->isReserved(),
             'customer_choices' => $canTargetCustomers ? $this->customerChoices->choices($selectedCustomerIds) : [],
             'selected_customer_ids' => $selectedCustomerIds,
+            'out_of_reach_customers_count' => $canTargetCustomers ? \count($this->portfolioAudience?->outOfReach($selectedCustomerIds) ?? []) : 0,
             // Groups hold no personal data, but the mode is chosen next to the customers one,
             // under the same right: the picker is only built where the audience can be edited.
             'customer_group_choices' => $canTargetCustomers ? $this->customerGroups->findChoices($interfaceLocale) : [],

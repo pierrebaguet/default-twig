@@ -17,6 +17,7 @@ namespace BackOfficeDefaultTwigBundle\Form\CatalogPriceRule;
 use BackOfficeDefaultTwigBundle\Form\ReadableDate;
 use BackOfficeDefaultTwigBundle\Service\CatalogPriceRule\CatalogPriceRuleRequestReader;
 use BackOfficeDefaultTwigBundle\Service\CustomerGroup\PostedCustomerGroupIds;
+use BackOfficeDefaultTwigBundle\Service\Sales\PortfolioAudience;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -35,6 +36,7 @@ use Symfony\Component\Validator\Constraints\GreaterThan;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Model\CatalogPriceRule;
+use Thelia\Model\CatalogPriceRuleCustomerQuery;
 
 /**
  * The edit screen of a rule: its identity, its dates and ordering, its effect and its
@@ -47,6 +49,7 @@ final class CatalogPriceRuleType extends AbstractType
         private readonly TranslatorInterface $translator,
         private readonly CatalogPriceRuleRequestReader $requestReader,
         private readonly PostedCustomerGroupIds $postedGroupIds,
+        private readonly ?PortfolioAudience $portfolioAudience = null,
     ) {
     }
 
@@ -178,7 +181,8 @@ final class CatalogPriceRuleType extends AbstractType
 
         if ($form->has('audience_mode')
             && CatalogPriceRule::AUDIENCE_MODE_CUSTOMERS === (int) $form->get('audience_mode')->getData()
-            && [] === $this->requestReader->customerIdsFromCurrentRequest()) {
+            && [] === $this->requestReader->customerIdsFromCurrentRequest()
+            && !$this->targetsOutOfReach((int) $form->get('id')->getData())) {
             $form->get('audience_mode')->addError(new FormError($this->translator->trans(
                 'A rule reserved for named customers must name at least one customer: select the customers it is for, or open it to everyone.',
             )));
@@ -191,5 +195,12 @@ final class CatalogPriceRuleType extends AbstractType
                 'A rule reserved for customer groups must name at least one group: select the groups it is for, or open it to everyone.',
             )));
         }
+    }
+
+    private function targetsOutOfReach(int $ruleId): bool
+    {
+        $stored = array_map('intval', CatalogPriceRuleCustomerQuery::create()->filterByCatalogPriceRuleId($ruleId)->select('CustomerId')->find()->getData());
+
+        return [] !== ($this->portfolioAudience?->outOfReach($stored) ?? []);
     }
 }

@@ -198,6 +198,11 @@
                                             {{ 'Reserved, but no customer is named any more: nobody gets this price. Select customers again, or open the rule to everyone.'|trans }}
                                         </div>
                                     {% endif %}
+                                    {% if out_of_reach_customers_count|default(0) > 0 %}
+                                        <div class="form-text mb-1" data-testid="catalog-price-rule-customers-out-of-reach">
+                                            {{ 'Outside your portfolio and still targeted: %count% customer(s).'|trans({'%count%': out_of_reach_customers_count}) }}
+                                        </div>
+                                    {% endif %}
                                     {% include '@BackOfficeDefaultTwig/fragments/customer-multiselect.html.twig' with {
                                         name: 'rule_customers[]',
                                         choices: customer_choices,

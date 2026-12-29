@@ -17,6 +17,7 @@ namespace BackOfficeDefaultTwigBundle\Form\Sale;
 use BackOfficeDefaultTwigBundle\Form\ReadableDate;
 use BackOfficeDefaultTwigBundle\Service\CustomerGroup\PostedCustomerGroupIds;
 use BackOfficeDefaultTwigBundle\Service\Sale\SaleCustomerIdsReader;
+use BackOfficeDefaultTwigBundle\Service\Sales\PortfolioAudience;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -35,6 +36,7 @@ use Symfony\Component\Validator\Constraints\GreaterThanOrEqual;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Model\Sale;
+use Thelia\Model\SaleCustomerQuery;
 
 final class SaleType extends AbstractType
 {
@@ -42,6 +44,7 @@ final class SaleType extends AbstractType
         private readonly TranslatorInterface $translator,
         private readonly SaleCustomerIdsReader $customerIds,
         private readonly PostedCustomerGroupIds $postedGroupIds,
+        private readonly ?PortfolioAudience $portfolioAudience = null,
     ) {
     }
 
@@ -247,7 +250,7 @@ final class SaleType extends AbstractType
 
         $audienceMode = (int) $form->get('audience_mode')->getData();
 
-        if ($audienceMode === Sale::AUDIENCE_MODE_CUSTOMERS && $this->customerIds->fromCurrentRequest() === []) {
+        if ($audienceMode === Sale::AUDIENCE_MODE_CUSTOMERS && $this->customerIds->fromCurrentRequest() === [] && !$this->targetsOutOfReach((int) $form->get('id')->getData())) {
             $form->get('audience_mode')->addError(new FormError($this->translator->trans(
                 'A reserved sale must name at least one customer: select the customers it is for, or keep it public.',
             )));
@@ -258,5 +261,12 @@ final class SaleType extends AbstractType
                 'A sale reserved for customer groups must name at least one group: select the groups it is for, or keep it public.',
             )));
         }
+    }
+
+    private function targetsOutOfReach(int $saleId): bool
+    {
+        $stored = array_map('intval', SaleCustomerQuery::create()->filterBySaleId($saleId)->select('CustomerId')->find()->getData());
+
+        return [] !== ($this->portfolioAudience?->outOfReach($stored) ?? []);
     }
 }

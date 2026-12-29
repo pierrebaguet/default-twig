@@ -223,6 +223,11 @@
                                             {{ 'Currently targeted: %count% customer(s).'|trans({'%count%': targeted_count}) }}
                                         </div>
                                     {% endif %}
+                                    {% if out_of_reach_customers_count|default(0) > 0 %}
+                                        <div class="form-text mb-1" data-testid="sale-customers-out-of-reach">
+                                            {{ 'Outside your portfolio and still targeted: %count% customer(s).'|trans({'%count%': out_of_reach_customers_count}) }}
+                                        </div>
+                                    {% endif %}
                                     {# The picker is only built with the right to view customers, which is
                                        also the right that puts an e-mail address in the option labels. #}
                                     {% include '@BackOfficeDefaultTwig/fragments/customer-multiselect.html.twig' with {
