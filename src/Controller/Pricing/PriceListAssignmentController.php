@@ -20,6 +20,7 @@ use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
 use BackOfficeDefaultTwigBundle\Service\PriceList\PriceListRefusedException;
 use BackOfficeDefaultTwigBundle\Service\PriceList\PriceListWriteGate;
 use BackOfficeDefaultTwigBundle\Service\PriceList\PriceListWriter;
+use BackOfficeDefaultTwigBundle\Service\Sales\PortfolioAccess;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -49,6 +50,7 @@ final class PriceListAssignmentController
         private readonly PriceListWriteGate $gate,
         private readonly UrlGeneratorInterface $urls,
         private readonly TranslatorInterface $translator,
+        private readonly PortfolioAccess $portfolio,
     ) {
     }
 
@@ -75,6 +77,10 @@ final class PriceListAssignmentController
         $customerId = (int) $request->request->get('customer_id', 0);
 
         return $this->write($price_list_id, $request, self::CUSTOMER_LABEL, 'Customer added.', function (PriceList $priceList) use ($customerId): string {
+            // A customer out of the portfolio does not exist for a sales representative.
+            if (!$this->portfolio->reaches($customerId)) {
+                throw new PriceListRefusedException($this->translator->trans('The customer does not exist.'));
+            }
             $this->writer->assignCustomer($priceList, $customerId);
 
             return \sprintf('Price list %s assigned to the customer %d', $priceList->getCode(), $customerId);
@@ -85,8 +91,11 @@ final class PriceListAssignmentController
     public function delete(int $price_list_id, int $assignment_id, Request $request): Response
     {
         return $this->write($price_list_id, $request, self::REMOVAL_LABEL, 'Assignment removed.', function (PriceList $priceList) use ($assignment_id): string {
-            $assignment = $this->assignments->findInList((int) $priceList->getId(), $assignment_id)
-                ?? throw new PriceListRefusedException($this->translator->trans('This assignment does not exist.'));
+            $assignment = $this->assignments->findInList((int) $priceList->getId(), $assignment_id);
+            if (null === $assignment
+                || (null !== $assignment->getCustomerId() && !$this->portfolio->reaches((int) $assignment->getCustomerId()))) {
+                throw new PriceListRefusedException($this->translator->trans('This assignment does not exist.'));
+            }
 
             $this->writer->unassign($assignment);
 

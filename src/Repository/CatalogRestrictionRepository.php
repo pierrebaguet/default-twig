@@ -23,6 +23,7 @@ use Thelia\Model\CatalogRestrictionQuery;
 use Thelia\Model\CategoryI18nQuery;
 use Thelia\Model\Customer;
 use Thelia\Model\CustomerQuery;
+use Thelia\Model\Map\CatalogRestrictionTableMap;
 use Thelia\Model\Map\CustomerTableMap;
 use Thelia\Model\ProductI18nQuery;
 use Thelia\Model\ProductQuery;
@@ -43,7 +44,7 @@ final readonly class CatalogRestrictionRepository
 
     public function find(int $restrictionId): ?CatalogRestriction
     {
-        return $restrictionId > 0 ? CatalogRestrictionQuery::create()->findPk($restrictionId) : null;
+        return $restrictionId > 0 ? $this->reached(CatalogRestrictionQuery::create())->filterById($restrictionId)->findOne() : null;
     }
 
     /**
@@ -53,7 +54,7 @@ final readonly class CatalogRestrictionRepository
      */
     public function page(?string $scopeType, ?int $customerGroupId, string $customerSearch, int $page): array
     {
-        $query = CatalogRestrictionQuery::create();
+        $query = $this->reached(CatalogRestrictionQuery::create());
 
         if ('group' === $scopeType) {
             $query->filterByCustomerId(null, Criteria::ISNULL);
@@ -81,6 +82,22 @@ final readonly class CatalogRestrictionRepository
         }
 
         return ['rows' => $rows, 'total' => $total];
+    }
+
+    /**
+     * The rules of a customer out of the portfolio do not exist for a sales representative; the
+     * rules of the groups stay.
+     */
+    private function reached(CatalogRestrictionQuery $query): CatalogRestrictionQuery
+    {
+        $column = CatalogRestrictionTableMap::COL_CUSTOMER_ID;
+        $condition = $this->portfolio?->condition($column);
+
+        if (null !== $condition) {
+            $query->addAnd($column, \sprintf('(%s IS NULL OR %s)', $column, $condition), Criteria::CUSTOM);
+        }
+
+        return $query;
     }
 
     public function customer(int $customerId): ?Customer

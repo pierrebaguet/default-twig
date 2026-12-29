@@ -27,6 +27,7 @@ use BackOfficeDefaultTwigBundle\Service\CatalogRestriction\CatalogRestrictionWri
 use BackOfficeDefaultTwigBundle\Service\CatalogRestriction\VisibleProductCounter;
 use BackOfficeDefaultTwigBundle\Service\SaleUnit\RestrictedAdminGuard;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use BackOfficeDefaultTwigBundle\Service\Sales\PortfolioAccess;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -66,6 +67,7 @@ final class CatalogRestrictionController
         private readonly UrlGeneratorInterface $urls,
         private readonly TokenProvider $tokens,
         private readonly TranslatorInterface $translator,
+        private readonly PortfolioAccess $portfolio,
     ) {
     }
 
@@ -181,6 +183,11 @@ final class CatalogRestrictionController
         }
 
         try {
+            // A customer out of the portfolio does not exist for a sales representative.
+            if (CatalogRestrictionDraft::SCOPE_CUSTOMER === $draft->scopeType && null !== $draft->customerId && !$this->portfolio->reaches($draft->customerId)) {
+                throw new CatalogRestrictionRefusedException($this->translator->trans('The customer does not exist.'));
+            }
+
             $result = $this->writer->create($draft);
         } catch (CatalogRestrictionRefusedException $refusal) {
             $this->flashes->add($request, 'danger', $refusal->getMessage());
