@@ -50,9 +50,9 @@ final readonly class CatalogPriceRuleEditContextBuilder
         private AdminAccessChecker $access,
         private CatalogPriceRuleOverviewQuery $overview,
         private CustomerGroupRepository $customerGroups,
-        private RequestStack $requestStack,
-        private CatalogPriceRuleRequestReader $requestReader,
-        private PostedCustomerGroupIds $postedGroupIds,
+        private ?RequestStack $requestStack = null,
+        private ?CatalogPriceRuleRequestReader $requestReader = null,
+        private ?PostedCustomerGroupIds $postedGroupIds = null,
         private ?PortfolioAudience $portfolioAudience = null,
     ) {
     }
@@ -132,6 +132,10 @@ final readonly class CatalogPriceRuleEditContextBuilder
      */
     private function refusedRequest(CatalogPriceRule $rule): ?Request
     {
+        if (null === $this->requestStack || null === $this->requestReader || null === $this->postedGroupIds) {
+            return null;
+        }
+
         $request = $this->requestStack->getMainRequest();
         $action = $this->urls->generate('admin.catalog-price-rule.save', ['rule_id' => (int) $rule->getId()]);
 
