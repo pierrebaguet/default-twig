@@ -1512,5 +1512,7 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Jumlah ini memiliki desimal lebih banyak daripada yang diterima mata uang (%count%): bulatkan, lalu simpan lagi.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Formulir di halaman ini disimpan secara terpisah. Simpan masing-masing, atau perubahannya akan hilang.',
     ':' => ':',
-    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'Kartu hadiah atau nota kredit membayar sebagian pesanan ini: totalnya harus tetap di atas bagian tersebut.',
+    'Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.' => 'Tidak ada yang akan dipesan ke pemasok untuk %refs%: dipesan pada setiap penjualan dan tidak ada pemasok yang tersisa. Tautkan satu pemasok, atau ubah perlakuan saat stok habis.',
+    'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => 'Pesanan pelanggan dari pesanan pemasok ini dikurangi setelah dikirim: beri tahu pemasok.',
+    'A customer order was lowered after its supplier orders were sent: tell the supplier.' => 'Sebuah pesanan pelanggan dikurangi setelah pesanan pemasoknya dikirim: beri tahu pemasok.',
 ];

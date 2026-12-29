@@ -1512,5 +1512,7 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Táto suma má viac desatinných miest, než mena pripúšťa (%count%): zaokrúhlite ju a uložte znova.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Formuláre na tejto stránke sa ukladajú samostatne. Uložte každý z nich, inak sa jeho zmeny stratia.',
     ':' => ':',
-    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'Časť tejto objednávky platí darčeková karta alebo dobropis: celková suma musí zostať vyššia ako táto časť.',
+    'Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.' => 'Pre %refs% sa u dodávateľa nič neobjedná: objednáva sa pri každom predaji a žiadny dodávateľ nezostal. Priraďte dodávateľa alebo zmeňte správanie pri vypredaní.',
+    'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => 'Zákaznícka objednávka tejto dodávateľskej objednávky bola po odoslaní znížená: informujte dodávateľa.',
+    'A customer order was lowered after its supplier orders were sent: tell the supplier.' => 'Zákaznícka objednávka bola po odoslaní dodávateľských objednávok znížená: informujte dodávateľa.',
 ];

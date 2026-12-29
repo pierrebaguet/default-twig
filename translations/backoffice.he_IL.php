@@ -1512,5 +1512,7 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'בסכום זה יש יותר ספרות עשרוניות ממה שהמטבע מאפשר (%count%): עגלו אותו ושמרו שוב.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'הטפסים בדף זה נשמרים בנפרד. יש לשמור כל אחד מהם, אחרת השינויים שבו יאבדו.',
     ':' => ':',
-    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'כרטיס מתנה או תעודת זיכוי משלמים חלק מההזמנה הזו: הסכום הכולל חייב להישאר מעל החלק הזה.',
+    'Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.' => 'לא יוזמן דבר מספק עבור %refs%: ההזמנה מתבצעת בכל מכירה ולא נותר ספק. קשרו ספק או שנו מה קורה כשאזל המלאי.',
+    'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => 'הזמנת הלקוח של הזמנת הספק הזו הוקטנה לאחר שנשלחה: עדכנו את הספק.',
+    'A customer order was lowered after its supplier orders were sent: tell the supplier.' => 'הזמנת לקוח הוקטנה לאחר שנשלחו הזמנות הספק שלה: עדכנו את הספק.',
 ];

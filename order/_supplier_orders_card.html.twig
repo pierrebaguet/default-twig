@@ -11,6 +11,11 @@
             {{ 'No supplier order was created for this order.'|trans }}
         </div>
     {% else %}
+        {% if supplier_orders|filter(row => row.alert == 'source_order_reduced') is not empty %}
+            <div class="alert alert-warning m-3 mb-0 small" role="alert" data-testid="order-supplier-orders-reduced">
+                {{ 'A customer order was lowered after its supplier orders were sent: tell the supplier.'|trans }}
+            </div>
+        {% endif %}
         {% if supplier_orders|filter(row => row.alert == 'source_order_cancelled') is not empty %}
             <div class="alert alert-warning m-3 mb-0 small" role="alert" data-testid="order-supplier-orders-cancelled">
                 {{ 'This order was cancelled after its supplier orders were sent: tell the supplier.'|trans }}
@@ -24,7 +29,7 @@
                         <span class="text-muted">{{ row.supplier }}</span>
                     </span>
                     <span class="d-flex gap-1">
-                        {% if row.alert == 'source_order_cancelled' %}
+                        {% if row.alert in ['source_order_cancelled', 'source_order_reduced'] %}
                             <span class="badge text-bg-warning" data-testid="order-supplier-order-alert-{{ row.id }}">{{ 'Tell the supplier'|trans }}</span>
                         {% elseif row.alert == 'send_failed' %}
                             <span class="badge text-bg-danger" data-testid="order-supplier-order-alert-{{ row.id }}">{{ 'Sending failed'|trans }}</span>

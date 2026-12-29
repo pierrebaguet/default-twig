@@ -113,6 +113,22 @@ final class SaleTriggeredSupplierOrdersBackOfficeTest extends WebIntegrationTest
         self::assertStringContainsString('tell the supplier', $crawler->filter('[data-testid="supplier-order-alert"]')->text());
     }
 
+    public function testALoweredCustomerOrderIsToldOnBothSheets(): void
+    {
+        $this->loginAs($this->factory->admin());
+        $order = $this->factory->order();
+        $sent = $this->supplierOrder($this->supplier('Lowered'), $order, 'sent', 'source_order_reduced');
+
+        $card = $this->client->request('GET', '/admin/order/update/'.$order->getId())->filter('[data-testid="order-supplier-orders-card"]');
+
+        self::assertCount(1, $card->filter('[data-testid="order-supplier-orders-reduced"]'));
+        self::assertCount(1, $card->filter('[data-testid="order-supplier-order-alert-'.$sent->getId().'"]'));
+
+        $sheet = $this->client->request('GET', '/admin/supplier-orders/'.$sent->getId());
+
+        self::assertStringContainsString('was lowered after it was sent', $sheet->filter('[data-testid="supplier-order-alert"]')->text());
+    }
+
     private function loginAs(\Thelia\Model\Admin $admin): void
     {
         $admin->eraseCredentials();

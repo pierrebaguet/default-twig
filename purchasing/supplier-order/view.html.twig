@@ -88,6 +88,8 @@
             <div class="alert alert-warning" role="alert" data-testid="supplier-order-alert">{{ 'The supplier of this order is inactive.'|trans }}</div>
         {% elseif alert == 'source_order_cancelled' %}
             <div class="alert alert-warning" role="alert" data-testid="supplier-order-alert">{{ 'The customer order of this supplier order was cancelled after it was sent: tell the supplier, then cancel or close this order.'|trans }}</div>
+        {% elseif alert == 'source_order_reduced' %}
+            <div class="alert alert-warning" role="alert" data-testid="supplier-order-alert">{{ 'The customer order of this supplier order was lowered after it was sent: tell the supplier.'|trans }}</div>
         {% endif %}
 
         <div class="card mb-3" data-testid="supplier-order-header">

@@ -1512,5 +1512,7 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Το ποσό έχει περισσότερα δεκαδικά από όσα δέχεται το νόμισμα (%count%): στρογγυλοποιήστε το και αποθηκεύστε ξανά.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Οι φόρμες αυτής της σελίδας αποθηκεύονται ξεχωριστά. Αποθηκεύστε καθεμία, διαφορετικά οι αλλαγές της θα χαθούν.',
     ':' => ':',
-    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'Μια δωροκάρτα ή ένα πιστωτικό σημείωμα πληρώνει μέρος αυτής της παραγγελίας: το σύνολό της πρέπει να παραμείνει μεγαλύτερο από αυτό το μέρος.',
+    'Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.' => 'Δεν θα παραγγελθεί τίποτα από προμηθευτή για %refs%: παραγγέλνεται σε κάθε πώληση και δεν έχει πλέον προμηθευτή. Συνδέστε έναν ή αλλάξτε τι γίνεται όταν εξαντληθεί.',
+    'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => 'Η παραγγελία πελάτη αυτής της παραγγελίας προμηθευτή μειώθηκε μετά την αποστολή της: ενημερώστε τον προμηθευτή.',
+    'A customer order was lowered after its supplier orders were sent: tell the supplier.' => 'Μια παραγγελία πελάτη μειώθηκε μετά την αποστολή των παραγγελιών προμηθευτή της: ενημερώστε τον προμηθευτή.',
 ];

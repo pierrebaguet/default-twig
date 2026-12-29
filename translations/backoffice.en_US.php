@@ -1785,6 +1785,8 @@ return [
     'Sending failed' => 'Sending failed',
     'Supplier inactive' => 'Supplier inactive',
     'For the customer order' => 'For the customer order',
+    'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => 'The customer order of this supplier order was lowered after it was sent: tell the supplier.',
+    'A customer order was lowered after its supplier orders were sent: tell the supplier.' => 'A customer order was lowered after its supplier orders were sent: tell the supplier.',
     'The customer order of this supplier order was cancelled after it was sent: tell the supplier, then cancel or close this order.' => 'The customer order of this supplier order was cancelled after it was sent: tell the supplier, then cancel or close this order.',
     'Orders can be sent at once only to a supplier with an order e-mail.' => 'Orders can be sent at once only to a supplier with an order e-mail.',
     'This article cannot be ordered from this supplier.' => 'This article cannot be ordered from this supplier.',

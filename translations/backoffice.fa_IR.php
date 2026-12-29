@@ -1513,5 +1513,7 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'این مبلغ رقم اعشار بیشتری از حد مجاز ارز (%count%) دارد: آن را گرد کنید و دوباره ذخیره کنید.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'فرم‌های این صفحه جداگانه ذخیره می‌شوند. هر کدام را ذخیره کنید، وگرنه تغییرات آن از بین می‌رود.',
     ':' => ':',
-    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'بخشی از این سفارش با کارت هدیه یا یادداشت بستانکاری پرداخت شده است: مبلغ کل باید بیشتر از آن بخش بماند.',
+    'Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.' => 'برای %refs% چیزی از تأمین‌کننده سفارش داده نمی‌شود: با هر فروش سفارش داده می‌شود و دیگر تأمین‌کننده‌ای ندارد. یکی را پیوند دهید یا رفتار هنگام اتمام موجودی را تغییر دهید.',
+    'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => 'سفارش مشتریِ این سفارش تأمین‌کننده پس از ارسال آن کاهش یافت: به تأمین‌کننده اطلاع دهید.',
+    'A customer order was lowered after its supplier orders were sent: tell the supplier.' => 'یک سفارش مشتری پس از ارسال سفارش‌های تأمین‌کنندهٔ آن کاهش یافت: به تأمین‌کننده اطلاع دهید.',
 ];

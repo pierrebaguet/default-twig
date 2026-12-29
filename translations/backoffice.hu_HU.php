@@ -1513,5 +1513,7 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Az összegnek több tizedesjegye van, mint amennyit a pénznem megenged (%count%): kerekítse, majd mentse újra.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Az oldal űrlapjai külön menthetők. Mentse el mindegyiket, különben a módosításai elvesznek.',
     ':' => ':',
-    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'A megrendelés egy részét ajándékkártya vagy jóváírás fizeti: a végösszegnek e rész felett kell maradnia.',
+    'Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.' => 'A(z) %refs% tételhez semmit sem rendelnek a beszállítótól: minden eladáskor megrendelik, és már nincs beszállítója. Rendeljen hozzá egyet, vagy változtassa meg a készlethiány kezelését.',
+    'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => 'Ennek a beszállítói rendelésnek a vevői rendelését az elküldése után csökkentették: értesítse a beszállítót.',
+    'A customer order was lowered after its supplier orders were sent: tell the supplier.' => 'Egy vevői rendelést a beszállítói rendelései elküldése után csökkentettek: értesítse a beszállítót.',
 ];

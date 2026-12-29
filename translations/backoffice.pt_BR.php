@@ -1513,5 +1513,7 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Este valor tem mais casas decimais do que a moeda aceita (%count%): arredonde-o e salve novamente.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Os formulários desta página são salvos separadamente. Salve cada um deles, ou suas alterações serão perdidas.',
     ':' => ':',
-    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'Um cartão-presente ou uma nota de crédito paga parte deste pedido: o total precisa continuar acima dessa parte.',
+    'Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.' => 'Nada será pedido a um fornecedor para %refs%: é pedido a cada venda e não tem mais fornecedor. Vincule um ou mude o que acontece quando estiver sem estoque.',
+    'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => 'O pedido do cliente deste pedido ao fornecedor foi reduzido depois do envio: avise o fornecedor.',
+    'A customer order was lowered after its supplier orders were sent: tell the supplier.' => 'Um pedido de cliente foi reduzido depois do envio dos pedidos ao fornecedor: avise o fornecedor.',
 ];

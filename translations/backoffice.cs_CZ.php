@@ -1675,5 +1675,7 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Tato částka má více desetinných míst, než měna připouští (%count%): zaokrouhlete ji a uložte znovu.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Formuláře na této stránce se ukládají samostatně. Uložte každý z nich, jinak se jeho změny ztratí.',
     ':' => ':',
-    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'Část této objednávky platí dárková karta nebo dobropis: celková částka musí zůstat vyšší než tato část.',
+    'Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.' => 'Pro %refs% se u dodavatele nic neobjedná: objednává se při každém prodeji a žádný dodavatel nezbývá. Přiřaďte dodavatele, nebo změňte chování při vyprodání.',
+    'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => 'Zákaznická objednávka této dodavatelské objednávky byla po odeslání snížena: informujte dodavatele.',
+    'A customer order was lowered after its supplier orders were sent: tell the supplier.' => 'Zákaznická objednávka byla po odeslání dodavatelských objednávek snížena: informujte dodavatele.',
 ];

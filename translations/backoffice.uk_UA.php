@@ -1512,5 +1512,7 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'У цій сумі більше знаків після коми, ніж допускає валюта (%count%): округліть її та збережіть знову.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Форми на цій сторінці зберігаються окремо. Збережіть кожну з них, інакше її зміни буде втрачено.',
     ':' => ':',
-    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'Частину цього замовлення оплачено подарунковою карткою або кредит-нотою: сума замовлення має залишатися більшою за цю частину.',
+    'Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.' => 'Для %refs% у постачальника нічого не буде замовлено: товар замовляється під час кожного продажу, а постачальника не залишилося. Прив’яжіть постачальника або змініть поведінку, коли товару немає.',
+    'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => 'Замовлення покупця цього замовлення постачальнику зменшили після надсилання: повідомте постачальника.',
+    'A customer order was lowered after its supplier orders were sent: tell the supplier.' => 'Замовлення покупця зменшили після надсилання замовлень постачальникам: повідомте постачальника.',
 ];
