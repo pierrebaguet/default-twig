@@ -16,6 +16,7 @@ namespace BackOfficeDefaultTwigBundle\Twig;
 
 use BackOfficeDefaultTwigBundle\Service\Reporting\ScheduledReportsContext;
 use BackOfficeDefaultTwigBundle\Service\Sales\PortfolioAccess;
+use BackOfficeDefaultTwigBundle\Service\SaleUnit\RestrictedAdminGuard;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
@@ -27,6 +28,7 @@ final class ScheduledReportsExtension extends AbstractExtension
 {
     public function __construct(
         private readonly PortfolioAccess $portfolio,
+        private readonly RestrictedAdminGuard $restrictedAdmin,
     ) {
     }
 
@@ -38,11 +40,12 @@ final class ScheduledReportsExtension extends AbstractExtension
     }
 
     /**
-     * A scheduled report runs with no administrator, so it is not bounded to a portfolio: the screen
-     * is not offered to a sales representative.
+     * A scheduled report runs with no administrator, so it is not bounded to a portfolio nor to sale
+     * units: the screen is offered neither to a sales representative nor to an administrator
+     * restricted to some sale units.
      */
     public function available(): bool
     {
-        return ScheduledReportsContext::coreHasScheduledReports() && !$this->portfolio->isRestricted();
+        return ScheduledReportsContext::coreHasScheduledReports() && !$this->portfolio->isRestricted() && !$this->restrictedAdmin->isRestricted();
     }
 }

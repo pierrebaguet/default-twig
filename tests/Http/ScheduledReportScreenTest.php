@@ -418,6 +418,53 @@ final class ScheduledReportScreenTest extends WebIntegrationTestCase
         }
     }
 
+    /**
+     * A report counts the whole shop: an administrator restricted to some sale units reaches none
+     * of the screen, whatever its profile grants.
+     */
+    public function testAnAdministratorRestrictedToASaleUnitReachesNothingOfTheScreen(): void
+    {
+        $mails = $this->captureMail();
+        $mailing = $this->mailing('Whole shop', ['one@example.com']);
+        $token = $this->token();
+        $administrator = $this->factory?->restrictedAdmin([
+            AdminResources::EXPORT => [AccessManager::VIEW, AccessManager::CREATE, AccessManager::UPDATE, AccessManager::DELETE],
+            'admin.tools' => [AccessManager::VIEW],
+        ]);
+        self::assertNotNull($administrator);
+        $this->factory?->adminSaleUnit($administrator, $this->factory->saleUnit());
+        $administrator->eraseCredentials();
+        $this->injector?->setAdmin($administrator);
+
+        foreach (['/admin/scheduled-reports', '/admin/scheduled-reports/new', '/admin/scheduled-reports/'.$mailing->getId()] as $url) {
+            $this->client->request('GET', $url);
+            self::assertResponseStatusCodeSame(403, $url);
+        }
+
+        foreach ([
+            '/admin/scheduled-reports/create' => [self::FORM => $this->values(['title' => 'Sneaky', 'administrators' => [(string) $this->admin?->getEmail()]])],
+            '/admin/scheduled-reports/'.$mailing->getId() => [self::FORM => $this->values(['title' => 'Taken over'])],
+            '/admin/scheduled-reports/delete' => ['report_id' => $mailing->getId(), '_token' => $token],
+            '/admin/scheduled-reports/send' => ['report_id' => $mailing->getId(), '_token' => $token],
+            '/admin/scheduled-reports/'.$mailing->getId().'/toggle' => ['_token' => $token],
+            '/admin/scheduled-reports/settings' => ['_token' => $token, 'attachment_max_mb' => '1', 'link_lifetime_days' => '1'],
+            '/admin/scheduled-reports/web-scheduler' => ['_token' => $token],
+        ] as $url => $payload) {
+            $this->client->request('POST', $url, $payload);
+            self::assertResponseStatusCodeSame(403, $url);
+        }
+
+        self::assertNull(ReportMailingQuery::create()->findOneByTitle('Sneaky'));
+        self::assertSame(1, ReportMailingQuery::create()->findPk($mailing->getId())?->getEnabled());
+        self::assertSame([], $mails->renderedWith, 'nothing was sent');
+
+        $crawler = $this->client->request('GET', '/admin/export');
+
+        self::assertResponseIsSuccessful();
+        self::assertCount(0, $crawler->filter('[data-testid="export-scheduled-reports-link"]'));
+        self::assertCount(0, $crawler->filter('[data-testid="bo-nav-scheduled-reports"]'));
+    }
+
     public function testAViewOnlyAdministratorSeesTheListButChangesNothing(): void
     {
         $mailing = $this->mailing('Look only', ['one@example.com']);
