@@ -59,12 +59,12 @@
                     <div class="col-md-4">
                         <label class="form-label" for="trade-terms-free-shipping">{{ 'Free delivery from'|trans }}</label>
                         <input type="text" inputmode="decimal" id="trade-terms-free-shipping" name="free_shipping_from" class="form-control" value="{{ input.free_shipping_from ?? amounts.free_shipping_from }}" dir="ltr">
-                        <div class="form-text">{{ 'Blank: the free delivery threshold of the shop.'|trans }}</div>
+                        <div class="form-text">{{ 'Blank: these terms waive no delivery fee.'|trans }}</div>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label" for="trade-terms-discount">{{ 'Early payment discount (%)'|trans }}</label>
                         <input type="text" inputmode="decimal" id="trade-terms-discount" name="early_payment_discount" class="form-control" value="{{ input.early_payment_discount ?? amounts.early_payment_discount }}" dir="ltr">
-                        <div class="form-text">{{ 'Shown to the customer, never applied by the shop.'|trans }}</div>
+                        <div class="form-text">{{ 'For information only: the shop never applies it.'|trans }}</div>
                     </div>
                     <div class="col-12">
                         <div class="form-check form-switch">
