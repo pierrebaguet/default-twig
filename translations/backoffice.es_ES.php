@@ -1774,4 +1774,5 @@ return [
     'Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.' => 'No se pedirá nada a ningún proveedor para %refs%: se pide en cada venta y ya no tiene proveedor. Asócie uno o cambie lo que ocurre cuando se agota.',
     'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => 'El pedido del cliente de este pedido a proveedor se redujo después de enviarlo: avise al proveedor.',
     'A customer order was lowered after its supplier orders were sent: tell the supplier.' => 'Un pedido de cliente se redujo después de enviar sus pedidos a proveedor: avise al proveedor.',
+    'No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).' => 'No ha salido ningún correo de la tienda: el envío está desactivado (MAILER_DSN=null://null en su entorno).',
 ];

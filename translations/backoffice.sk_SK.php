@@ -1515,4 +1515,5 @@ return [
     'Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.' => 'Pre %refs% sa u dodávateľa nič neobjedná: objednáva sa pri každom predaji a žiadny dodávateľ nezostal. Priraďte dodávateľa alebo zmeňte správanie pri vypredaní.',
     'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => 'Zákaznícka objednávka tejto dodávateľskej objednávky bola po odoslaní znížená: informujte dodávateľa.',
     'A customer order was lowered after its supplier orders were sent: tell the supplier.' => 'Zákaznícka objednávka bola po odoslaní dodávateľských objednávok znížená: informujte dodávateľa.',
+    'No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).' => 'Z obchodu neodišiel žiadny e-mail: odosielanie je vypnuté (MAILER_DSN=null://null v jeho prostredí).',
 ];

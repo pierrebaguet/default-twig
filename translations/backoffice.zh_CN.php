@@ -1515,4 +1515,5 @@ return [
     'Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.' => '不会为 %refs% 向供应商订货：它在每次销售时订货，但已没有供应商。请关联一个供应商，或修改缺货时的处理方式。',
     'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => '此供应商订单对应的客户订单在发送后数量减少：请通知供应商。',
     'A customer order was lowered after its supplier orders were sent: tell the supplier.' => '某客户订单在其供应商订单发送后数量减少：请通知供应商。',
+    'No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).' => '商店没有发出任何邮件：发送已关闭（环境变量 MAILER_DSN=null://null）。',
 ];

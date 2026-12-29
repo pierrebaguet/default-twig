@@ -1515,4 +1515,5 @@ return [
     'Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.' => 'לא יוזמן דבר מספק עבור %refs%: ההזמנה מתבצעת בכל מכירה ולא נותר ספק. קשרו ספק או שנו מה קורה כשאזל המלאי.',
     'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => 'הזמנת הלקוח של הזמנת הספק הזו הוקטנה לאחר שנשלחה: עדכנו את הספק.',
     'A customer order was lowered after its supplier orders were sent: tell the supplier.' => 'הזמנת לקוח הוקטנה לאחר שנשלחו הזמנות הספק שלה: עדכנו את הספק.',
+    'No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).' => 'לא יצא אף דוא"ל מהחנות: השליחה כבויה (MAILER_DSN=null://null בסביבת החנות).',
 ];

@@ -1515,4 +1515,5 @@ return [
     'Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.' => 'Для %refs% у постачальника нічого не буде замовлено: товар замовляється під час кожного продажу, а постачальника не залишилося. Прив’яжіть постачальника або змініть поведінку, коли товару немає.',
     'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => 'Замовлення покупця цього замовлення постачальнику зменшили після надсилання: повідомте постачальника.',
     'A customer order was lowered after its supplier orders were sent: tell the supplier.' => 'Замовлення покупця зменшили після надсилання замовлень постачальникам: повідомте постачальника.',
+    'No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).' => 'Жоден лист не залишив магазин: надсилання вимкнено (MAILER_DSN=null://null у його середовищі).',
 ];

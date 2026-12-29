@@ -1515,4 +1515,5 @@ return [
     'Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.' => 'لن يُطلب شيء من المورّد لـ %refs%: يُطلب عند كل عملية بيع ولم يعد له أي مورّد. اربط مورّدًا أو غيّر ما يحدث عند نفاد المخزون.',
     'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => 'خُفّض طلب العميل المرتبط بطلب المورّد هذا بعد إرساله: أبلغ المورّد.',
     'A customer order was lowered after its supplier orders were sent: tell the supplier.' => 'خُفّض طلب عميل بعد إرسال طلبات المورّدين الخاصة به: أبلغ المورّد.',
+    'No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).' => 'لم يغادر أي بريد المتجر: الإرسال متوقف (MAILER_DSN=null://null في بيئة المتجر).',
 ];

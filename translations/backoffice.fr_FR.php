@@ -2334,6 +2334,7 @@ return [
     'You have to configure your store email first !' => 'Vous devez d\'abord configurer l\'adresse e-mail de votre boutique !',
     'You probably didn\'t inject the missing variable to preview the message. Error is : %err' => 'Vous n\'avez probablement pas injecté la variable manquante pour prévisualiser le message. Erreur : %err',
     'Your configuration seems to be ok. Checked out your mailbox : %email%' => 'Votre configuration semble correcte. Vérifiez votre boîte de réception : %email%',
+    'No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).' => 'Aucun e-mail n\'est parti : l\'envoi est coupé (MAILER_DSN=null://null dans l\'environnement de la boutique).',
     'Your current IP address is %ip' => 'Votre adresse IP actuelle est %ip',
     'Your edits are saved to the local override layer and never overwrite the translations shipped with the code. Developer mode, which edits those versioned files, is available on development instances only.' => 'Vos modifications sont enregistrées dans la couche de surcharge locale et ne remplacent jamais les traductions livrées avec le code. Le mode développeur, qui édite ces fichiers versionnés, n\'est disponible que sur les instances de développement.',
     'Your email' => 'Votre email',

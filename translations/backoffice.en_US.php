@@ -1968,4 +1968,5 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'This amount has too many decimals for the currency, which holds %count%: round it, then save again.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'The forms of this page are saved separately. Save each one, or its changes will be lost.',
     ':' => ':',
+    'No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).' => 'No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).',
 ];

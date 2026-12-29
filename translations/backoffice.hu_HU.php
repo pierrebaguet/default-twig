@@ -1516,4 +1516,5 @@ return [
     'Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.' => 'A(z) %refs% tételhez semmit sem rendelnek a beszállítótól: minden eladáskor megrendelik, és már nincs beszállítója. Rendeljen hozzá egyet, vagy változtassa meg a készlethiány kezelését.',
     'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => 'Ennek a beszállítói rendelésnek a vevői rendelését az elküldése után csökkentették: értesítse a beszállítót.',
     'A customer order was lowered after its supplier orders were sent: tell the supplier.' => 'Egy vevői rendelést a beszállítói rendelései elküldése után csökkentettek: értesítse a beszállítót.',
+    'No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).' => 'Egyetlen e-mail sem hagyta el az üzletet: a küldés ki van kapcsolva (MAILER_DSN=null://null a környezetében).',
 ];

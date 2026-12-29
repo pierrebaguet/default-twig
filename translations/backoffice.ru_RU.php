@@ -1679,4 +1679,5 @@ return [
     'Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.' => 'Для %refs% у поставщика ничего не будет заказано: товар заказывается при каждой продаже, а поставщика не осталось. Привяжите поставщика или измените поведение при отсутствии товара.',
     'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => 'Заказ покупателя по этому заказу поставщику был уменьшен после отправки: сообщите поставщику.',
     'A customer order was lowered after its supplier orders were sent: tell the supplier.' => 'Заказ покупателя был уменьшен после отправки заказов поставщикам: сообщите поставщику.',
+    'No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).' => 'Ни одно письмо не покинуло магазин: отправка отключена (MAILER_DSN=null://null в его окружении).',
 ];

@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace BackOfficeDefaultTwigBundle;
 
 use BackOfficeDefaultTwigBundle\DependencyInjection\Compiler\BackOfficeTwigOnlyCompilerPass;
+use BackOfficeDefaultTwigBundle\DependencyInjection\Compiler\MailDeliveryStateCompilerPass;
 use BackOfficeDefaultTwigBundle\Hook\Attribute\AsHook;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\DependencyInjection\ChildDefinition;
@@ -37,6 +38,7 @@ final class BackOfficeDefaultTwigBundle extends AbstractBundle
             new BackOfficeTwigOnlyCompilerPass(self::ACTIVE_TEMPLATE_NAME),
             PassConfig::TYPE_BEFORE_OPTIMIZATION,
         );
+        $container->addCompilerPass(new MailDeliveryStateCompilerPass());
 
         // The modules that bring a coupon type or a coupon condition draw its fields by a service of their own.
         $container->registerForAutoconfiguration(Service\Coupon\Extension\CouponTypeFragmentInterface::class)

@@ -1679,4 +1679,5 @@ return [
     'Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.' => 'Voor %refs% wordt niets bij een leverancier besteld: het wordt bij elke verkoop besteld en heeft geen leverancier meer. Koppel er een of wijzig wat er gebeurt bij geen voorraad.',
     'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => 'De klantbestelling van deze leveranciersbestelling is na verzending verlaagd: laat het de leverancier weten.',
     'A customer order was lowered after its supplier orders were sent: tell the supplier.' => 'Een klantbestelling is na verzending van de leveranciersbestellingen verlaagd: laat het de leverancier weten.',
+    'No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).' => 'Er is geen e-mail uit de winkel vertrokken: verzenden staat uit (MAILER_DSN=null://null in de omgeving ervan).',
 ];

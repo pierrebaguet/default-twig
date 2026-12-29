@@ -1516,4 +1516,5 @@ return [
     'Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.' => 'برای %refs% چیزی از تأمین‌کننده سفارش داده نمی‌شود: با هر فروش سفارش داده می‌شود و دیگر تأمین‌کننده‌ای ندارد. یکی را پیوند دهید یا رفتار هنگام اتمام موجودی را تغییر دهید.',
     'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => 'سفارش مشتریِ این سفارش تأمین‌کننده پس از ارسال آن کاهش یافت: به تأمین‌کننده اطلاع دهید.',
     'A customer order was lowered after its supplier orders were sent: tell the supplier.' => 'یک سفارش مشتری پس از ارسال سفارش‌های تأمین‌کنندهٔ آن کاهش یافت: به تأمین‌کننده اطلاع دهید.',
+    'No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).' => 'هیچ ایمیلی از فروشگاه ارسال نشد: ارسال غیرفعال است (MAILER_DSN=null://null در محیط آن).',
 ];

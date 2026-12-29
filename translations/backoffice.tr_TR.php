@@ -1516,4 +1516,5 @@ return [
     'Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.' => '%refs% için tedarikçiden hiçbir şey sipariş edilmeyecek: her satışta sipariş edilir ve tedarikçisi kalmadı. Bir tedarikçi bağlayın veya stok tükendiğinde ne olacağını değiştirin.',
     'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => 'Bu tedarikçi siparişinin müşteri siparişi gönderildikten sonra azaltıldı: tedarikçiye bildirin.',
     'A customer order was lowered after its supplier orders were sent: tell the supplier.' => 'Bir müşteri siparişi, tedarikçi siparişleri gönderildikten sonra azaltıldı: tedarikçiye bildirin.',
+    'No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).' => 'Mağazadan hiçbir e-posta çıkmadı: gönderim kapalı (ortamında MAILER_DSN=null://null).',
 ];

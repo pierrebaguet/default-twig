@@ -1515,4 +1515,5 @@ return [
     'Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.' => 'Δεν θα παραγγελθεί τίποτα από προμηθευτή για %refs%: παραγγέλνεται σε κάθε πώληση και δεν έχει πλέον προμηθευτή. Συνδέστε έναν ή αλλάξτε τι γίνεται όταν εξαντληθεί.',
     'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => 'Η παραγγελία πελάτη αυτής της παραγγελίας προμηθευτή μειώθηκε μετά την αποστολή της: ενημερώστε τον προμηθευτή.',
     'A customer order was lowered after its supplier orders were sent: tell the supplier.' => 'Μια παραγγελία πελάτη μειώθηκε μετά την αποστολή των παραγγελιών προμηθευτή της: ενημερώστε τον προμηθευτή.',
+    'No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).' => 'Κανένα e-mail δεν έφυγε από το κατάστημα: η αποστολή είναι απενεργοποιημένη (MAILER_DSN=null://null στο περιβάλλον του).',
 ];

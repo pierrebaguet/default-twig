@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Controller\Configuration;
 
+use BackOfficeDefaultTwigBundle\Service\Configuration\MailDeliveryState;
 use BackOfficeDefaultTwigBundle\Form\Configuration\MailingSystemType;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFormAction;
@@ -68,6 +69,7 @@ final class MailingSystemController
         private readonly CurrentAdministrator $administrator,
         #[Autowire(service: 'limiter.admin_test_mail')]
         private readonly RateLimiterFactoryInterface $testMailLimiter,
+        private readonly MailDeliveryState $delivery,
     ) {
     }
 
@@ -138,6 +140,13 @@ final class MailingSystemController
         // not HTML, in the body.
         try {
             $this->mailer->sendTestMail($recipient, $subject, '<p>'.htmlspecialchars($subject, \ENT_QUOTES | \ENT_SUBSTITUTE).'</p>');
+
+            if ($this->delivery->isSwitchedOff()) {
+                return new JsonResponse([
+                    'success' => false,
+                    'message' => $this->translator->trans('No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).'),
+                ]);
+            }
 
             return new JsonResponse([
                 'success' => true,

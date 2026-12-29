@@ -1515,4 +1515,5 @@ return [
     'Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.' => 'Tidak ada yang akan dipesan ke pemasok untuk %refs%: dipesan pada setiap penjualan dan tidak ada pemasok yang tersisa. Tautkan satu pemasok, atau ubah perlakuan saat stok habis.',
     'The customer order of this supplier order was lowered after it was sent: tell the supplier.' => 'Pesanan pelanggan dari pesanan pemasok ini dikurangi setelah dikirim: beri tahu pemasok.',
     'A customer order was lowered after its supplier orders were sent: tell the supplier.' => 'Sebuah pesanan pelanggan dikurangi setelah pesanan pemasoknya dikirim: beri tahu pemasok.',
+    'No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).' => 'Tidak ada email yang keluar dari toko: pengiriman dimatikan (MAILER_DSN=null://null di lingkungannya).',
 ];
