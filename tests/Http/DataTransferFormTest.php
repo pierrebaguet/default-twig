@@ -16,14 +16,17 @@ namespace BackOfficeDefaultTwigBundle\Tests\Http;
 
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Thelia\Core\Event\UpdatePositionEvent;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
-use Thelia\Core\Event\UpdatePositionEvent;
 use Thelia\Model\Admin;
 use Thelia\Model\ConfigQuery;
+use Thelia\Model\Currency;
 use Thelia\Model\Import;
 use Thelia\Model\ImportQuery;
 use Thelia\Model\LangQuery;
+use Thelia\Model\Map\ProductSaleElementsTableMap;
+use Thelia\Model\ProductSaleElementsQuery;
 use Thelia\Test\FixtureFactory;
 use Thelia\Test\WebIntegrationTestCase;
 use Thelia\Tests\Support\BackOffice\AdminSessionInjector;
@@ -129,6 +132,35 @@ final class DataTransferFormTest extends WebIntegrationTestCase
         ], ['file_upload' => new UploadedFile($this->csvFile(), 'stock.csv', 'text/csv', null, true)]);
 
         self::assertSame(403, $this->client->getResponse()->getStatusCode());
+    }
+
+    /**
+     * An import writes the national prices and stocks: an administrator restricted to some
+     * sale units is neither offered to run one nor obeyed.
+     */
+    public function testAnAdministratorRestrictedToASaleUnitCannotRunAnImport(): void
+    {
+        $import = $this->stockImport();
+        $product = $this->factory->product($this->factory->category(), $this->factory->taxRule(), Currency::getDefaultCurrency());
+        $combination = $product->getDefaultSaleElements();
+        $stock = (float) $combination->getQuantity();
+        $rights = [AdminResources::IMPORT => [AccessManager::VIEW, AccessManager::UPDATE]];
+        $administrator = $this->factory->restrictedAdmin($rights);
+        $this->factory->adminSaleUnit($administrator, $this->factory->saleUnit());
+        $file = $this->csvFile();
+        file_put_contents($file, "id,stock\n".$combination->getId().",888\n");
+
+        $this->loginAs($administrator);
+        $token = $this->tokenOf('/admin/import/'.$import->getId());
+        $this->client->request('POST', '/admin/import/'.$import->getId(), [
+            '_token' => $token,
+            'language' => $this->defaultLanguageId(),
+        ], ['file_upload' => new UploadedFile($file, 'stock.csv', 'text/csv', null, true)]);
+
+        self::assertSame(403, $this->client->getResponse()->getStatusCode());
+        ProductSaleElementsTableMap::clearInstancePool();
+        self::assertSame($stock, (float) ProductSaleElementsQuery::create()->findPk($combination->getId())?->getQuantity());
+        self::assertCount(1, $this->client->request('GET', '/admin/import/'.$import->getId())->filter('[data-testid="import-not-allowed"]'));
     }
 
     /**
