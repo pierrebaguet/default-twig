@@ -16,6 +16,7 @@ namespace BackOfficeDefaultTwigBundle\Tests\Http;
 
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Thelia\Domain\Taxation\TaxEngine\TaxType\FeatureFixAmountTaxType;
+use Thelia\Domain\Taxation\TaxEngine\TaxType\FixAmountTaxType;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\Country;
 use Thelia\Model\CountryQuery;
@@ -172,6 +173,40 @@ final class ProductPriceCalculationTest extends WebIntegrationTestCase
 
         $crawler = $this->client->request('GET', '/admin/products/effective-prices/panel?product_id='.$this->product->getId().'&effective_visitor=1&currency_id='.$currency->getId());
         self::assertStringContainsString(number_format($price + 5.0, 2), $crawler->filter('[data-testid="effective-prices-price-'.$combination->getId().'"]')->text());
+    }
+
+    public function testAPriceWithTaxesTypedInACurrencyIsReadBackAsItWasTyped(): void
+    {
+        $currency = $this->factory->currency(['code' => 'ZZD', 'symbol' => 'Z', 'rate' => 2.0]);
+        $combination = ProductSaleElementsQuery::create()->filterByProductId($this->product->getId())->findOne($this->getPropelConnection());
+        self::assertNotNull($combination);
+        $tab = '/admin/products/combinations/tab?product_id='.$this->product->getId().'&currency_id='.$currency->getId();
+
+        // What the grid does with the price with taxes typed: the endpoint fills the price without taxes, which is saved.
+        $untaxed = $this->converted(40.0, 'taxed_to_untaxed', $this->product, $currency);
+        $form = $this->client->request('GET', $tab)->filter('form[data-testid="combinations-form"]')->form();
+        $form['price['.$combination->getId().']'] = (string) $untaxed;
+        $this->client->submit($form);
+
+        self::assertSame(302, $this->client->getResponse()->getStatusCode());
+        self::assertSame(40.0, (float) $this->client->request('GET', $tab)->filter('[data-bo-pse-price-with-tax-target~="priceIncl"]')->attr('value'));
+    }
+
+    public function testThePriceWithoutTaxesOfAPriceTypedInACurrencyTakesTheFixedAmountConverted(): void
+    {
+        $currency = $this->factory->currency(['code' => 'ZZD', 'symbol' => 'Z', 'rate' => 2.0]);
+        $tax = $this->factory->tax(['type' => FixAmountTaxType::class, 'requirements' => ['amount' => 3], 'title' => 'Fixed']);
+        $taxRule = $this->factory->taxRule(['isDefault' => false]);
+        (new TaxRuleCountry())
+            ->setTaxRuleId($taxRule->getId())
+            ->setCountryId($this->defaultCountry()->getId())
+            ->setTaxId($tax->getId())
+            ->setPosition(1)
+            ->save($this->getPropelConnection());
+
+        $this->client->request('GET', '/admin/product/calculate-raw-price', ['price' => 40, 'tax_rule_id' => $taxRule->getId(), 'currency_id' => $currency->getId()]);
+
+        self::assertSame(34.0, (float) json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR)['result']);
     }
 
     private function converted(float $price, string $action, ?Product $product, ?Currency $currency = null): float

@@ -398,7 +398,8 @@ final class ProductAdvancedController
 
         $untaxed = $price;
         if ($taxRule !== null && $country !== null) {
-            $calculator = new \Thelia\Domain\Taxation\TaxEngine\Calculator();
+            $calculator = (new \Thelia\Domain\Taxation\TaxEngine\Calculator())
+                ->inCurrency(CurrencyQuery::create()->findPk((int) $request->query->get('currency_id', 0)));
             try {
                 $calculator->loadTaxRuleWithoutProduct($taxRule, $country);
                 $untaxed = $calculator->getUntaxedPrice($price);
