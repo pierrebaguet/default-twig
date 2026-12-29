@@ -16,6 +16,12 @@
 {% block content %}
     {{ safe_hook('order-edit.top', { order: order.id }) }}
     {% set active_tab = active_tab|default('cart') %}
+    {# A refused settlement is shown again on the tab that holds its form. #}
+    {% if order_settlements|default(null)
+        and (bo_refused_input(path('admin.credit.settlement.record', { order_id: order.id })) is not null
+            or order_settlements.settlements|filter(settlement => bo_refused_input(path('admin.credit.settlement.replace', { settlement_id: settlement.id })) is not null) is not empty) %}
+        {% set active_tab = 'bill' %}
+    {% endif %}
 
     {% set extra_tabs = hook_block('order.tab', { order: order.id, id: order.id }) %}
 
@@ -123,7 +129,7 @@
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="tab-bill-toggle" data-bs-toggle="tab" data-bs-target="#tab-bill" type="button" role="tab" aria-controls="tab-bill" data-testid="order-tab-bill">
+                        <button class="nav-link{% if active_tab == 'bill' %} active{% endif %}" id="tab-bill-toggle" data-bs-toggle="tab" data-bs-target="#tab-bill" type="button" role="tab" aria-controls="tab-bill" aria-selected="{{ active_tab == 'bill' ? 'true' : 'false' }}" data-testid="order-tab-bill">
                             <i class="bi bi-receipt" aria-hidden="true"></i> {{ 'Invoice and Delivery'|trans }}
                         </button>
                     </li>
@@ -368,7 +374,7 @@
                 {{ safe_hook('order-edit.cart-bottom', { order_id: order.id, location: 'order-edit-cart-bottom' }) }}
                 </div>{# /tab-cart #}
 
-                <div class="tab-pane fade" id="tab-bill" role="tabpanel" aria-labelledby="tab-bill-toggle">
+                <div class="tab-pane fade{% if active_tab == 'bill' %} show active{% endif %}" id="tab-bill" role="tabpanel" aria-labelledby="tab-bill-toggle">
                 {{ safe_hook('order-edit.bill-top', { order_id: order.id, location: 'order-edit-bill-top' }) }}
                 <div class="card mb-3">
                     <div class="card-header">{{ 'Order management'|trans }}</div>

@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace BackOfficeDefaultTwigBundle\Tests\Http;
 
 use Propel\Runtime\ActiveQuery\Criteria;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
@@ -116,6 +117,7 @@ final class SettlementBackOfficeTest extends WebIntegrationTestCase
         self::assertSame('800.000000', $this->outstanding($customer));
         self::assertStringContainsString('exceeds what is left to settle', $crawler->filter('.alert-danger')->text(), 'The refusal of the rules is shown, not a server error.');
         self::assertSame(422, $this->client->getResponse()->getStatusCode());
+        self::assertSettlementsAreShown($crawler);
     }
 
     public function testWhatIsNotASettlementIsRefused(): void
@@ -276,6 +278,7 @@ final class SettlementBackOfficeTest extends WebIntegrationTestCase
         self::assertNull(OrderSettlementQuery::create()->findPk($original->getId())->getCancelledAt());
         self::assertSame(1, OrderSettlementQuery::create()->filterByOrderId($order->getId())->count());
         self::assertStringContainsString('exceeds what is left to settle', $crawler->filter('.alert-danger')->text());
+        self::assertSettlementsAreShown($crawler);
     }
 
     public function testEveryFinancialWriteIsInTheAdminLogWithItsAuthor(): void
@@ -405,6 +408,14 @@ final class SettlementBackOfficeTest extends WebIntegrationTestCase
 
         self::assertSame(200, $this->client->getResponse()->getStatusCode());
         self::assertCount(0, $crawler->filter('[data-testid="order-settlements"]'));
+    }
+
+    /** The form opened again with what was typed is on the tab that is shown. */
+    private static function assertSettlementsAreShown(Crawler $crawler): void
+    {
+        self::assertSame(['tab-bill'], $crawler->filter('.tab-pane.active')->each(static fn (Crawler $pane): string => (string) $pane->attr('id')));
+        self::assertSame(['tab-bill-toggle'], $crawler->filter('#order-detail-tabs .nav-link.active')->each(static fn (Crawler $tab): string => (string) $tab->attr('id')));
+        self::assertCount(1, $crawler->filter('#tab-bill details[open]'));
     }
 
     private function recordUrl(Order $order): string
