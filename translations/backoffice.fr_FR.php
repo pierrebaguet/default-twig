@@ -722,6 +722,7 @@ return [
     'Applicable products' => 'Produits applicables',
     'Already covered' => 'Déjà couvert',
     'Application cache' => 'Cache applicatif',
+    'The postage of these modules is charged without VAT, for want of a tax rule: %modules%. Select one below, unless your shipping is not taxed.' => 'Le port de ces modules est facturé sans TVA, faute de règle de taxe : %modules%. Choisissez-en une ci-dessous, sauf si votre port n\'est pas taxé.',
     'Applied to the postage of every delivery module that has no rule of its own.' => 'Appliquée au port de tous les modules de livraison qui n\'ont pas leur propre règle.',
     'Applies to attribute values' => 'S\'applique aux valeurs de déclinaison',
     'Applies to the products the filter currently shows.' => 'Porte sur les produits actuellement affichés par le filtre.',

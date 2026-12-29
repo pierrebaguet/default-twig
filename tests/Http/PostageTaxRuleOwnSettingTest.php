@@ -14,9 +14,11 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Tests\Http;
 
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\ModuleQuery;
+use Thelia\Model\TaxRuleQuery;
 use Thelia\Test\FixtureFactory;
 use Thelia\Test\WebIntegrationTestCase;
 use Thelia\Tests\Support\BackOffice\AdminSessionInjector;
@@ -73,11 +75,33 @@ final class PostageTaxRuleOwnSettingTest extends WebIntegrationTestCase
         self::assertStringContainsString(self::NOTICE, $this->customDeliveryRow());
     }
 
-    private function customDeliveryRow(): string
+    public function testAModuleWhosePostageNoRuleTaxesIsNamedUntilOneDoes(): void
+    {
+        $warning = '[data-testid="postage-untaxed-warning"]';
+        ConfigQuery::write('store_vat_exempt', '0');
+        ConfigQuery::write('postage_tax_strategy', 'single_rule');
+        ConfigQuery::write('custom_delivery_taxe_rule', '0');
+        ConfigQuery::write('taxrule_id_delivery_module', '0');
+        self::assertStringContainsString((string) ModuleQuery::create()->findOneByCode('CustomDelivery')->setLocale('en_US')->getTitle(), $this->taxPage()->filter($warning)->text(''));
+
+        ConfigQuery::write('taxrule_id_delivery_module', (string) TaxRuleQuery::create()->findOne()->getId());
+        self::assertCount(0, $this->taxPage()->filter($warning));
+
+        ConfigQuery::write('taxrule_id_delivery_module', '0');
+        ConfigQuery::write('store_vat_exempt', '1');
+        self::assertCount(0, $this->taxPage()->filter($warning), 'A shop exempt from VAT taxes no postage.');
+    }
+
+    private function taxPage(): Crawler
     {
         $crawler = $this->client->request('GET', '/admin/configuration/taxes_rules');
         self::assertResponseIsSuccessful();
 
-        return $crawler->filter('[data-testid="postage-tax-rule-row-CustomDelivery"]')->text();
+        return $crawler;
+    }
+
+    private function customDeliveryRow(): string
+    {
+        return $this->taxPage()->filter('[data-testid="postage-tax-rule-row-CustomDelivery"]')->text();
     }
 }

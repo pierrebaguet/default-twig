@@ -87,6 +87,11 @@
         {% if is_granted('UPDATE', 'admin.configuration.tax') %}
             <section data-testid="tax-rule-delivery-section">
                 <h2 class="h5 mb-2">{{ 'Tax rule for delivery modules'|trans }}</h2>
+                {% if untaxed_delivery_modules is not empty %}
+                    <div class="alert alert-warning" role="alert" data-testid="postage-untaxed-warning">
+                        {{ 'The postage of these modules is charged without VAT, for want of a tax rule: %modules%. Select one below, unless your shipping is not taxed.'|trans({'%modules%': untaxed_delivery_modules|join(', ')}) }}
+                    </div>
+                {% endif %}
                 <div class="card mb-3">
                     <div class="card-body">
                         <form method="post" action="{{ path('admin.configuration.taxes-rules.delivery.modules.update') }}" data-testid="tax-rule-delivery-form">

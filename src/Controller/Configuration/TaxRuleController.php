@@ -107,6 +107,8 @@ final class TaxRuleController
         ], [
         ]);
 
+        $deliveryModuleRows = $this->deliveryModuleTaxRules->rows($locale);
+
         return new Response($this->twig->render(self::LIST_TEMPLATE, [
             'tax_rows' => $this->taxRows($locale, $taxSort),
             'tax_rule_rows' => $this->taxRuleRows($locale, $taxRuleSort),
@@ -114,7 +116,8 @@ final class TaxRuleController
             'create_tax_rule_form' => $createTaxRuleForm->createView(),
             'delivery_tax_rules' => $this->deliveryTaxRuleOptions($locale),
             'delivery_tax_rule_selected' => (int) ConfigQuery::read('taxrule_id_delivery_module', 0),
-            'delivery_module_rows' => $this->deliveryModuleTaxRules->rows($locale),
+            'delivery_module_rows' => $deliveryModuleRows,
+            'untaxed_delivery_modules' => $this->deliveryModuleTaxRules->untaxedModules($deliveryModuleRows),
             'postage_tax_strategies' => $this->postageTaxStrategyOptions(),
             'postage_tax_strategy_selected' => PostageTaxStrategy::fromShopConfiguration()->value,
             'tax_sort_field' => $taxSort->field,

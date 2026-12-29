@@ -17,6 +17,7 @@ namespace BackOfficeDefaultTwigBundle\Service\Configuration;
 use BackOfficeDefaultTwigBundle\Repository\ModuleRepository;
 use BackOfficeDefaultTwigBundle\Service\Module\ModuleCapabilityChecker;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Thelia\Domain\Shipping\Enum\PostageTaxStrategy;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\ModuleConfigQuery;
 use Thelia\Model\TaxRuleQuery;
@@ -87,6 +88,26 @@ final readonly class DeliveryModulePostageTaxRules
         usort($rows, static fn (array $a, array $b): int => strnatcasecmp($a['title'], $b['title']));
 
         return $rows;
+    }
+
+    /**
+     * The delivery modules whose postage is charged without tax because no rule applies to it:
+     * none of their own, none for the shop. Empty when the shop charges no VAT, and when the
+     * postage follows the rules of the goods.
+     *
+     * @param list<array{title: string, tax_rule_id: int, has_own_setting: bool}> $rows as given by rows()
+     *
+     * @return list<string>
+     */
+    public function untaxedModules(array $rows): array
+    {
+        if ('1' === (string) ConfigQuery::read('store_vat_exempt', '0')
+            || (int) ConfigQuery::read('taxrule_id_delivery_module', 0) > 0
+            || PostageTaxStrategy::SINGLE_RULE !== PostageTaxStrategy::fromShopConfiguration()) {
+            return [];
+        }
+
+        return array_column(array_filter($rows, static fn (array $row): bool => 0 === $row['tax_rule_id'] && !$row['has_own_setting']), 'title');
     }
 
     /**
