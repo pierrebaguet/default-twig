@@ -1676,4 +1676,5 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Dit bedrag heeft meer decimalen dan de valuta toelaat (%count%): rond het af en sla opnieuw op.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'De formulieren op deze pagina worden afzonderlijk opgeslagen. Sla elk formulier op, anders gaan de wijzigingen verloren.',
     ':' => ':',
+    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'Een cadeaubon of een creditnota betaalt een deel van deze bestelling: het totaal moet boven dat deel blijven.',
 ];

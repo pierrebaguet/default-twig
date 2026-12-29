@@ -1512,4 +1512,5 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'У цій сумі більше знаків після коми, ніж допускає валюта (%count%): округліть її та збережіть знову.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Форми на цій сторінці зберігаються окремо. Збережіть кожну з них, інакше її зміни буде втрачено.',
     ':' => ':',
+    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'Частину цього замовлення оплачено подарунковою карткою або кредит-нотою: сума замовлення має залишатися більшою за цю частину.',
 ];

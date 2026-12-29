@@ -1512,4 +1512,5 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Ta kwota ma więcej miejsc po przecinku, niż dopuszcza waluta (%count%): zaokrąglij ją i zapisz ponownie.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Formularze na tej stronie są zapisywane osobno. Zapisz każdy z nich, w przeciwnym razie jego zmiany zostaną utracone.',
     ':' => ':',
+    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'Część tego zamówienia opłaca karta podarunkowa lub nota kredytowa: suma zamówienia musi pozostać wyższa niż ta część.',
 ];

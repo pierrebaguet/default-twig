@@ -1512,4 +1512,5 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => '该金额的小数位数超过了货币允许的位数（%count% 位）：请四舍五入后重新保存。',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => '此页面的各个表单分别保存。请逐一保存，否则其更改将会丢失。',
     ':' => '：',
+    'A gift card or a credit note pays part of this order: its total must stay above that part.' => '此订单的一部分由礼品卡或贷项通知单支付：订单总额必须高于该部分。',
 ];

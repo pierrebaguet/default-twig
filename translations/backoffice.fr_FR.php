@@ -3865,6 +3865,7 @@ return [
     'The postage must be a positive amount, without tax.' => 'Le port doit être un montant positif, hors taxes.',
     'The delivery module of this order cannot tell the tax of its postage: the postage cannot be changed.' => 'Le module de livraison de cette commande ne sait pas dire la taxe de son port : le port ne peut pas être modifié.',
     'The order changed since you opened it. Check it and edit it again.' => 'La commande a changé depuis son ouverture. Vérifiez-la puis modifiez-la à nouveau.',
+    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'Une carte cadeau ou un avoir règle une part de cette commande : son total doit rester supérieur à cette part.',
     'Items (incl. tax)' => 'Produits (TTC)',
     'Postage (incl. tax)' => 'Port (TTC)',
     'Amount due' => 'Montant dû',

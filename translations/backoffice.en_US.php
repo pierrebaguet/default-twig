@@ -1391,6 +1391,7 @@ return [
     'The postage must be a positive amount, without tax.' => 'The postage must be a positive amount, without tax.',
     'The delivery module of this order cannot tell the tax of its postage: the postage cannot be changed.' => 'The delivery module of this order cannot tell the tax of its postage: the postage cannot be changed.',
     'The order changed since you opened it. Check it and edit it again.' => 'The order changed since you opened it. Check it and edit it again.',
+    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'A gift card or a credit note pays part of this order: its total must stay above that part.',
     'Items (incl. tax)' => 'Items (incl. tax)',
     'Postage (incl. tax)' => 'Postage (incl. tax)',
     'Amount due' => 'Amount due',

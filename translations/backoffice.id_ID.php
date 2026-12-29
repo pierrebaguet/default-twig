@@ -1512,4 +1512,5 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Jumlah ini memiliki desimal lebih banyak daripada yang diterima mata uang (%count%): bulatkan, lalu simpan lagi.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Formulir di halaman ini disimpan secara terpisah. Simpan masing-masing, atau perubahannya akan hilang.',
     ':' => ':',
+    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'Kartu hadiah atau nota kredit membayar sebagian pesanan ini: totalnya harus tetap di atas bagian tersebut.',
 ];

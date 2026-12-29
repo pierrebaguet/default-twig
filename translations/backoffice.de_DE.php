@@ -1819,4 +1819,5 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Dieser Betrag hat mehr Nachkommastellen, als die Währung zulässt (%count%): Runden Sie ihn und speichern Sie erneut.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Die Formulare dieser Seite werden getrennt gespeichert. Speichern Sie jedes einzeln, sonst gehen seine Änderungen verloren.',
     ':' => ':',
+    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'Eine Geschenkkarte oder eine Gutschrift bezahlt einen Teil dieser Bestellung: Ihr Gesamtbetrag muss über diesem Teil bleiben.',
 ];

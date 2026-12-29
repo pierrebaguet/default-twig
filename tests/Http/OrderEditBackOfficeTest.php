@@ -29,6 +29,7 @@ use Thelia\Model\LangQuery;
 use Thelia\Model\Map\OrderProductTableMap;
 use Thelia\Model\Order;
 use Thelia\Model\OrderHistoryQuery;
+use Thelia\Model\OrderPaymentPart;
 use Thelia\Model\OrderProduct;
 use Thelia\Model\OrderProductQuery;
 use Thelia\Model\OrderQuery;
@@ -285,6 +286,35 @@ final class OrderEditBackOfficeTest extends WebIntegrationTestCase
         self::assertStringContainsString('The order changed since you opened it.', $this->html());
         OrderProductTableMap::clearInstancePool();
         self::assertEqualsWithDelta(11.0, (float) $this->linesOf($order)[(int) $first->getId()]->getPromoPrice(), 0.0001);
+    }
+
+    public function testAnEditBelowWhatAGiftCardPaysSaysWhyItIsRefused(): void
+    {
+        $this->loginFullAdmin();
+        [$order, $first] = $this->editableOrder();
+        $total = OrderQuery::create()->findPk($order->getId())->getTotalAmount();
+
+        foreach ([[true, $total - 40.0], [false, 40.0]] as $position => [$isPrimary, $amount]) {
+            (new OrderPaymentPart())
+                ->setOrderId($order->getId())
+                ->setPaymentModuleId($order->getPaymentModuleId())
+                ->setAmount(number_format($amount, 6, '.', ''))
+                ->setState('pending')
+                ->setIsPrimary($isPrimary)
+                ->setPosition($position)
+                ->save($this->getPropelConnection());
+        }
+
+        $fields = $this->fieldsOf($this->sheetUrl($order));
+
+        $this->client->request('POST', $this->previewUrl($order), [
+            '_token' => $fields['_token'],
+            'expected_state' => $fields['expected_state'],
+            'price' => [(string) $first->getId() => '1'],
+        ]);
+
+        $answer = json_decode($this->html(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertStringContainsString('A gift card or a credit note pays part of this order', (string) ($answer['error'] ?? ''));
     }
 
     public function testARefusedEditIsAnsweredInJsonSoThatTheScreenKeepsItsDraft(): void

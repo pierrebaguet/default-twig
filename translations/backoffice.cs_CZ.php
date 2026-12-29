@@ -1675,4 +1675,5 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Tato částka má více desetinných míst, než měna připouští (%count%): zaokrouhlete ji a uložte znovu.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Formuláře na této stránce se ukládají samostatně. Uložte každý z nich, jinak se jeho změny ztratí.',
     ':' => ':',
+    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'Část této objednávky platí dárková karta nebo dobropis: celková částka musí zůstat vyšší než tato část.',
 ];

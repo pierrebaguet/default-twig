@@ -1513,4 +1513,5 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Este montante tem mais casas decimais do que a moeda aceita (%count%): arredonde-o e guarde novamente.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Os formulários desta página são guardados separadamente. Guarde cada um deles, ou as respetivas alterações serão perdidas.',
     ':' => ':',
+    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'Um cartão-presente ou uma nota de crédito paga parte desta encomenda: o total tem de continuar acima dessa parte.',
 ];

@@ -1676,4 +1676,5 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'В этой сумме больше знаков после запятой, чем допускает валюта (%count%): округлите её и сохраните снова.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Формы на этой странице сохраняются отдельно. Сохраните каждую из них, иначе её изменения будут потеряны.',
     ':' => ':',
+    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'Часть этого заказа оплачена подарочной картой или кредит-нотой: сумма заказа должна оставаться больше этой части.',
 ];

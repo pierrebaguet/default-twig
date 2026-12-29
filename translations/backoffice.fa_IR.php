@@ -1513,4 +1513,5 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'این مبلغ رقم اعشار بیشتری از حد مجاز ارز (%count%) دارد: آن را گرد کنید و دوباره ذخیره کنید.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'فرم‌های این صفحه جداگانه ذخیره می‌شوند. هر کدام را ذخیره کنید، وگرنه تغییرات آن از بین می‌رود.',
     ':' => ':',
+    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'بخشی از این سفارش با کارت هدیه یا یادداشت بستانکاری پرداخت شده است: مبلغ کل باید بیشتر از آن بخش بماند.',
 ];

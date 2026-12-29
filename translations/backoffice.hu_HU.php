@@ -1513,4 +1513,5 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Az összegnek több tizedesjegye van, mint amennyit a pénznem megenged (%count%): kerekítse, majd mentse újra.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Az oldal űrlapjai külön menthetők. Mentse el mindegyiket, különben a módosításai elvesznek.',
     ':' => ':',
+    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'A megrendelés egy részét ajándékkártya vagy jóváírás fizeti: a végösszegnek e rész felett kell maradnia.',
 ];

@@ -1512,4 +1512,5 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'يحتوي هذا المبلغ على منازل عشرية أكثر مما تقبله العملة، وهي %count%: قرّبه ثم احفظ من جديد.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'تُحفظ نماذج هذه الصفحة كل على حدة. احفظ كل نموذج وإلا فستفقد تغييراته.',
     ':' => ':',
+    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'جزء من هذا الطلب مدفوع ببطاقة هدية أو إشعار دائن: يجب أن يبقى إجمالي الطلب أعلى من ذلك الجزء.',
 ];

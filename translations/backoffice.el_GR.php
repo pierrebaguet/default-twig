@@ -1512,4 +1512,5 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Το ποσό έχει περισσότερα δεκαδικά από όσα δέχεται το νόμισμα (%count%): στρογγυλοποιήστε το και αποθηκεύστε ξανά.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Οι φόρμες αυτής της σελίδας αποθηκεύονται ξεχωριστά. Αποθηκεύστε καθεμία, διαφορετικά οι αλλαγές της θα χαθούν.',
     ':' => ':',
+    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'Μια δωροκάρτα ή ένα πιστωτικό σημείωμα πληρώνει μέρος αυτής της παραγγελίας: το σύνολό της πρέπει να παραμείνει μεγαλύτερο από αυτό το μέρος.',
 ];

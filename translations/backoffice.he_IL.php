@@ -1512,4 +1512,5 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'בסכום זה יש יותר ספרות עשרוניות ממה שהמטבע מאפשר (%count%): עגלו אותו ושמרו שוב.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'הטפסים בדף זה נשמרים בנפרד. יש לשמור כל אחד מהם, אחרת השינויים שבו יאבדו.',
     ':' => ':',
+    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'כרטיס מתנה או תעודת זיכוי משלמים חלק מההזמנה הזו: הסכום הכולל חייב להישאר מעל החלק הזה.',
 ];

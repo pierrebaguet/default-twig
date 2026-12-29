@@ -1770,4 +1770,5 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Questo importo ha più decimali di quanti ne ammetta la valuta (%count%): arrotondalo e salva di nuovo.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'I moduli di questa pagina si salvano separatamente. Salva ciascuno di essi, altrimenti le sue modifiche andranno perse.',
     ':' => ':',
+    'A gift card or a credit note pays part of this order: its total must stay above that part.' => 'Una carta regalo o una nota di credito paga una parte di questo ordine: il totale deve restare superiore a quella parte.',
 ];
