@@ -164,6 +164,20 @@ final class ReplenishmentBackOfficeTest extends WebIntegrationTestCase
         self::assertEquals(50.0, (float) $secondCard->attr('data-free-shipping'));
     }
 
+    public function testTheUnitPriceShowsTheDecimalsItWasAgreedAt(): void
+    {
+        $supplier = $this->supplier('Decimals');
+        $this->link($supplier, $this->stocked(0.0), ['price' => '80.125']);
+        $this->link($supplier, $this->stocked(0.0), ['price' => '2.5']);
+
+        $prices = $this->client->request('GET', self::LIST_URL)
+            ->filter('[data-testid="replenishment-line-unit-price"]')
+            ->each(static fn ($price): string => str_replace(',', '.', (string) preg_replace('/[^\d.,]/u', '', $price->text())));
+
+        self::assertContains('80.125', $prices);
+        self::assertContains('2.50', $prices);
+    }
+
     public function testAnArticleOrderedFromASupplierItIsNotLinkedToIsRefusedWithAReadableReason(): void
     {
         $linked = $this->supplier('Replenishment linked');

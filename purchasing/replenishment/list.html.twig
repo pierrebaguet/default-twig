@@ -198,7 +198,7 @@
                                                 </td>
                                             {% endif %}
                                             {% if with_supplier and show_prices %}
-                                                <td class="text-end" dir="ltr" data-replenishment-unit-price data-testid="replenishment-line-unit-price">{{ line.unit_price is null ? '-' : line.unit_price|format_currency(group.currency_code ?? 'EUR') }}</td>
+                                                <td class="text-end" dir="ltr" data-replenishment-unit-price data-testid="replenishment-line-unit-price">{{ line.unit_price is null ? '-' : line.unit_price|format_currency(group.currency_code ?? 'EUR', {max_fraction_digit: 6}) }}</td>
                                             {% endif %}
                                             {% if not with_supplier and can_link %}
                                                 <td class="text-end">
