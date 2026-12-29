@@ -5459,4 +5459,5 @@ return [
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Les formulaires de cette page s’enregistrent séparément. Enregistrez chacun d’eux, sinon ses modifications seront perdues.',
     ':' => ' :',
     'Two-step verification cannot be enabled: THELIA_ENCRYPTION_KEY is missing or is not a valid key. Ask your technical team to generate one with "php Thelia thelia:secrets:generate-key" and declare it in the environment.' => 'La vérification en deux étapes ne peut pas être activée : THELIA_ENCRYPTION_KEY est absente ou n\'est pas une clé valide. Demandez à votre équipe technique d\'en générer une avec « php Thelia thelia:secrets:generate-key » et de la déclarer dans l\'environnement.',
+    'The codes of your authenticator app cannot be checked on this shop for the moment. Use a backup code, or ask your technical team to check the encryption key.' => 'Les codes de votre application d\'authentification ne peuvent pas être vérifiés sur cette boutique pour le moment. Utilisez un code de secours, ou demandez à votre équipe technique de vérifier la clé de chiffrement.',
 ];
