@@ -25,6 +25,9 @@
                         <tbody>
                             {% for buyer in buyers %}
                                 {% set form_id = 'buyer-update-' ~ buyer.customerId %}
+                                {% set input = bo_refused_input(path('admin.company.buyer.update', { company_id: company.id, customer_id: buyer.customerId })) %}
+                                {% set role_code = input.role_code ?? buyer.roleCode %}
+                                {% set period = input.period ?? buyer.period %}
                                 <tr data-testid="company-buyer-{{ buyer.customerId }}">
                                     <td>
                                         {% if buyer.url %}<a href="{{ buyer.url }}">{{ buyer.name }}</a>{% else %}{{ buyer.name }}{% endif %}
@@ -34,29 +37,30 @@
                                     <td>
                                         <select name="role_code" class="form-select form-select-sm" style="min-width: 10rem" form="{{ form_id }}" aria-label="{{ 'Role'|trans }}" data-testid="company-buyer-role-{{ buyer.customerId }}"{% if not can_update %} disabled{% endif %}>
                                             {% for role in roles %}
-                                                <option value="{{ role.code }}"{% if role.code == buyer.roleCode %} selected{% endif %}>{{ role.title }}</option>
+                                                <option value="{{ role.code }}"{% if role.code == role_code %} selected{% endif %}>{{ role.title }}</option>
                                             {% endfor %}
                                         </select>
                                     </td>
-                                    <td><input type="text" inputmode="decimal" name="order_limit" value="{{ buyer.orderLimitInput }}" class="form-control form-control-sm" style="min-width: 6rem" form="{{ form_id }}" aria-label="{{ 'Limit per order'|trans }}"{% if not can_update %} disabled{% endif %}></td>
-                                    <td><input type="text" inputmode="decimal" name="period_limit" value="{{ buyer.periodLimitInput }}" class="form-control form-control-sm" style="min-width: 6rem" form="{{ form_id }}" aria-label="{{ 'Limit per period'|trans }}"{% if not can_update %} disabled{% endif %}></td>
+                                    <td><input type="text" inputmode="decimal" name="order_limit" value="{{ input.order_limit ?? buyer.orderLimitInput }}" class="form-control form-control-sm" style="min-width: 6rem" form="{{ form_id }}" aria-label="{{ 'Limit per order'|trans }}"{% if not can_update %} disabled{% endif %}></td>
+                                    <td><input type="text" inputmode="decimal" name="period_limit" value="{{ input.period_limit ?? buyer.periodLimitInput }}" class="form-control form-control-sm" style="min-width: 6rem" form="{{ form_id }}" aria-label="{{ 'Limit per period'|trans }}"{% if not can_update %} disabled{% endif %}></td>
                                     <td>
                                         <select name="period" class="form-select form-select-sm" style="min-width: 6.5rem" form="{{ form_id }}" aria-label="{{ 'Period'|trans }}"{% if not can_update %} disabled{% endif %}>
                                             <option value="">-</option>
-                                            <option value="week"{% if buyer.period == 'week' %} selected{% endif %}>{{ 'Week'|trans }}</option>
-                                            <option value="month"{% if buyer.period == 'month' %} selected{% endif %}>{{ 'Month'|trans }}</option>
-                                            <option value="year"{% if buyer.period == 'year' %} selected{% endif %}>{{ 'Year'|trans }}</option>
+                                            <option value="week"{% if period == 'week' %} selected{% endif %}>{{ 'Week'|trans }}</option>
+                                            <option value="month"{% if period == 'month' %} selected{% endif %}>{{ 'Month'|trans }}</option>
+                                            <option value="year"{% if period == 'year' %} selected{% endif %}>{{ 'Year'|trans }}</option>
                                         </select>
                                     </td>
                                     <td>
                                         <div class="form-check mb-0">
-                                            <input type="checkbox" name="approval_always" value="1" class="form-check-input" form="{{ form_id }}" aria-label="{{ 'Always approve'|trans }}" title="{{ 'Every order of this buyer waits for an approver of the company, whatever its amount.'|trans }}" data-testid="company-buyer-approval-{{ buyer.customerId }}"{% if buyer.approvalAlways %} checked{% endif %}{% if not can_update %} disabled{% endif %}>
+                                            <input type="checkbox" name="approval_always" value="1" class="form-check-input" form="{{ form_id }}" aria-label="{{ 'Always approve'|trans }}" title="{{ 'Every order of this buyer waits for an approver of the company, whatever its amount.'|trans }}" data-testid="company-buyer-approval-{{ buyer.customerId }}"{% if input is null ? buyer.approvalAlways : (input.approval_always ?? false) %} checked{% endif %}{% if not can_update %} disabled{% endif %}>
                                         </div>
                                     </td>
                                     <td class="text-end text-nowrap">
                                         {% if can_update %}
                                             <form id="{{ form_id }}" method="post" action="{{ path('admin.company.buyer.update', { company_id: company.id, customer_id: buyer.customerId }) }}" class="d-inline">
                                                 <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                                <input type="hidden" name="page" value="{{ buyers_page }}">
                                                 <button type="submit" class="btn btn-sm btn-outline-primary" data-testid="company-buyer-save-{{ buyer.customerId }}">{{ 'Save'|trans }}</button>
                                             </form>
                                             <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#company-buyer-detach-modal-{{ buyer.customerId }}" data-testid="company-buyer-detach-{{ buyer.customerId }}">{{ 'Detach'|trans }}</button>
@@ -147,8 +151,9 @@
         <div class="card-header"><h2 class="h5 mb-0">{{ 'Roles of this company'|trans }}</h2></div>
         <div class="card-body">
             <p class="text-muted small">{{ 'The roles every company shares are managed in the configuration. A role made here is given to the buyers of this company only.'|trans }}</p>
+            {% set refused_role = bo_refused_input(path('admin.company.role.save', { company_id: company.id })) %}
             {% for role in own_roles %}
-                <details class="mb-3" data-testid="company-role-{{ role.id }}">
+                <details class="mb-3"{% if refused_role is not null and (refused_role.role_id ?? '') == role.id %} open{% endif %} data-testid="company-role-{{ role.id }}">
                     <summary class="fw-semibold">{{ role.title }} <code class="text-muted">{{ role.code }}</code> <span class="badge text-bg-light border">{{ '%count% buyer(s)'|trans({'%count%': role.buyers}) }}</span></summary>
                     <div class="mt-3">
                         {{ include('@BackOfficeDefaultTwig/company/_role_form.html.twig', {
@@ -171,7 +176,7 @@
             {% endfor %}
 
             {% if can_update %}
-                <details data-testid="company-role-new">
+                <details{% if refused_role is not null and (refused_role.role_id ?? '') == '' %} open{% endif %} data-testid="company-role-new">
                     <summary class="fw-semibold">{{ 'Add a role to this company'|trans }}</summary>
                     <div class="mt-3">
                         {{ include('@BackOfficeDefaultTwig/company/_role_form.html.twig', {

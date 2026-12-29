@@ -12,6 +12,13 @@
     extra              hidden fields, name => value
     read_only          the role is shown and cannot be changed
 #}
+{# The company sheet holds one form per role, all sent to the same address: only the one refused takes back what was typed. #}
+{% set input = bo_refused_input(action) %}
+{% if input is not null and (input.role_id ?? '') != (role.id ?? '') %}{% set input = null %}{% endif %}
+{% if input is not null %}
+    {% set title = input.title ?? title %}
+    {% set granted = input.permissions ?? [] %}
+{% endif %}
 <form method="post" action="{{ action }}" data-testid="{{ testid }}-form">
     <input type="hidden" name="_token" value="{{ assignToken() }}">
     <input type="hidden" name="edit_language_id" value="{{ edit_language_id }}">
@@ -26,7 +33,7 @@
                 {% if role %}
                     <input type="text" id="{{ testid }}-code" class="form-control" value="{{ role.code }}" readonly>
                 {% else %}
-                    <input type="text" id="{{ testid }}-code" name="code" class="form-control" required maxlength="100" pattern="[a-z0-9][a-z0-9_.\-]*">
+                    <input type="text" id="{{ testid }}-code" name="code" class="form-control" value="{{ input.code ?? '' }}" required maxlength="100" pattern="[a-z0-9][a-z0-9_.\-]*">
                     <div class="form-text">{{ 'Lowercase letters, digits, dots, dashes and underscores. It cannot change once the role exists.'|trans }}</div>
                 {% endif %}
             </div>

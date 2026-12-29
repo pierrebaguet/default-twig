@@ -330,7 +330,7 @@ final class CompanyBackOfficeTest extends WebIntegrationTestCase
         self::assertSame('week', $link->getPeriod());
 
         $this->client->request('POST', self::LIST_URL.'/'.$company->getId().'/buyers/'.$admin->getId().'/update', ['_token' => $token, 'role_code' => 'buyer']);
-        $this->client->followRedirect();
+        self::assertSame(422, $this->client->getResponse()->getStatusCode());
         self::assertStringContainsString('left without an administrator', (string) $this->client->getResponse()->getContent());
         self::assertSame('company_admin', CompanyCustomerQuery::create()->filterByCustomerId($admin->getId())->findOne()?->getCompanyRole()->getCode(), 'The last administrator keeps the role.');
 
@@ -617,6 +617,42 @@ final class CompanyBackOfficeTest extends WebIntegrationTestCase
         $this->injector->setAdmin($viewer);
         $crawler = $this->client->request('GET', '/admin/order/update/'.$withCompany->getId());
         self::assertCount(0, $crawler->filter('[data-testid="order-company-card"]'), 'The right on the orders does not open the company.');
+    }
+
+    public function testARefusedBuyerRowComesBackAsItWasTyped(): void
+    {
+        $company = $this->company('Typed Co');
+        $this->buyer($company, 'company_admin');
+        $buyer = $this->buyer($company, 'buyer');
+
+        $this->client->request('POST', self::LIST_URL.'/'.$company->getId().'/buyers/'.$buyer->getId().'/update', ['_token' => $this->sessionToken(), 'role_code' => 'approver', 'order_limit' => '1OO', 'period_limit' => '900', 'period' => 'week', 'approval_always' => '1']);
+
+        self::assertSame(422, $this->client->getResponse()->getStatusCode());
+        $shown = $this->client->getCrawler()->filter('#buyer-update-'.$buyer->getId())->form()->getPhpValues();
+        self::assertSame(['approver', '1OO', '900', 'week', '1'], [$shown['role_code'], $shown['order_limit'], $shown['period_limit'], $shown['period'], $shown['approval_always']]);
+        self::assertSame('buyer', CompanyCustomerQuery::create()->filterByCustomerId($buyer->getId())->findOne()?->getCompanyRole()->getCode());
+    }
+
+    public function testARefusedRoleComesBackAsItWasTyped(): void
+    {
+        $company = $this->company('Typed Role Co');
+        $other = $this->roleOf('hands', $company);
+        $token = $this->sessionToken();
+        $typed = ['_token' => $token, 'code' => 'buyer', 'title' => 'Typed role', 'permissions' => ['order.place']];
+
+        $this->client->request('POST', self::ROLES_URL.'/save', $typed);
+        self::assertSame(422, $this->client->getResponse()->getStatusCode());
+        $shown = $this->client->getCrawler()->filter('[data-testid="company-role-form"]')->form()->getPhpValues();
+        self::assertSame(['buyer', 'Typed role', ['order.place']], [$shown['code'], $shown['title'], $shown['permissions']]);
+
+        $this->client->request('POST', self::LIST_URL.'/'.$company->getId().'/roles/save', $typed);
+        self::assertSame(422, $this->client->getResponse()->getStatusCode());
+        $page = $this->client->getCrawler();
+        self::assertCount(1, $page->filter('[data-testid="company-role-new"][open]'));
+        $shown = $page->filter('[data-testid="company-role-new-form"]')->form()->getPhpValues();
+        self::assertSame(['buyer', 'Typed role', ['order.place']], [$shown['code'], $shown['title'], $shown['permissions']]);
+        self::assertCount(0, $page->filter('[data-testid="company-role-'.$other->getId().'"][open]'), 'The other roles are left alone.');
+        self::assertNotSame('Typed role', $page->filter('[data-testid="company-role-'.$other->getId().'-form"] input[name="title"]')->attr('value'));
     }
 
     public function testASharedRoleIsCreatedEditedAndDeletedAndTheInstalledOnesAreReadOnly(): void

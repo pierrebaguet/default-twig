@@ -101,8 +101,11 @@ final class CompanyRoleController
     public function save(Request $request): Response
     {
         $roleId = CompanyInput::id($request->request->get('role_id'));
+        $screen = null === $roleId
+            ? $this->urls->generate('admin.configuration.company-roles.new')
+            : $this->urls->generate('admin.configuration.company-roles.edit', ['role_id' => $roleId]);
 
-        return $this->gate->run($request, null === $roleId ? AccessManager::CREATE : AccessManager::UPDATE, self::ROLE_LABEL, $this->urls->generate(self::LIST_ROUTE), $roleId, 'Role saved.', function () use ($request, $roleId): array {
+        return $this->gate->run($request, null === $roleId ? AccessManager::CREATE : AccessManager::UPDATE, self::ROLE_LABEL, $screen, $roleId, 'Role saved.', function () use ($request, $roleId): array {
             $locale = $this->editLocale->resolveLocale((int) $request->request->get('edit_language_id', 0));
             $title = (string) $request->request->get('title', '');
             $permissions = array_values(array_filter((array) $request->request->all('permissions'), '\is_string'));
@@ -122,7 +125,7 @@ final class CompanyRoleController
                 \sprintf('Role %s saved', (string) $role->getCode()),
                 $this->urls->generate('admin.configuration.company-roles.edit', ['role_id' => $role->getId()]),
             ];
-        });
+        }, keepInput: true);
     }
 
     #[Route('/delete', name: 'delete', methods: ['POST'])]
