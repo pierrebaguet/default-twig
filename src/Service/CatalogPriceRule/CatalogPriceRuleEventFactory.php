@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace BackOfficeDefaultTwigBundle\Service\CatalogPriceRule;
 
 use BackOfficeDefaultTwigBundle\Service\CustomerGroup\PostedCustomerGroupIds;
+use BackOfficeDefaultTwigBundle\Form\ReadableDate;
 use Symfony\Component\HttpFoundation\Request;
 use Thelia\Core\Event\CatalogPriceRule\CatalogPriceRuleCreateEvent;
 use Thelia\Core\Event\CatalogPriceRule\CatalogPriceRuleUpdateEvent;
@@ -130,15 +131,7 @@ final readonly class CatalogPriceRuleEventFactory
     {
         $string = $this->stringOrNull($value);
 
-        if (null === $string) {
-            return null;
-        }
-
-        try {
-            return new \DateTimeImmutable($string);
-        } catch (\Exception) {
-            return null;
-        }
+        return null === $string ? null : ReadableDate::read($string);
     }
 
     private function stringOrNull(mixed $value): ?string

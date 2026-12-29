@@ -31,23 +31,31 @@ final class ReadableDate
         return new Callback(static function (mixed $value, ExecutionContextInterface $context) use ($translator): void {
             $typed = trim((string) $value);
 
-            if ('' !== $typed && !self::isReadable($typed)) {
+            if ('' !== $typed && null === self::read($typed)) {
                 $context->addViolation($translator->trans(self::MESSAGE));
             }
         });
     }
 
-    private static function isReadable(string $typed): bool
+    /**
+     * The date typed, null when it is not written as the message asks: "05/01/2027" is the fifth
+     * of January for some and the first of May for PHP, it is never guessed.
+     */
+    public static function read(string $typed): ?\DateTimeImmutable
     {
+        if (1 !== preg_match('/^\d{4}-\d{1,2}-\d{1,2}(?:(?:T|\s+)\d{1,2}:\d{2}(?::\d{2})?)?$/D', $typed)) {
+            return null;
+        }
+
         try {
-            new \DateTimeImmutable($typed);
+            $date = new \DateTimeImmutable($typed);
         } catch (\Exception) {
-            return false;
+            return null;
         }
 
         // 31 February is read as a day of March, with a warning.
         $errors = \DateTimeImmutable::getLastErrors();
 
-        return false === $errors || 0 === $errors['warning_count'] + $errors['error_count'];
+        return false === $errors || 0 === $errors['warning_count'] + $errors['error_count'] ? $date : null;
     }
 }

@@ -24,8 +24,10 @@ use Thelia\Model\ConfigQuery;
 use Thelia\Model\Currency;
 use Thelia\Model\CurrencyQuery;
 use Thelia\Model\Map\CatalogPriceRuleTableMap;
+use Thelia\Model\Map\SaleTableMap;
 use Thelia\Model\PriceList;
 use Thelia\Model\ProductQuery;
+use Thelia\Model\SaleQuery;
 use Thelia\Test\FixtureFactory;
 use Thelia\Test\WebIntegrationTestCase;
 use Thelia\Tests\Support\BackOffice\AdminSessionInjector;
@@ -159,11 +161,36 @@ final class RefusedSubmissionBackOfficeTest extends WebIntegrationTestCase
         $this->client->submit($form, ['thelia_catalog_price_rule_creation[title]' => 'Dated rule']);
         $edit = (string) $this->client->getResponse()->headers->get('Location');
 
-        foreach (['31/12/2031', '2031-02-31'] as $typed) {
+        // 05/01 is a day PHP reads month first: refused as well, never read as the first of May.
+        foreach (['31/12/2031', '05/01/2031', '05/01/2031 08:00', '2031-02-31', 'tomorrow'] as $typed) {
             $page = $this->submit($edit, '[data-testid="catalog-price-rule-edit-form"]', ['thelia_catalog_price_rule[start_date]' => $typed]);
 
             self::assertStringContainsString('cannot be read', $page->filter('[data-testid="bo-flash-danger"]')->text(), $typed);
             self::assertSame($typed, $page->filter('input[name="thelia_catalog_price_rule[start_date]"]')->attr('value'));
+        }
+    }
+
+    public function testADateOfASaleWrittenDayFirstIsRefusedAndNothingIsSaved(): void
+    {
+        $sale = (new FixtureFactory($this->getPropelConnection()))->sale(['startDate' => new \DateTime('2031-03-01 00:00:00')]);
+        $form = $this->client->request('GET', '/admin/sale/update/'.$sale->getId())->filter('[data-testid="sale-edit-form"]')->form();
+        $this->client->submit($form, ['thelia_sale[start_date]' => '05/01/2031']);
+
+        SaleTableMap::clearInstancePool();
+        self::assertSame('2031-03-01', SaleQuery::create()->findPk($sale->getId())?->getStartDate('Y-m-d'));
+        self::assertStringContainsString('cannot be read', $this->client->followRedirect()->filter('[data-testid="bo-flash-danger"]')->text());
+    }
+
+    public function testADateWrittenAsTheFieldAsksIsSavedOnThatDay(): void
+    {
+        $rule = (new FixtureFactory($this->getPropelConnection()))->catalogPriceRule(['title' => 'Dated rule']);
+
+        foreach (['2031-01-05' => '2031-01-05 00:00:00', '2031-01-05 08:00' => '2031-01-05 08:00:00', '2031-01-05T08:00:30' => '2031-01-05 08:00:30'] as $typed => $stored) {
+            $form = $this->client->request('GET', '/admin/catalog-price-rule/update/'.$rule->getId())->filter('[data-testid="catalog-price-rule-edit-form"]')->form();
+            $this->client->submit($form, ['thelia_catalog_price_rule[start_date]' => $typed, 'thelia_catalog_price_rule[percentage_value]' => '10']);
+            self::assertResponseRedirects();
+            CatalogPriceRuleTableMap::clearInstancePool();
+            self::assertSame($stored, CatalogPriceRuleQuery::create()->findPk($rule->getId())?->getStartDate('Y-m-d H:i:s'), $typed);
         }
     }
 
