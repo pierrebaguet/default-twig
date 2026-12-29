@@ -24,6 +24,7 @@ use BackOfficeDefaultTwigBundle\Service\Purchasing\MarginScreens;
 use BackOfficeDefaultTwigBundle\Service\Purchasing\PurchasingSupport;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Translation\IdentityTranslator;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -36,6 +37,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 final readonly class NavigationBuilder
 {
+    private const ORDERS_SAID = '{0} No orders|{1} One order|]1,Inf[ %count% orders';
+
     public const SECTIONS = ['home', 'order', 'customer', 'catalog', 'purchasing', 'pricing', 'content', 'reports', 'tools', 'modules', 'configuration'];
 
     public const EXTENSIONS_HOOK = 'main.in-top-menu-items';
@@ -521,7 +524,12 @@ final readonly class NavigationBuilder
 
     private function ordersSaid(int $count): string
     {
-        return $this->translator->trans('{0} No orders|{1} One order|]1,Inf[ %count% orders', ['%count%' => $count]);
+        $said = $this->translator->trans(self::ORDERS_SAID, ['%count%' => $count]);
+
+        // A catalogue without the key hands the rule back unread: it is read here, in English.
+        return strtr(self::ORDERS_SAID, ['%count%' => (string) $count]) === $said
+            ? (new IdentityTranslator())->trans(self::ORDERS_SAID, ['%count%' => $count], null, 'en')
+            : $said;
     }
 
     private function granted(string $resource): bool

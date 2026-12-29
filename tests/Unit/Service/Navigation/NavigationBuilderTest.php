@@ -254,6 +254,27 @@ final class NavigationBuilderTest extends TestCase
         self::assertSame('bo-nav-order-count-paid', $order->entries[1]->badge?->testId);
     }
 
+    public function testTheOrderCountersAreSaidEvenByACatalogueWithoutTheirPluralRule(): void
+    {
+        // What the translator of the core answers for a missing key: the id, its parameters replaced.
+        $missing = new class implements TranslatorInterface {
+            public function trans(string $id, array $parameters = [], ?string $domain = null, ?string $locale = null): string
+            {
+                return strtr($id, array_map(strval(...), $parameters));
+            }
+
+            public function getLocale(): string
+            {
+                return 'it_IT';
+            }
+        };
+
+        $order = $this->section($this->build(granted: ['admin.order'], translator: $missing), 'order');
+
+        self::assertSame('65 orders', $order->entries[0]->badge?->spokenText);
+        self::assertSame('8 orders', $order->entries[1]->badge?->spokenText);
+    }
+
     public function testAColourThatIsNotAHexColourNeverReachesTheStyleAttribute(): void
     {
         $groups = $this->build(granted: ['admin.order'], statuses: [['id' => 9, 'code' => 'odd', 'title' => 'Odd', 'color' => 'red;"onmouseover="x', 'count' => 1]]);
@@ -297,6 +318,7 @@ final class NavigationBuilderTest extends TestCase
         bool $purchasingAvailable = true,
         bool $hasSuppliers = false,
         bool $hasReplenishment = true,
+        ?TranslatorInterface $translator = null,
     ): array {
         $authorization = new class($granted) implements AuthorizationCheckerInterface {
             /** @param list<string> $granted */
@@ -310,7 +332,7 @@ final class NavigationBuilderTest extends TestCase
             }
         };
 
-        $translator = new class implements TranslatorInterface {
+        $translator ??= new class implements TranslatorInterface {
             public function trans(string $id, array $parameters = [], ?string $domain = null, ?string $locale = null): string
             {
                 return isset($parameters['%count%']) ? $id.'#'.$parameters['%count%'] : $id;
