@@ -110,6 +110,21 @@ final class BoundsCacheTest extends IntegrationTestCase
         self::assertSame($everything, $this->orders($this->cache)->getAmountBounds()['max']);
     }
 
+    public function testAnAdministratorRestrictedToASaleUnitDoesNotReadTheSpendingBoundsOfAnother(): void
+    {
+        $customer = $this->factory->customer($this->factory->customerTitle());
+        for ($i = 0; $i < 30; ++$i) {
+            $this->factory->order($customer, ['statusCode' => OrderStatus::CODE_PAID, 'postage' => '9000000']);
+        }
+
+        $everything = $this->customers($this->cache);
+        $orderAccess = new OrderAccess($this->scopeLimitedTo([0]));
+        $restricted = new CustomerRepository(new OrderRepository($orderAccess, $this->cache), $orderAccess, new PortfolioAccess(new PortfolioResolver()));
+
+        self::assertLessThan($everything->getTotalSpentBounds()['max'], $restricted->getTotalSpentBounds()['max']);
+        self::assertLessThan($everything->getOrderCountBounds()['max'], $restricted->getOrderCountBounds()['max']);
+    }
+
     public function testTheMemoisedBoundsAreForgottenWithTheRequest(): void
     {
         $memoised = [
