@@ -20,6 +20,7 @@ use BackOfficeDefaultTwigBundle\Service\I18n\CountryStateProvider;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Action\OrderReturn as OrderReturnAction;
 use Thelia\Domain\OrderReturn\OrderReturnStateMachine;
+use Thelia\Domain\OrderReturn\Service\OrderReturnComposer;
 use Thelia\Domain\OrderReturn\Service\RefundAmountCalculator;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\OrderReturn;
@@ -60,6 +61,7 @@ final readonly class OrderReturnDetailPresenter
         private OrderReturnRepository $returns,
         private OrderReturnStateMachine $stateMachine,
         private RefundAmountCalculator $refundCalculator,
+        private OrderReturnComposer $composer,
         private TranslatorInterface $translator,
         private OrderReturnResolutionLabels $resolutionLabels,
         private CountryStateProvider $countries,
@@ -86,8 +88,8 @@ final readonly class OrderReturnDetailPresenter
             'lines' => $this->presentLines($orderReturn),
             'reason_title' => $this->reasonTitle($orderReturn, $locale),
             'actions' => $this->buildActions($currentCode, $locale),
-            'computed_refund' => $this->refundCalculator->compute($orderReturn),
-            'received_refund' => $this->refundCalculator->compute($orderReturn, true),
+            'computed_refund' => $this->composer->refundOf($orderReturn),
+            'received_refund' => $this->composer->refundOf($orderReturn, true),
             'resolution_label' => $this->resolutionLabels->label((string) $orderReturn->getExpectedResolution()),
             'wished_exchange' => $this->resolutionLabels->wishedExchange($orderReturn),
             'customer_flag_html' => $this->customerFlag($orderReturn, $locale),
