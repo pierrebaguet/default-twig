@@ -482,8 +482,7 @@ final readonly class CombinationsTabContextBuilder
         return match ($policy) {
             OutOfStockPolicy::Refuse->value => 'Refuse the sale',
             OutOfStockPolicy::Limited->value => 'Sell up to a limit (preorder)',
-            // The value of OutOfStockPolicy::OrderFromSupplier, written as a number for a core that does not have it yet.
-            3 => 'Sell and order from the supplier',
+            OutOfStockPolicy::OrderFromSupplier->value => 'Sell and order from the supplier',
             default => 'Keep selling',
         };
     }

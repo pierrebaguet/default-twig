@@ -46,6 +46,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Thelia\Domain\Catalog\Stock\OutOfStockPolicy;
 use Thelia\Action\Image as ImageAction;
 use Thelia\Core\Event\FeatureProduct\FeatureProductDeleteEvent;
 use Thelia\Core\Event\FeatureProduct\FeatureProductUpdateEvent;
@@ -114,8 +115,6 @@ final class ProductAdvancedController
     private const PSE_THUMBNAIL_WIDTH = 200;
     private const PSE_THUMBNAIL_HEIGHT = 200;
     private const ASSOCIATION_SEARCH_LIMIT = 20;
-    /** The value of OutOfStockPolicy::OrderFromSupplier, written as a number for a core that does not have it yet. */
-    private const ORDER_FROM_SUPPLIER_POLICY = 3;
 
     public function __construct(
         private readonly AdminFormAction $action,
@@ -1639,13 +1638,13 @@ final class ProductAdvancedController
      */
     private static function mayBeOrderedFromSupplier(mixed $askedPolicy, int $pseId): bool
     {
-        if (!\is_scalar($askedPolicy) || self::ORDER_FROM_SUPPLIER_POLICY !== (int) $askedPolicy) {
+        if (!\is_scalar($askedPolicy) || OutOfStockPolicy::OrderFromSupplier->value !== (int) $askedPolicy) {
             return true;
         }
 
         $stored = ProductSaleElementsQuery::create()->filterById($pseId)->select('OutOfStockPolicy')->findOne();
 
-        return self::ORDER_FROM_SUPPLIER_POLICY === (int) $stored
+        return OutOfStockPolicy::OrderFromSupplier->value === (int) $stored
             || null !== (new OrderingSupplierResolver())->forSaleElement($pseId);
     }
 

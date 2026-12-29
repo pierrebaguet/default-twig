@@ -301,13 +301,6 @@ final readonly class OrderDetailContextBuilder
      */
     private function paymentParts(Order $order, string $locale): array
     {
-        // The table belongs to a core that ships split payments: an older core has none.
-        if (!class_exists(OrderPaymentPartQuery::class)) {
-            return [];
-        }
-
-        // TODO remove once thelia/core 3.3 is required: the class does not exist in the core the CI installs.
-        // @phpstan-ignore class.notFound
         $parts = OrderPaymentPartQuery::create()
             ->filterByOrderId($order->getId())
             ->orderByPosition()
