@@ -575,6 +575,48 @@ final class OrderReturnBackOfficeTest extends WebIntegrationTestCase
         self::assertSame('0.01', $received->attr('step'));
     }
 
+    public function testAReturnOpensOnTheLinesGivenAQuantityOnly(): void
+    {
+        $this->loginFullAdmin();
+        [$order, $returned, $kept] = $this->orderOfTwoReturnableLines();
+
+        $this->client->request('POST', '/admin/order/'.$order->getId().'/return/open', [
+            '_token' => $this->tokenOf('/admin/order/update/'.$order->getId()),
+            'quantity' => [(string) $returned->getId() => '1', (string) $kept->getId() => '0'],
+        ]);
+        self::assertSame(302, $this->client->getResponse()->getStatusCode());
+
+        $return = OrderReturnQuery::create()->filterByOrderId((int) $order->getId())->findOne($this->getPropelConnection());
+        self::assertNotNull($return, 'The line left at zero does not refuse the return.');
+        self::assertCount(1, $return->getOrderReturnLines());
+        self::assertSame((int) $returned->getId(), (int) $return->getOrderReturnLines()->getFirst()->getOrderProductId());
+    }
+
+    public function testAReturnWithEveryLineAtZeroIsNotOpened(): void
+    {
+        $this->loginFullAdmin();
+        [$order, $first, $second] = $this->orderOfTwoReturnableLines();
+
+        $this->client->request('POST', '/admin/order/'.$order->getId().'/return/open', [
+            '_token' => $this->tokenOf('/admin/order/update/'.$order->getId()),
+            'quantity' => [(string) $first->getId() => '0', (string) $second->getId() => '0'],
+        ]);
+
+        self::assertNull(OrderReturnQuery::create()->filterByOrderId((int) $order->getId())->findOne($this->getPropelConnection()));
+    }
+
+    /**
+     * @return array{Order, OrderProduct, OrderProduct}
+     */
+    private function orderOfTwoReturnableLines(): array
+    {
+        $product = $this->factory->product($this->factory->category(), $this->factory->taxRule(), $this->factory->currency());
+        $pse = $this->factory->productSaleElement($product, ['quantity' => 10]);
+        $order = $this->factory->order($this->factory->customer($this->factory->customerTitle()), ['statusCode' => OrderStatus::CODE_PAID]);
+
+        return [$order, $this->orderProduct($order, $pse, 2.0, 'Returned'), $this->orderProduct($order, $pse, 2.0, 'Kept')];
+    }
+
     public function testAReturnOfALineSoldByThePieceKeepsAWholeStep(): void
     {
         $this->loginFullAdmin();
