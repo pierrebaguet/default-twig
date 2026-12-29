@@ -80,7 +80,7 @@ final readonly class CombinationsTabContextBuilder
         $currency = $this->resolveCurrency($currencyId);
         $rows = [];
         $hasCombinations = false;
-        $taxed = $this->taxedPriceOf($product);
+        $taxed = $this->taxedPriceOf($product, $currency);
         $combinations = $this->displayOrder->of($product);
         // The combination of a bundle holds no stock of its own: the stock of its components decides, so no figure is shown.
         $isBundle = BundleCore::present() && 1 === (int) $product->getIsBundle();
@@ -187,14 +187,14 @@ final readonly class CombinationsTabContextBuilder
      *
      * @return \Closure(float|string|null): ?float
      */
-    private function taxedPriceOf(Product $product): \Closure
+    private function taxedPriceOf(Product $product, Currency $currency): \Closure
     {
         $taxRule = TaxRuleQuery::create()->findPk((int) $product->getTaxRuleId());
         $country = CountryQuery::create()->findOneByByDefault(1);
         $calculator = null;
         if ($taxRule !== null && $country !== null) {
             try {
-                $calculator = (new Calculator())->loadTaxRule($taxRule, $country, $product);
+                $calculator = (new Calculator())->inCurrency($currency)->loadTaxRule($taxRule, $country, $product);
             } catch (PropelException $databaseFailure) {
                 throw $databaseFailure;
             } catch (\Throwable) {

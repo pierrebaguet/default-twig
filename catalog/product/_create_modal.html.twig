@@ -50,7 +50,7 @@
                         </div>
                         <div class="col-md-4 mb-3">
                             {{ form_label(create_form.currency) }}
-                            <select name="{{ create_form.currency.vars.full_name }}" class="form-select">
+                            <select name="{{ create_form.currency.vars.full_name }}" class="form-select" data-bo-price-preview-target="currency">
                                 {% for c in available_currencies %}
                                     <option value="{{ c.id }}" {% if create_form.currency.vars.value ? c.id == create_form.currency.vars.value : c.default %}selected{% endif %}>{{ c.name }}</option>
                                 {% endfor %}

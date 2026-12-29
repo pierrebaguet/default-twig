@@ -7,7 +7,7 @@ import { Controller } from '@hotwired/stimulus';
  * already exists for iso compatibility with the Smarty modal.
  */
 export default class extends Controller {
-    static targets = ['price', 'taxRule', 'output'];
+    static targets = ['price', 'taxRule', 'currency', 'output'];
 
     static values = {
         url: String,
@@ -24,6 +24,9 @@ export default class extends Controller {
         if (this.hasTaxRuleTarget) {
             this.taxRuleTarget.addEventListener('change', this.boundUpdate);
         }
+        if (this.hasCurrencyTarget) {
+            this.currencyTarget.addEventListener('change', this.boundUpdate);
+        }
         this.scheduleUpdate();
     }
 
@@ -33,6 +36,9 @@ export default class extends Controller {
         }
         if (this.hasTaxRuleTarget) {
             this.taxRuleTarget.removeEventListener('change', this.boundUpdate);
+        }
+        if (this.hasCurrencyTarget) {
+            this.currencyTarget.removeEventListener('change', this.boundUpdate);
         }
         if (this.debounce !== null) {
             window.clearTimeout(this.debounce);
@@ -62,6 +68,9 @@ export default class extends Controller {
         url.searchParams.set('price', String(price));
         url.searchParams.set('tax_rule_id', String(taxRuleId));
         url.searchParams.set('action', 'untaxed_to_taxed');
+        if (this.hasCurrencyTarget) {
+            url.searchParams.set('currency_id', this.currencyTarget.value);
+        }
 
         fetch(url.toString(), { credentials: 'same-origin', headers: { Accept: 'application/json' } })
             .then((response) => (response.ok ? response.json() : null))

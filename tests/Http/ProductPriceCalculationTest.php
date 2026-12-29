@@ -152,9 +152,34 @@ final class ProductPriceCalculationTest extends WebIntegrationTestCase
         self::assertStringContainsString('12.50', $crawler->filter(\sprintf('[data-testid="combinations-reference-line-%d"]', $combination->getId()))->text());
     }
 
-    private function converted(float $price, string $action, ?Product $product): float
+    public function testAFixedAmountOfTaxFollowsTheCurrencyThePriceIsTypedIn(): void
+    {
+        $currency = $this->factory->currency(['code' => 'ZZD', 'symbol' => 'Z', 'rate' => 2.0]);
+
+        self::assertSame(25.0, $this->converted(20.0, 'untaxed_to_taxed', $this->product, $currency));
+        self::assertSame(20.0, $this->converted(25.0, 'taxed_to_untaxed', $this->product, $currency));
+
+        $combination = ProductSaleElementsQuery::create()->filterByProductId($this->product->getId())->findOne($this->getPropelConnection());
+        self::assertNotNull($combination);
+        $combination->setQuantityDecimals(2)->setUnitQuantity('1')->setReferenceUnitQuantity('1')->setUnitCode('kg')->save($this->getPropelConnection());
+        $price = (float) $combination->getPricesByCurrency($currency)->getPrice();
+
+        $crawler = $this->client->request('GET', '/admin/products/combinations/tab?product_id='.$this->product->getId().'&currency_id='.$currency->getId());
+
+        self::assertSame((string) $currency->getId(), $crawler->filter('form[data-testid="combinations-form"]')->attr('data-bo-pse-price-with-tax-currency-id-value'));
+        self::assertSame($price + 5.0, (float) $crawler->filter('[data-bo-pse-price-with-tax-target~="priceIncl"]')->attr('value'));
+        self::assertStringContainsString(number_format($price + 5.0, 2), $crawler->filter(\sprintf('[data-testid="combinations-reference-line-%d"]', $combination->getId()))->text());
+
+        $crawler = $this->client->request('GET', '/admin/products/effective-prices/panel?product_id='.$this->product->getId().'&effective_visitor=1&currency_id='.$currency->getId());
+        self::assertStringContainsString(number_format($price + 5.0, 2), $crawler->filter('[data-testid="effective-prices-price-'.$combination->getId().'"]')->text());
+    }
+
+    private function converted(float $price, string $action, ?Product $product, ?Currency $currency = null): float
     {
         $query = ['price' => $price, 'tax_rule_id' => $this->taxRule->getId(), 'action' => $action];
+        if ($currency !== null) {
+            $query['currency_id'] = $currency->getId();
+        }
         if ($product !== null) {
             $query['product_id'] = $product->getId();
         }

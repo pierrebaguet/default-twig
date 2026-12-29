@@ -77,7 +77,8 @@
                       data-bo-unsaved-changes-target="form"
                       data-controller="bo-pse-price-with-tax bo-combination-default"
                       data-bo-pse-price-with-tax-calc-url-value="{{ path('admin.product.calculate-price') }}"
-                      data-bo-pse-price-with-tax-product-id-value="{{ product.id }}">
+                      data-bo-pse-price-with-tax-product-id-value="{{ product.id }}"
+                      data-bo-pse-price-with-tax-currency-id-value="{{ currency.id }}">
                     {# Enter in a field submits through the form's first button: this one saves the grid, not a panel's "apply to every combination". Hidden: out of the tab order and of the accessibility tree, yet still the form's default button. #}
                     <button type="submit" hidden></button>
                     <input type="hidden" name="_token" value="{{ assignToken() }}">

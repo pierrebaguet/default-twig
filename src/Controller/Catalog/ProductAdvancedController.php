@@ -360,7 +360,9 @@ final class ProductAdvancedController
             return new JsonResponse(['error' => 'No tax rule or no default country'], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        $calculator = new \Thelia\Domain\Taxation\TaxEngine\Calculator();
+        // A tax of a fixed amount follows the currency the price is typed in, as in the shop.
+        $calculator = (new \Thelia\Domain\Taxation\TaxEngine\Calculator())
+            ->inCurrency(CurrencyQuery::create()->findPk((int) $request->query->get('currency_id', 0)));
         try {
             $product !== null
                 ? $calculator->loadTaxRule($taxRule, $country, $product)
@@ -447,15 +449,16 @@ final class ProductAdvancedController
         $price = (float) $query->get('price', 0);
         // A tax whose amount is a feature of the product needs it; the rule is the one sent, not the stored one.
         $product = ProductQuery::create()->findPk((int) $query->get('product_id', 0));
+        $currency = CurrencyQuery::create()->findPk((int) $query->get('currency_id', 0));
         $referencePrice = $rule !== null && $price > 0
-            ? $this->referenceUnitPrices->compute($this->taxedPrice($price, (int) $query->get('tax_rule_id', 0), $product), $rule)
+            ? $this->referenceUnitPrices->compute($this->taxedPrice($price, (int) $query->get('tax_rule_id', 0), $product, $currency), $rule)
             : null;
 
         if ($referencePrice === null) {
             return new JsonResponse(['result' => null, 'formatted' => null, 'line' => null]);
         }
 
-        $currencyCode = CurrencyQuery::create()->findPk((int) $query->get('currency_id', 0))?->getCode();
+        $currencyCode = $currency?->getCode();
 
         return new JsonResponse([
             'result' => $referencePrice->price,
@@ -472,8 +475,9 @@ final class ProductAdvancedController
      *
      * @return list<array<string, mixed>>
      */
-    private function withReferenceLines(Product $product, array $rows, string $locale, ?string $currencyCode): array
+    private function withReferenceLines(Product $product, array $rows, string $locale, int $currencyId): array
     {
+        $currency = CurrencyQuery::create()->findPk($currencyId);
         $ids = array_map(static fn (array $row): int => (int) $row['id'], $rows);
         $saleElements = [];
         foreach ([] === $ids ? [] : ProductSaleElementsQuery::create()->filterById($ids, Criteria::IN)->find() as $saleElement) {
@@ -494,9 +498,9 @@ final class ProductAdvancedController
                 continue;
             }
 
-            $referencePrice = $this->referenceUnitPrices->compute($this->taxedPrice($price, (int) $product->getTaxRuleId(), $product), $rule);
+            $referencePrice = $this->referenceUnitPrices->compute($this->taxedPrice($price, (int) $product->getTaxRuleId(), $product, $currency), $rule);
             if (null !== $referencePrice) {
-                $rows[$index]['reference_line'] = $this->referencePriceLines->write($rule, $referencePrice, $locale, $currencyCode, $onSale);
+                $rows[$index]['reference_line'] = $this->referencePriceLines->write($rule, $referencePrice, $locale, $currency?->getCode(), $onSale);
             }
         }
 
@@ -507,7 +511,7 @@ final class ProductAdvancedController
      * The price as the shop shows it, taxed in the default country with the features of the
      * product, as the price with taxes of the grid; untaxed when the rule cannot be applied.
      */
-    private function taxedPrice(float $price, int $taxRuleId, ?Product $product): float
+    private function taxedPrice(float $price, int $taxRuleId, ?Product $product, ?\Thelia\Model\Currency $currency): float
     {
         $taxRule = \Thelia\Model\TaxRuleQuery::create()->findPk($taxRuleId);
         $country = \Thelia\Model\CountryQuery::create()->findOneByByDefault(1);
@@ -515,7 +519,7 @@ final class ProductAdvancedController
             return $price;
         }
 
-        $calculator = new \Thelia\Domain\Taxation\TaxEngine\Calculator();
+        $calculator = (new \Thelia\Domain\Taxation\TaxEngine\Calculator())->inCurrency($currency);
         try {
             $product !== null
                 ? $calculator->loadTaxRule($taxRule, $country, $product)
@@ -1078,9 +1082,9 @@ final class ProductAdvancedController
 
         $currencyId = (int) ($request->attributes->get('currency_id') ?? $request->query->get('currency_id', 0));
         $context = $this->combinationsTabContextBuilder->build($product, $currencyId > 0 ? $currencyId : null, $request->getLocale());
-        $context['pse_rows'] = $this->withReferenceLines($product, $context['pse_rows'], $request->getLocale(), $context['currency']['code']);
+        $context['pse_rows'] = $this->withReferenceLines($product, $context['pse_rows'], $request->getLocale(), $context['currency']['id']);
         if (null !== $context['default_pse']) {
-            $context['default_pse'] = $this->withReferenceLines($product, [$context['default_pse']], $request->getLocale(), $context['currency']['code'])[0];
+            $context['default_pse'] = $this->withReferenceLines($product, [$context['default_pse']], $request->getLocale(), $context['currency']['id'])[0];
         }
 
         // The tab is a sub-request: the sale unit picked on the product sheet is in the
