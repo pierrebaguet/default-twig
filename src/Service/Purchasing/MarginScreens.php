@@ -50,6 +50,8 @@ final readonly class MarginScreens
 
     public const ROUTE = 'admin.reports.margin';
 
+    private const ROWS_PER_PAGE = 25;
+
     private const EXPORT_REFS = [
         'product' => 'thelia.export.margin_by_product',
         'category' => 'thelia.export.margin_by_category',
@@ -101,18 +103,28 @@ final readonly class MarginScreens
     }
 
     /**
+     * The rows are those of the page, the total the one of the whole period.
+     *
      * @return array<string, mixed>
      */
-    public function report(DateRange $range, string $grouping, string $locale): array
+    public function report(DateRange $range, string $grouping, string $locale, int $page = 1): array
     {
         $by = MarginGrouping::from($grouping);
         // By position: a core that predates the portfolio scope ignores one argument too many, not an unknown name.
         $rows = (new MarginCalculator())->report($range->from, $range->to, $by, $this->saleUnitScope->allowedSaleUnitIds(), $locale, $this->portfolio->scopeAdminId());
         $kept = ['by' => $grouping];
+        $lastPage = max(1, (int) ceil(\count($rows) / self::ROWS_PER_PAGE));
+        $page = min(max(1, $page), $lastPage);
 
         return [
-            'rows' => $rows,
+            'rows' => \array_slice($rows, ($page - 1) * self::ROWS_PER_PAGE, self::ROWS_PER_PAGE),
             'total' => MarginCalculator::totalOf($rows, $by),
+            'pagination' => [
+                'route' => self::ROUTE,
+                'params' => ReportScreen::periodParameters($range) + $kept,
+                'current' => $page,
+                'last' => $lastPage,
+            ],
             'grouping' => $grouping,
             'range' => $range,
             'currency' => (string) Currency::getDefaultCurrency()->getCode(),

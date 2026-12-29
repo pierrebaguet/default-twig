@@ -1839,6 +1839,7 @@ return [
     'Supplier orders in progress' => 'Supplier orders in progress',
     'Unknown' => 'Unknown',
     'No purchase price or supplier price: the value cannot be computed.' => 'No purchase price or supplier price: the value cannot be computed.',
+    'Margin report pagination' => 'Margin report pagination',
     'Overstock pagination' => 'Overstock pagination',
     'The duration must be between 1 and %maximum% days: %days% days applied.' => 'The duration must be between 1 and %maximum% days: %days% days applied.',
     'This report is about the stock of today, with no period. It lists the articles that cover more days of sales than the coverage duration allowed in the shop settings (180 days by default); an e-mail carries no cost.' => 'This report is about the stock of today, with no period. It lists the articles that cover more days of sales than the coverage duration allowed in the shop settings (180 days by default); an e-mail carries no cost.',

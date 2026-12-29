@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Tests\Http;
 
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
@@ -190,6 +191,35 @@ final class MarginBackOfficeTest extends WebIntegrationTestCase
         $this->as([AdminResources::ORDER => self::ALL, AdminResources::EXPORT => self::ALL]);
         $this->client->request('GET', '/admin/reports/margin');
         self::assertSame(403, $this->client->getResponse()->getStatusCode());
+    }
+
+    public function testTheMarginReportListsAPageOfProductsUnderTheTotalOfThePeriod(): void
+    {
+        $order = $this->orderWithACost();
+        for ($index = 1; $index <= 30; ++$index) {
+            $this->factory->orderProduct($order, ['productRef' => 'MARGIN-PAGED-'.$index, 'price' => '3.000000', 'promoPrice' => '3.000000', 'quantity' => 1.0])
+                ->setUnitCost('1.000000')
+                ->save($this->getPropelConnection());
+        }
+        $this->as([AdminResources::PURCHASE_PRICE => [AccessManager::VIEW]]);
+        $today = (new \DateTimeImmutable())->format('Y-m-d');
+        $url = '/admin/reports/margin?period=custom&from='.$today.'&to='.$today.'&by=product';
+
+        $first = $this->client->request('GET', $url);
+        self::assertCount(25, $first->filter('[data-testid="report-margin-row"]'));
+        $pages = $first->filter('[data-testid="report-pagination"]');
+        self::assertCount(1, $pages);
+        self::assertStringContainsString('by=product', (string) $pages->filter('a[href*="page=2"]')->first()->attr('href'));
+        self::assertStringContainsString('from='.$today, (string) $pages->filter('a[href*="page=2"]')->first()->attr('href'));
+
+        $second = $this->client->request('GET', $url.'&page=2');
+        $references = static fn (Crawler $page): array => $page->filter('[data-testid="report-margin-row"] td:first-child')->each(static fn (Crawler $cell): string => trim($cell->text()));
+        self::assertNotEmpty($references($second));
+        self::assertSame([], array_intersect($references($first), $references($second)));
+        self::assertSame($first->filter('[data-testid="report-margin-total"]')->text(), $second->filter('[data-testid="report-margin-total"]')->text(), 'The total is the one of the period, not of the page.');
+
+        $beyond = $this->client->request('GET', $url.'&page=9999');
+        self::assertGreaterThan(0, $beyond->filter('[data-testid="report-margin-row"]')->count(), 'A page beyond the last shows the last.');
     }
 
     public function testTheMarginReportOfASalesRepresentativeCountsTheirPortfolioOnly(): void

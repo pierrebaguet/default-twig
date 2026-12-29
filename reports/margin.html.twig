@@ -159,6 +159,15 @@
                         </table>
                     </div>
                 </div>
+
+                {{ component('BoPagination', {
+                    route: report.pagination.route,
+                    currentPage: report.pagination.current,
+                    lastPage: report.pagination.last,
+                    routeParams: report.pagination.params,
+                    ariaLabel: 'Margin report pagination'|trans,
+                    testid: 'report-pagination',
+                }) }}
             {% endif %}
         {% endif %}
     </div>

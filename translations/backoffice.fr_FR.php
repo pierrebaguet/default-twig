@@ -5157,6 +5157,7 @@ return [
     'Supplier orders in progress' => 'Commandes fournisseur en cours',
     'Unknown' => 'Inconnue',
     'No purchase price or supplier price: the value cannot be computed.' => 'Ni prix d\'achat ni prix fournisseur : la valeur ne peut pas être calculée.',
+    'Margin report pagination' => 'Pagination du rapport des marges',
     'Overstock pagination' => 'Pagination du surstock',
     'The duration must be between 1 and %maximum% days: %days% days applied.' => 'La durée doit être comprise entre 1 et %maximum% jours : %days% jours appliqués.',
     'This report is about the stock of today, with no period. It lists the articles that cover more days of sales than the coverage duration allowed in the shop settings (180 days by default); an e-mail carries no cost.' => 'Ce rapport porte sur le stock du jour, sans période. Il liste les articles qui couvrent plus de jours de ventes que la durée de couverture autorisée réglée pour la boutique (180 jours par défaut) ; un e-mail ne porte aucun coût.',

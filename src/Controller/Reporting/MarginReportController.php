@@ -53,6 +53,7 @@ final class MarginReportController
             DateRange::fromRequest($request),
             MarginScreens::grouping($request->query->getString('by') ?: null),
             $request->getLocale(),
+            $request->query->getInt('page', 1),
         );
 
         return new Response($this->twig->render(self::TEMPLATE, ['report' => $report]));
