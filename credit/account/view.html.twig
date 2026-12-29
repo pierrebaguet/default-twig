@@ -240,7 +240,7 @@
                             </thead>
                             <tbody>
                                 {% for settlement in settlements %}
-                                    {% include '@BackOfficeDefaultTwig/credit/_settlement_row.html.twig' with { settlement: settlement, can_update: can_update, return_to: 'account' } only %}
+                                    {% include '@BackOfficeDefaultTwig/credit/_settlement_row.html.twig' with { settlement: settlement, can_update: can_update, can_change: not settlement.orderClosed, return_to: 'account' } only %}
                                 {% endfor %}
                             </tbody>
                         </table>

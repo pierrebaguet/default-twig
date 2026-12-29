@@ -430,6 +430,26 @@ final class SettlementBackOfficeTest extends WebIntegrationTestCase
         self::assertCount(1, $crawler->filter('[data-testid="settlement-'.$settlement->getId().'-cancel-open"]'), 'A settlement entered by mistake can still be cancelled.');
     }
 
+    public function testTheAccountOffersNoChangeOfASettlementOfACancelledOrRefundedOrder(): void
+    {
+        foreach ([OrderStatus::CODE_CANCELED, OrderStatus::CODE_REFUNDED] as $code) {
+            [$customer, $order] = $this->customerWithOrder('800');
+            $token = $this->sessionToken($order);
+            $this->client->request('POST', $this->recordUrl($order), ['_token' => $token, 'amount' => '100', 'paid_at' => $this->today(), 'method' => 'Cheque']);
+            $settlement = OrderSettlementQuery::create()->filterByOrderId($order->getId())->findOne();
+            $account = '/admin/customer/'.$customer->getId().'/account';
+            self::assertCount(1, $this->client->request('GET', $account)->filter('[data-testid="settlement-'.$settlement->getId().'-edit-open"]'), 'An open order offers the change.');
+
+            OrderTableMap::clearInstancePool();
+            OrderQuery::create()->findPk($order->getId())->setStatusId((int) OrderStatusQuery::create()->findOneByCode($code)->getId())->save($this->getPropelConnection());
+            OrderTableMap::clearInstancePool();
+
+            $crawler = $this->client->request('GET', $account);
+            self::assertCount(0, $crawler->filter('[data-testid="settlement-'.$settlement->getId().'-edit-open"]'), 'The core refuses the change on this order: '.$code);
+            self::assertCount(1, $crawler->filter('[data-testid="settlement-'.$settlement->getId().'-cancel-open"]'), 'A settlement entered by mistake can still be cancelled: '.$code);
+        }
+    }
+
     public function testTheAmountProposedInACurrencyWithThreeDecimalsSettlesTheOrder(): void
     {
         [$customer, $order] = $this->customerWithOrder('100');

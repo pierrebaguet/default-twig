@@ -19,6 +19,7 @@ use Thelia\Model\AdminQuery;
 use Thelia\Model\OrderQuery;
 use Thelia\Model\OrderSettlement;
 use Thelia\Model\OrderSettlementQuery;
+use Thelia\Model\OrderStatusQuery;
 
 /**
  * The settlements entered on the orders, read for the screens: the history of a customer a page at a
@@ -72,10 +73,12 @@ final readonly class CreditSettlementRepository
             null !== $settlement->getCancelledByAdminId() && $adminIds[] = (int) $settlement->getCancelledByAdminId();
         }
 
-        $orders = [];
+        $orders = $closedOrders = [];
         if ([] !== $orderIds) {
-            foreach (OrderQuery::create()->filterById(array_values(array_unique($orderIds)), Criteria::IN)->select(['Id', 'Ref'])->find() as $order) {
+            $closedStatusIds = [...OrderStatusQuery::getCanceledStatusIdList(), ...OrderStatusQuery::getRefundedStatusIdList()];
+            foreach (OrderQuery::create()->filterById(array_values(array_unique($orderIds)), Criteria::IN)->select(['Id', 'Ref', 'StatusId'])->find() as $order) {
                 $orders[(int) $order['Id']] = (string) $order['Ref'];
+                $closedOrders[(int) $order['Id']] = \in_array((int) $order['StatusId'], $closedStatusIds, true);
             }
         }
         $logins = [];
@@ -106,6 +109,8 @@ final readonly class CreditSettlementRepository
                 'id' => (int) $settlement->getId(),
                 'orderId' => (int) $settlement->getOrderId(),
                 'orderRef' => $orders[(int) $settlement->getOrderId()] ?? '#'.$settlement->getOrderId(),
+                // Cancelled or refunded: the core refuses to change a settlement of it.
+                'orderClosed' => $closedOrders[(int) $settlement->getOrderId()] ?? false,
                 'amount' => (string) $settlement->getAmount(),
                 'currencyId' => (int) $settlement->getCurrencyId(),
                 'paidAt' => $settlement->getPaidAt(),
