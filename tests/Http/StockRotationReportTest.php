@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Tests\Http;
 
+use BackOfficeDefaultTwigBundle\DTO\Dashboard\DateRange;
+use BackOfficeDefaultTwigBundle\Service\Report\StockReportProvider;
 use BackOfficeDefaultTwigBundle\Tests\Support\DrivesStockReportScreen;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Model\OrderStatus;
@@ -288,6 +290,29 @@ final class StockRotationReportTest extends WebIntegrationTestCase
         }
         self::assertSame([], array_diff($fixtures, $listed));
         self::assertSame(array_values(array_unique($listed)), $listed);
+    }
+
+    public function testTheRotationOfTheStockIsComputedOnceAPage(): void
+    {
+        $this->product('ROT-ONCE', 10.0, 1);
+
+        $computed = array_filter(
+            $this->recordSqlQueries(function (): void { $this->assertPageRenders(self::ROTATION_URL); }),
+            static fn (string $statement): bool => str_contains($statement, 'AS rotation'),
+        );
+
+        self::assertCount(1, $computed);
+    }
+
+    public function testAPagePastTheLastOneStillGivesTheNumberOfCombinations(): void
+    {
+        $this->product('ROT-PAST', 10.0, 1);
+        $provider = static::getContainer()->get(StockReportProvider::class);
+        $range = new DateRange(new \DateTimeImmutable('-30 days'), new \DateTimeImmutable(), DateRange::PRESET_CUSTOM);
+        $total = static fn (int $page): int => $provider->compute(StockReportProvider::TAB_ROTATION, $range, $page, 'en_US')->pagination['total'];
+
+        self::assertGreaterThan(0, $total(1));
+        self::assertSame($total(1), $total(9999));
     }
 
     public function testEveryPagedStockListBreaksItsTiesOnTheCombination(): void

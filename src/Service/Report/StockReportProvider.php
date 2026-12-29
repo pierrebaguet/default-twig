@@ -121,8 +121,12 @@ final readonly class StockReportProvider
             $totalSelling = self::METHOD_COST === $method ? $selling : null;
             $rows = $this->valuationRows($currencyId, $locale, $offset, $method, $withoutCostOnly);
         } elseif (self::TAB_ROTATION === $tab) {
-            $count = $this->scalar('SELECT COUNT(*) FROM ('.$this->rotationSql().') AS sub', $this->salesParameters($range, $locale));
-            $rows = $this->page($this->rotationSql().' ORDER BY rotation '.($descending ? 'DESC' : 'ASC').', sold DESC, ref, t.id', $this->salesParameters($range, $locale), $offset);
+            $parameters = $this->salesParameters($range, $locale);
+            $rows = $this->page($this->rotationSql().' ORDER BY rotation '.($descending ? 'DESC' : 'ASC').', sold DESC, ref, t.id', $parameters, $offset);
+            // The rotation of the whole stock is computed once: the number of rows comes with the page, and is only counted apart for a page past the last one.
+            $count = [] === $rows && $page > 1
+                ? $this->scalar('SELECT COUNT(*) FROM ('.$this->rotationSql().') AS sub', $parameters)
+                : (int) ($rows[0]['listed'] ?? 0);
         } else {
             $now = new \DateTimeImmutable();
             $dormantRange = new DateRange($now->modify('-'.$dormantDays.' days'), $now, DateRange::PRESET_CUSTOM);
@@ -310,7 +314,7 @@ final readonly class StockReportProvider
         // The sales are read per combination, by the index of the order line: a join to
         // a grouped subquery has no key and took 108 s over 100,000 combinations and as many lines.
         return 'SELECT t.ref, t.product_id, pi.title, t.quantity, t.sold,
-                t.sold / NULLIF(t.quantity + t.sold / 2, 0) AS rotation
+                t.sold / NULLIF(t.quantity + t.sold / 2, 0) AS rotation, COUNT(*) OVER () AS listed
             FROM (
                 SELECT pse.id, pse.ref, pse.product_id, pse.quantity, '.$this->soldSql('pse').' AS sold
                 FROM product_sale_elements pse
