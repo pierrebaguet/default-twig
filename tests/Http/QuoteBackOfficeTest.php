@@ -211,6 +211,24 @@ final class QuoteBackOfficeTest extends WebIntegrationTestCase
         self::assertStringContainsString($this->money(1260.0), $crawler->filter('[data-testid="quote-total-items"]')->text(), '12 at 90 and 4 at 45.');
     }
 
+    public function testALineNegotiatedBelowTheCentAddsUpToTheTotalOfTheQuoteInBothRoundings(): void
+    {
+        $quote = $this->aQuote($this->customer('Cent', 'Buyer'), ['state' => 'quoted']);
+        $revision = $this->aRevisionOf($quote, 1);
+        $line = $this->aLine($revision, 'Product A', 100.0, '189', '80.125');
+
+        foreach ([ConfigQuery::ROUNDING_MODE_SUM_OF_ROUNDINGS => 8013.0, ConfigQuery::ROUNDING_MODE_ROUNDING_OF_SUMS => 8012.5] as $mode => $total) {
+            ConfigQuery::write('order_rounding_mode', (string) $mode, false);
+            ConfigQuery::resetCache();
+
+            $crawler = $this->client->request('GET', self::LIST_URL.'/'.$quote->getId());
+            $row = $crawler->filter('[data-testid="quote-line-'.$line->getId().'"]');
+            self::assertStringContainsString($this->money($total), $crawler->filter('[data-testid="quote-total-items"]')->text());
+            self::assertStringContainsString($this->money($total), $row->filter('[data-testid="quote-line-total"]')->text());
+            self::assertStringContainsString($this->money(80.13), $row->filter('[data-testid="quote-line-price"]')->text());
+        }
+    }
+
     public function testTheTextsTheBuyerAndTheShopWroteAreEscaped(): void
     {
         $quote = $this->aQuote($this->customer('Escape', 'Buyer'), ['buyerComment' => '<script>alert("buyer")</script>', 'merchantNote' => '<img src=x onerror=alert(1)>'.\PHP_EOL.'second line']);

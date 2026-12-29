@@ -32,6 +32,7 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\SecurityContext;
+use Thelia\Domain\Pricing\MoneyRounding;
 use Thelia\Domain\Quote\DTO\QuoteDraftInput;
 use Thelia\Domain\Quote\DTO\QuoteDraftLine;
 use Thelia\Domain\Quote\QuoteFacade;
@@ -209,7 +210,7 @@ final class QuoteNegotiationController
 
             $rows[] = $row + [
                 'price' => QuoteNegotiationContext::amount($prices[$row['pse_id']]),
-                'price_label' => $this->money->format((float) $prices[$row['pse_id']], $request->getLocale(), (string) $currency->getCode()),
+                'price_label' => $this->money->format(MoneyRounding::toTheCent((float) $prices[$row['pse_id']]), $request->getLocale(), (string) $currency->getCode()),
             ];
         }
 

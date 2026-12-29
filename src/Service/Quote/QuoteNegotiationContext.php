@@ -25,6 +25,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
+use Thelia\Domain\Pricing\MoneyRounding;
 use Thelia\Domain\Quote\QuoteFacade;
 use Thelia\Domain\Quote\QuoteTransitions;
 use Thelia\Domain\Quote\Service\QuoteCatalogPrices;
@@ -103,12 +104,12 @@ final readonly class QuoteNegotiationContext
                 'ref' => (string) $line->getProductRef(),
                 'sale_element_ref' => (string) $line->getProductSaleElementsRef(),
                 'combination' => null === $saleElementId ? '' : ($labels[(int) $saleElementId] ?? ''),
-                'catalog_price' => $this->money->format((float) $line->getCatalogPrice(), $locale, $currencyCode),
+                'catalog_price' => $this->money->format(MoneyRounding::toTheCent((float) $line->getCatalogPrice()), $locale, $currencyCode),
                 'price' => self::amount((string) $line->getPrice()),
                 'quantity' => self::quantity((float) $line->getQuantity()),
                 'unavailable' => null === $saleElementId,
                 'asked_quantity' => null === $request || null === $request->getQuantity() ? null : self::quantity((float) $request->getQuantity()),
-                'asked_price' => null === $request || null === $request->getPrice() ? null : $this->money->format((float) $request->getPrice(), $locale, $currencyCode),
+                'asked_price' => null === $request || null === $request->getPrice() ? null : $this->money->format(MoneyRounding::toTheCent((float) $request->getPrice()), $locale, $currencyCode),
             ];
         }
 
@@ -220,7 +221,7 @@ final readonly class QuoteNegotiationContext
                 'ref' => (string) $product->getRef(),
                 'sale_element_ref' => (string) $saleElement->getRef(),
                 'combination' => $labels[$id] ?? '',
-                'catalog_price' => isset($prices[$id]) ? $this->money->format((float) $prices[$id], $locale, (string) $currency->getCode()) : '',
+                'catalog_price' => isset($prices[$id]) ? $this->money->format(MoneyRounding::toTheCent((float) $prices[$id]), $locale, (string) $currency->getCode()) : '',
                 'price' => '',
                 'quantity' => '',
                 'unavailable' => false,
