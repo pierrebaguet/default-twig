@@ -67,9 +67,15 @@ final class StockReportExportMatchesScreenTest extends WebIntegrationTestCase
         $this->product('SOLDOUT', 20.0, 0);
         $this->product('FRESH', 20.0, 0);
         $this->product('SIXTYDAYS', 20.0, 5);
+        $again = $this->product('AGAIN', 20.0, 0);
         $this->mainSupplierPrice($this->product('SUPPLIED', 50.0, 2), '7.000000');
         $this->sell(self::PREFIX.'SOLD', 3, '2001-02-10 10:00:00');
         $this->sell(self::PREFIX.'SOLDOUT', 2, '2001-02-11 10:00:00');
+        $this->sell(self::PREFIX.'AGAIN', 2, '2001-02-12 10:00:00');
+        // Generated again after its sale: the same reference under another id.
+        $copy = $again->copy();
+        $again->delete($this->getPropelConnection());
+        $copy->save($this->getPropelConnection());
         $this->sell(self::PREFIX.'COSTED', 1, '2001-07-10 10:00:00');
         $this->sell(self::PREFIX.'FRESH', 1, (new \DateTimeImmutable('-5 days'))->format('Y-m-d H:i:s'));
         $this->sell(self::PREFIX.'SIXTYDAYS', 1, (new \DateTimeImmutable('-60 days'))->format('Y-m-d H:i:s'));
@@ -144,6 +150,7 @@ final class StockReportExportMatchesScreenTest extends WebIntegrationTestCase
 
         self::assertSame(array_keys($this->mine($file)), array_keys($this->mine($screen)), 'Same combinations on both sides.');
         self::assertEqualsWithDelta(0.0, (float) $this->mine($file)[self::PREFIX.'DORMANT'][4], 0.0001);
+        self::assertSame(2, (int) $screen[self::PREFIX.'AGAIN']['sold'], 'The sales of a combination generated again stay with its reference.');
         foreach ($this->mine($file) as $ref => $row) {
             self::assertSame((int) $screen[$ref]['sold'], (int) $row[3], $ref.' quantity sold');
             self::assertEqualsWithDelta(round((float) $screen[$ref]['rotation'], 2), (float) $row[4], 0.0001, $ref.' rotation');
