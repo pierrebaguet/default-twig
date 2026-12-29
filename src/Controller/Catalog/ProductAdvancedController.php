@@ -21,6 +21,7 @@ use BackOfficeDefaultTwigBundle\Service\Admin\SaveConfirmation;
 use BackOfficeDefaultTwigBundle\Service\Bundle\BundleCore;
 use BackOfficeDefaultTwigBundle\Service\File\ProductVideoPresenter;
 use BackOfficeDefaultTwigBundle\Service\I18n\EditLocaleResolver;
+use BackOfficeDefaultTwigBundle\Service\Product\CombinationExchangeRate;
 use BackOfficeDefaultTwigBundle\Service\Product\CombinationIdentifierNotices;
 use BackOfficeDefaultTwigBundle\Service\Product\CombinationPositionMover;
 use BackOfficeDefaultTwigBundle\Service\Product\CombinationsTabContextBuilder;
@@ -140,6 +141,7 @@ final class ProductAdvancedController
         private readonly EditLocaleResolver $editLocale,
         private readonly LoggerInterface $logger,
         private readonly SaveConfirmation $saveConfirmation,
+        private readonly CombinationExchangeRate $exchangeRate = new CombinationExchangeRate(),
     ) {
     }
 
@@ -942,6 +944,11 @@ final class ProductAdvancedController
         $purchasePrices = $this->access->canUpdate(MarginScreens::RESOURCE) ? $form->all('purchase_price') : [];
         $combinationIds = $this->combinationIdsOf($product);
         $saved = [];
+        // The box is ticked when the page was drawn with every combination following the rate. Left as
+        // it was, each combination keeps its own setting: a price typed there detaches that one only.
+        $rateCurrency = $currency === $this->defaultCurrencyId() ? null : CurrencyQuery::create()->findPk($currency);
+        $rateBoxUntouched = null !== $rateCurrency
+            && (bool) $useExchangeRate === $this->exchangeRate->allFollow(array_keys($combinationIds), $currency);
 
         $unpriced = [];
         $invalidStockSettings = [];
@@ -1007,7 +1014,9 @@ final class ProductAdvancedController
                 ->setManufacturerBrandId($manufacturerBrand !== null ? (int) $manufacturerBrand : null)
                 ->setQuantityRule($quantityRule)
                 ->setTaxRuleId($taxRule)
-                ->setFromDefaultCurrency($useExchangeRate);
+                ->setFromDefaultCurrency($rateBoxUntouched
+                    ? (int) $this->exchangeRate->kept(ProductSaleElementsQuery::create()->findPk($pseId), $rateCurrency, $prices[$pseId] ?? null, $salePrices[$pseId] ?? null)
+                    : $useExchangeRate);
             $stockSettings->applyTo($event);
 
             // A refused code costs its own row only: the other combinations of the grid

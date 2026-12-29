@@ -23,7 +23,7 @@
                     </div>
                     {% if not currency.is_default and (has_combinations or default_pse is not null) %}
                         <div class="form-check mb-1" data-testid="combinations-use-exchange-rate-wrapper">
-                            <input class="form-check-input" type="checkbox" id="combinations-use-exchange-rate" name="use_exchange_rate" value="1" form="combinations-form" data-testid="combinations-use-exchange-rate">
+                            <input class="form-check-input" type="checkbox" id="combinations-use-exchange-rate" name="use_exchange_rate" value="1" form="combinations-form"{% if follows_exchange_rate|default(false) %} checked{% endif %} data-testid="combinations-use-exchange-rate">
                             <label class="form-check-label" for="combinations-use-exchange-rate">
                                 {{ 'Convert prices from the default currency using the exchange rate'|trans }}
                             </label>

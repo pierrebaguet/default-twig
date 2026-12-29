@@ -48,6 +48,7 @@ final readonly class CombinationsTabContextBuilder
         private CombinationDisplayOrder $displayOrder = new CombinationDisplayOrder(),
         private StockSettings $stockSettings = new StockSettings(),
         private ?CombinationSellableReader $sellableReader = null,
+        private CombinationExchangeRate $exchangeRate = new CombinationExchangeRate(),
     ) {
     }
 
@@ -162,6 +163,8 @@ final readonly class CombinationsTabContextBuilder
                 'is_default' => (bool) $currency->getByDefault(),
             ],
             'available_currencies' => $this->collectCurrencies(),
+            'follows_exchange_rate' => !$currency->getByDefault()
+                && $this->exchangeRate->allFollow(array_map(static fn (array $row): int => $row['id'], $rows), (int) $currency->getId()),
             'template_attributes' => $this->collectTemplateAttributes($product, $locale),
             'stock_policies' => $this->stockPolicies(),
             'limited_policy' => OutOfStockPolicy::Limited->value,
