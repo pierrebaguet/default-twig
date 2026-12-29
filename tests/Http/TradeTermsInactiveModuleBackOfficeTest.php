@@ -58,6 +58,27 @@ final class TradeTermsInactiveModuleBackOfficeTest extends WebIntegrationTestCas
         parent::tearDown();
     }
 
+    public function testTheSheetSaysThatTheLastAllowedModuleWasDeleted(): void
+    {
+        $connection = $this->getPropelConnection();
+        $terms = (new TradeTerms())->setCode('deleted-module')->setPaymentDelayDays(30);
+        $terms->setLocale('en_US')->setTitle('Deleted module')->save($connection);
+        $module = (new FixtureFactory($connection))->paymentModule('DeletedPayment');
+        (new TradeTermsModule())->setTradeTermsId($terms->getId())->setModuleId($module->getId())->setAccess('allow')->save($connection);
+        $url = '/admin/configuration/trade-terms/'.$terms->getId();
+
+        self::assertCount(0, $this->client->request('GET', $url)->filter('[data-testid="trade-terms-payment-closed"]'));
+
+        ModuleQuery::create()->findPk($module->getId())->delete($connection);
+
+        $page = $this->client->request('GET', $url);
+        self::assertCount(1, $page->filter('[data-testid="trade-terms-payment-closed"]'));
+        self::assertCount(0, $page->filter('[data-testid="trade-terms-delivery-closed"]'));
+
+        $this->client->submit($page->filter('[data-testid="trade-terms-edit-form"]')->form());
+        self::assertCount(1, $this->client->request('GET', $url)->filter('[data-testid="trade-terms-payment-closed"]'), 'Saving the sheet for another field opens nothing.');
+    }
+
     public function testSavingTheSheetKeepsTheRuleOfAModuleTurnedOff(): void
     {
         $connection = $this->getPropelConnection();

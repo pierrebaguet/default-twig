@@ -96,6 +96,17 @@ final class CatalogRestrictionBackOfficeTest extends WebIntegrationTestCase
         self::assertStringContainsString('Allow', $page);
     }
 
+    public function testTheRuleWhoseTargetWasDeletedSaysSo(): void
+    {
+        $this->rule($this->factory->customerGroup(title: 'Wholesalers'), null, $category = $this->category('Tools'), null, null, 'allow');
+        $category->delete($this->getPropelConnection());
+
+        $page = $this->client->request('GET', self::BASE)->filter('[data-testid="catalog-restrictions-page"]')->text();
+
+        self::assertStringContainsString('Deleted target', $page);
+        self::assertStringNotContainsString('Product: #', $page);
+    }
+
     public function testTheListIsFilteredByTheScope(): void
     {
         $wholesale = $this->factory->customerGroup(title: 'Wholesalers');

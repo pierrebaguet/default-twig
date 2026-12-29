@@ -82,6 +82,8 @@ final readonly class CatalogRestrictionListPresenter
             $target = $this->translator->trans('Category').': '.($categories[(int) $rule->getCategoryId()] ?? '#'.$rule->getCategoryId());
         } elseif (null !== $rule->getBrandId()) {
             $target = $this->translator->trans('Brand').': '.($brands[(int) $rule->getBrandId()] ?? '#'.$rule->getBrandId());
+        } elseif (null === $rule->getProductId()) {
+            $target = $this->translator->trans('Deleted target: this rule opens nothing, and keeps the rest of the catalog closed until another allow rule is written or this one is deleted.');
         } else {
             $target = $this->translator->trans('Product').': '.($products[(int) $rule->getProductId()] ?? '#'.$rule->getProductId());
         }

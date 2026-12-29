@@ -1,6 +1,9 @@
-{% macro module_rules(modules, module_access, kind, can_update) %}
+{% macro module_rules(modules, module_access, kind, can_update, only_allowed_deleted) %}
     <div class="col-md-6" data-testid="trade-terms-{{ kind }}-modules">
         <h3 class="h6">{{ kind == 'payment' ? 'Payment modules'|trans : 'Delivery modules'|trans }}</h3>
+        {% if only_allowed_deleted %}
+            <div class="alert alert-warning small" data-testid="trade-terms-{{ kind }}-closed">{{ 'The last module these terms allowed was deleted: every module of this kind stays closed to their customers until you allow one.'|trans }}</div>
+        {% endif %}
         {% for module in modules %}
             <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
                 <label class="form-label mb-0" for="trade-terms-{{ kind }}-{{ module.id }}">{{ module.title }}</label>
@@ -78,8 +81,8 @@
                 <hr>
                 <p class="text-muted small">{{ 'Deny always closes a module to the customers of these terms. Once a set allows one module of a kind, only the modules of that kind it allows stay open.'|trans }}</p>
                 <div class="row g-4">
-                    {{ _self.module_rules(payment_modules, module_access, 'payment', can_update) }}
-                    {{ _self.module_rules(delivery_modules, module_access, 'delivery', can_update) }}
+                    {{ _self.module_rules(payment_modules, module_access, 'payment', can_update, terms.restrictsPaymentModules|default(0) == 1) }}
+                    {{ _self.module_rules(delivery_modules, module_access, 'delivery', can_update, terms.restrictsDeliveryModules|default(0) == 1) }}
                 </div>
             </fieldset>
             <div class="d-flex justify-content-end gap-2 mt-3">

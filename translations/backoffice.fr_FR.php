@@ -4355,6 +4355,8 @@ return [
     'Blank: these terms waive no delivery fee.' => 'Vide : ces conditions n\'offrent pas les frais de port.',
     'Early payment discount (%)' => 'Escompte pour règlement anticipé (%)',
     'For information only: the shop never applies it.' => 'Pour information : la boutique ne l\'applique jamais.',
+    'Deleted target: this rule opens nothing, and keeps the rest of the catalog closed until another allow rule is written or this one is deleted.' => 'Cible supprimée : cette règle n\'ouvre rien et garde le reste du catalogue fermé, tant qu\'une autre règle « Autoriser » n\'est pas créée ou que celle-ci n\'est pas supprimée.',
+    'The last module these terms allowed was deleted: every module of this kind stays closed to their customers until you allow one.' => 'Le dernier module autorisé par ces conditions a été supprimé : tous les modules de ce type restent fermés à leurs clients tant que vous n\'en autorisez pas un.',
     'A set turned off applies to nobody and keeps its assignments.' => 'Un jeu désactivé ne s\'applique à personne et garde ses affectations.',
     'Deny always closes a module to the customers of these terms. Once a set allows one module of a kind, only the modules of that kind it allows stay open.' => 'Interdire ferme toujours un module aux clients de ces conditions. Dès qu\'un jeu en autorise un d\'un type, seuls les modules de ce type qu\'il autorise restent ouverts.',
     'Delete the trade terms' => 'Supprimer les conditions',
