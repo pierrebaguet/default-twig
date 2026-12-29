@@ -87,7 +87,7 @@ final class QuoteNegotiationController
             $this->facade->saveDraft($quote, $this->admin(), $this->reader->read($request));
 
             return \sprintf('Draft of quote %s saved', (string) $quote->getRef());
-        });
+        }, keepInput: true);
     }
 
     #[Route('/send', name: 'send', methods: ['POST'])]
@@ -105,7 +105,7 @@ final class QuoteNegotiationController
                 \sprintf('Quote %s sent', (string) $quote->getRef()),
                 $this->urls->generate(self::VIEW_ROUTE, ['id' => $id]),
             ];
-        });
+        }, keepInput: true);
     }
 
     /**

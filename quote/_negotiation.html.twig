@@ -3,6 +3,7 @@
      data-bo-quote-negotiation-search-url-value="{{ n.search_url }}"
      data-bo-quote-negotiation-autosave-url-value="{{ n.autosave_url }}"
      data-bo-quote-negotiation-next-index-value="{{ n.lines|length }}"
+     data-bo-quote-negotiation-unsaved-value="{{ n.unsaved ? 'true' : 'false' }}"
      data-testid="quote-negotiation">
     <form method="post" action="{{ n.save_url }}" id="quote-negotiation-form"
           data-bo-quote-negotiation-target="form"
@@ -45,7 +46,7 @@
                         <tbody data-bo-quote-negotiation-target="lines">
                             {% for line in n.lines %}
                                 {% set index = loop.index0 %}
-                                <tr data-testid="quote-line-{{ line.id }}"{{ line.unavailable ? ' data-unavailable' : '' }}>
+                                <tr data-testid="{{ line.id ? 'quote-line-' ~ line.id : 'quote-added-line' }}"{{ line.unavailable ? ' data-unavailable' : '' }}>
                                     <td class="text-wrap">
                                         {% if not line.unavailable %}
                                             <input type="hidden" name="lines[{{ index }}][item]" value="{{ line.id }}">

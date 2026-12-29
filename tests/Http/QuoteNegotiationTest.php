@@ -230,7 +230,7 @@ final class QuoteNegotiationTest extends WebIntegrationTestCase
 
         $payment = $this->factory->paymentModule();
         $this->save($quote, $lines, ['delivery_module_id' => (string) $payment->getId()]);
-        $crawler = $this->client->followRedirect();
+        $crawler = $this->client->getCrawler();
         self::assertStringContainsString('not a delivery module', $crawler->filter('[data-testid="bo-flash-danger"]')->text());
         self::assertSame($carrier->getId(), $this->revisionOf($quote, 2)->getDeliveryModuleId(), 'A refused save changes nothing.');
     }
@@ -297,13 +297,45 @@ final class QuoteNegotiationTest extends WebIntegrationTestCase
 
         foreach ($cases as $name => [$lines, $foot, $message]) {
             $this->save($quote, $lines, $foot);
-            self::assertSame(302, $this->client->getResponse()->getStatusCode(), $name);
-            $flash = $this->client->followRedirect()->filter('[data-testid="bo-flash-danger"]');
+            self::assertSame(422, $this->client->getResponse()->getStatusCode(), $name);
+            $flash = $this->client->getCrawler()->filter('[data-testid="bo-flash-danger"]');
             self::assertCount(1, $flash, $name);
             self::assertStringContainsString($message, $flash->text(), $name);
         }
 
         self::assertSame($before, $this->snapshot($quote));
+    }
+
+    public function testARefusedSaveShowsTheDraftAsItWasTypedAndCorrectingItSavesEverything(): void
+    {
+        $scenario = $this->requestedWithDraft();
+        $quote = $scenario['quote'];
+        // B was removed, C was added since the last save, and the price of A holds a letter O.
+        $lines = [
+            $this->lines($scenario, 12.0, '7,7O', 4.0, '50')[0],
+            ['item' => ''] + $this->addedLine($scenario['c'], 5.0, '18.50'),
+        ];
+
+        $this->save($quote, $lines, ['postage' => '12.50', 'discount' => '3', 'merchant_note' => 'Typed note', 'valid_until' => $this->inDays(9)]);
+
+        self::assertSame(422, $this->client->getResponse()->getStatusCode());
+        $page = $this->client->getCrawler();
+        self::assertStringContainsString('Product C', $page->filter('[data-testid="quote-added-line"]')->text());
+        self::assertSame('true', $page->filter('[data-testid="quote-negotiation"]')->attr('data-bo-quote-negotiation-unsaved-value'));
+        $form = $page->filter('[data-testid="quote-negotiation-form"]')->form();
+        $shown = $form->getPhpValues();
+        self::assertSame(['7,7O', '18.50'], array_column($shown['lines'], 'price'));
+        self::assertSame(['12', '5'], array_column($shown['lines'], 'quantity'));
+        self::assertSame(['12.50', '3', 'Typed note', $this->inDays(9)], [$shown['postage'], $shown['discount'], $shown['merchant_note'], $shown['valid_until']]);
+
+        $shown['lines'][0]['price'] = '7,70';
+        $this->client->request('POST', $form->getUri(), $shown);
+
+        self::assertTrue($this->client->getResponse()->isRedirect($this->editUrl($quote)));
+        $draft = $this->draftOf($quote);
+        self::assertSame(['7.700000', '18.500000'], array_map(static fn (QuoteItem $line): string => (string) $line->getPrice(), array_values($this->linesOf($draft))));
+        self::assertSame('Typed note', $draft->getMerchantNote());
+        self::assertSame('12.500000', $draft->getPostage());
     }
 
     public function testAFormThatIsNotTheOneOfTheScreenIsRefusedAndDoesNotEmptyTheDraft(): void
@@ -314,14 +346,14 @@ final class QuoteNegotiationTest extends WebIntegrationTestCase
         $token = $this->sessionToken();
 
         $this->client->request('POST', $this->url($quote, '/draft'), ['_token' => $token]);
-        self::assertSame(302, $this->client->getResponse()->getStatusCode());
-        self::assertCount(1, $this->client->followRedirect()->filter('[data-testid="bo-flash-danger"]'));
+        self::assertSame(422, $this->client->getResponse()->getStatusCode());
+        self::assertCount(1, $this->client->getCrawler()->filter('[data-testid="bo-flash-danger"]'));
 
         $this->client->request('POST', $this->url($quote, '/send'), ['_token' => $token, 'lines' => 'not-a-list', 'edited' => '1']);
-        self::assertCount(1, $this->client->followRedirect()->filter('[data-testid="bo-flash-danger"]'));
+        self::assertCount(1, $this->client->getCrawler()->filter('[data-testid="bo-flash-danger"]'));
 
         $this->client->request('POST', $this->url($quote, '/draft'), ['_token' => $token, 'edited' => '1', 'lines' => [['quantity' => '1', 'price' => '1']]]);
-        self::assertCount(1, $this->client->followRedirect()->filter('[data-testid="bo-flash-danger"]'), 'A line that names no combination is not a line.');
+        self::assertCount(1, $this->client->getCrawler()->filter('[data-testid="bo-flash-danger"]'), 'A line that names no combination is not a line.');
 
         self::assertSame($before, $this->snapshot($quote), 'The draft is as it was.');
     }
@@ -569,8 +601,9 @@ final class QuoteNegotiationTest extends WebIntegrationTestCase
         // 100 off with taxes on a draft that comes to 20: the core refuses to send.
         $this->client->request('POST', $this->url($quote, '/send'), $this->form([$this->addedLine($scenario['c'], 1.0, '20')], ['discount' => '5000']));
 
-        self::assertTrue($this->client->getResponse()->isRedirect($this->editUrl($quote)));
-        self::assertStringContainsString('discount cannot be higher', $this->client->followRedirect()->filter('[data-testid="bo-flash-danger"]')->text());
+        self::assertSame(422, $this->client->getResponse()->getStatusCode());
+        self::assertSame('5000', $this->client->getCrawler()->filter('[data-testid="quote-discount-input"]')->attr('value'));
+        self::assertStringContainsString('discount cannot be higher', $this->client->getCrawler()->filter('[data-testid="bo-flash-danger"]')->text());
         self::assertSame('requested', $this->reread($quote)->getState());
         self::assertSame('draft', $this->revisionOf($quote, 2)->getState());
     }
@@ -583,11 +616,11 @@ final class QuoteNegotiationTest extends WebIntegrationTestCase
         $lines = $this->lines($scenario, 12.0, '1', 4.0, '1', 5.0);
 
         $this->save($quote, $lines, ['discount' => '0', 'postage' => '0']);
-        self::assertSame(302, $this->client->getResponse()->getStatusCode(), 'A refusal is no server error.');
-        self::assertStringContainsString('not in a state that allows this', $this->client->followRedirect()->filter('[data-testid="bo-flash-danger"]')->text());
+        self::assertSame(422, $this->client->getResponse()->getStatusCode(), 'A refusal is no server error.');
+        self::assertStringContainsString('not in a state that allows this', $this->client->getCrawler()->filter('[data-testid="bo-flash-danger"]')->text());
 
         $this->client->request('POST', $this->url($quote, '/send'), $this->form($lines));
-        self::assertStringContainsString('not in a state that allows this', $this->client->followRedirect()->filter('[data-testid="bo-flash-danger"]')->text());
+        self::assertStringContainsString('not in a state that allows this', $this->client->getCrawler()->filter('[data-testid="bo-flash-danger"]')->text());
 
         self::assertSame($before, $this->snapshot($quote), 'The revision that was sent is as it was sent.');
     }
