@@ -25,6 +25,7 @@ use Thelia\Domain\Purchasing\Supplier\SupplierLinkService;
 use Thelia\Domain\Purchasing\Supplier\SupplierService;
 use Thelia\Model\Admin;
 use Thelia\Model\ConfigQuery;
+use Thelia\Model\CountryQuery;
 use Thelia\Model\Currency;
 use Thelia\Model\ImportQuery;
 use Thelia\Model\Map\ProductSaleElementsSupplierTableMap;
@@ -149,6 +150,20 @@ final class SupplierBackOfficeTest extends WebIntegrationTestCase
         $crawler = $this->client->request('GET', self::LIST_URL.'/'.$supplier->getId());
         self::assertSame(200, $this->client->getResponse()->getStatusCode());
         self::assertSame('Textiles Martin', $crawler->filter('[data-testid="supplier-name"]')->attr('value'));
+    }
+
+    public function testASupplierKeepsACountryTheShopHidesFromItsBuyers(): void
+    {
+        $token = $this->sessionToken();
+        $supplier = $this->supplier('Far away');
+        $country = CountryQuery::create()->findOneByVisible(1, $this->getPropelConnection());
+        self::assertNotNull($country);
+        $supplier->setCountryId($country->getId())->save($this->getPropelConnection());
+        $country->setVisible(0)->save($this->getPropelConnection());
+
+        $crawler = $this->client->request('GET', self::LIST_URL.'/'.$supplier->getId());
+
+        self::assertCount(1, $crawler->filter('select[name="country_id"] option[value="'.$country->getId().'"][selected]'), 'Saving the sheet again keeps the country.');
     }
 
     public function testAnAmountTooLargeIsRefusedWithAMessageNotAServerError(): void

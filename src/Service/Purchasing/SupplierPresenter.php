@@ -124,7 +124,8 @@ final readonly class SupplierPresenter
     {
         $countries = [];
 
-        foreach (CountryQuery::create()->filterByVisible(1)->joinWithI18n($locale)->useI18nQuery($locale)->orderByTitle()->endUse()->find() as $country) {
+        // A supplier is where it is: a country the shop hides from its buyers is still an address.
+        foreach (CountryQuery::create()->joinWithI18n($locale)->useI18nQuery($locale)->orderByTitle()->endUse()->find() as $country) {
             $countries[] = ['id' => (int) $country->getId(), 'title' => (string) $country->setLocale($locale)->getTitle()];
         }
 
