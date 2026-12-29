@@ -91,7 +91,7 @@
                                 <dt class="col-sm-5 fw-normal text-muted">{{ 'Free delivery from'|trans }}</dt>
                                 <dd class="col-sm-7" dir="ltr">{{ terms.freeShipping ?? '-' }}</dd>
                                 <dt class="col-sm-5 fw-normal text-muted">{{ 'Early payment discount (%)'|trans }}</dt>
-                                <dd class="col-sm-7" dir="ltr">{{ terms.discount ?? '-' }}</dd>
+                                <dd class="col-sm-7" dir="ltr" data-testid="account-terms-discount">{{ terms.discount ?? '-' }}</dd>
                                 <dt class="col-sm-5 fw-normal text-muted">{{ 'Priority'|trans }}</dt>
                                 <dd class="col-sm-7 mb-0">{{ terms.priority }}</dd>
                             </dl>

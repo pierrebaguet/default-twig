@@ -150,9 +150,17 @@ final readonly class CreditAccountContext
             },
             'delay' => $this->translator->trans('%days% days', ['%days%' => (int) $terms->getPaymentDelayDays()]),
             'start' => $terms->paymentDelayStart()->value === 'end_of_month' ? $this->translator->trans('End of month') : $this->translator->trans('Invoice date'),
-            'discount' => null === $terms->getEarlyPaymentDiscount() ? null : CreditMoney::plain($terms->getEarlyPaymentDiscount()).' %',
+            'discount' => null === $terms->getEarlyPaymentDiscount() ? null : $this->percent((float) $terms->getEarlyPaymentDiscount(), $locale),
             'freeShipping' => null === $terms->getFreeShippingFrom() ? null : $this->money->format($terms->getFreeShippingFrom(), $locale),
             'priority' => (int) $terms->getPriority(),
         ];
+    }
+
+    private function percent(float $value, string $locale): string
+    {
+        $formatter = new \NumberFormatter($locale, \NumberFormatter::DECIMAL);
+        $formatter->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, 6);
+
+        return $formatter->format($value).' %';
     }
 }

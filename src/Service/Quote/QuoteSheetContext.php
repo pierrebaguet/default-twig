@@ -247,9 +247,12 @@ final readonly class QuoteSheetContext
      */
     private function lines(QuoteRevision $revision, string $locale, ?string $currencyCode): array
     {
+        $rows = $this->quotes->lines($revision);
+        $units = $this->quotes->saleUnits($rows);
+
         $lines = [];
-        foreach ($this->quotes->lines($revision) as ['line' => $line, 'request' => $request]) {
-            $lines[] = $this->line($line, $request, $locale, $currencyCode);
+        foreach ($rows as ['line' => $line, 'request' => $request]) {
+            $lines[] = $this->line($line, $request, $locale, $currencyCode) + ($units[(int) $line->getProductSaleElementsId()] ?? ['quantity_decimals' => 0, 'unit_code' => null]);
         }
 
         return $lines;
@@ -266,14 +269,14 @@ final readonly class QuoteSheetContext
             'id' => (int) $line->getId(),
             'title' => (string) $line->getTitle(),
             'ref' => (string) $line->getProductSaleElementsRef(),
-            'quantity' => self::quantity($quantity),
+            'quantity' => $quantity,
             'catalog_price' => $this->money->format(MoneyRounding::toTheCent((float) $line->getCatalogPrice()), $locale, $currencyCode),
             'price' => $this->money->format(MoneyRounding::toTheCent((float) $line->getPrice()), $locale, $currencyCode),
             'discounted' => (float) $line->getPrice() < (float) $line->getCatalogPrice(),
             'line_total' => $this->money->format(self::lineTotal((float) $line->getPrice(), $quantity), $locale, $currencyCode),
             'unavailable' => null === $line->getProductSaleElementsId(),
             'request' => null === $request ? null : [
-                'quantity' => null === $request->getQuantity() ? null : self::quantity((float) $request->getQuantity()),
+                'quantity' => null === $request->getQuantity() ? null : (float) $request->getQuantity(),
                 'price' => null === $request->getPrice() ? null : $this->money->format(MoneyRounding::toTheCent((float) $request->getPrice()), $locale, $currencyCode),
             ],
         ];
@@ -319,10 +322,5 @@ final readonly class QuoteSheetContext
         return ConfigQuery::isRoundingModeRoundingOfSums()
             ? MoneyRounding::toTheCent($unitPrice * $quantity)
             : MoneyRounding::toTheCent($unitPrice) * $quantity;
-    }
-
-    private static function quantity(float $quantity): string
-    {
-        return rtrim(rtrim(number_format($quantity, 4, '.', ''), '0'), '.');
     }
 }

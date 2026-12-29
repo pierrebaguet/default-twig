@@ -106,6 +106,16 @@ final class CustomerCreditBackOfficeTest extends WebIntegrationTestCase
         self::assertCount(1, $crawler->filter('[data-testid="account-orders-empty"]'));
     }
 
+    public function testTheEarlyPaymentDiscountIsWrittenInTheLanguageOfTheAdministrator(): void
+    {
+        $customer = $this->customer();
+        $this->termsFor($customer, 'net30-discount', ['PaymentDelayDays' => 30, 'EarlyPaymentDiscount' => '1.25']);
+
+        foreach (['fr_FR' => '1,25 %', 'en_US' => '1.25 %'] as $lang => $expected) {
+            self::assertSame($expected, trim($this->client->request('GET', $this->accountUrl($customer).'?lang='.$lang)->filter('[data-testid="account-terms-discount"]')->text()));
+        }
+    }
+
     public function testTheOrdersMakingUpTheOutstandingAreListedWithTheirBalanceAndLateness(): void
     {
         $customer = $this->customer();

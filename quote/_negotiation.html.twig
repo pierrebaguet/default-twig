@@ -67,7 +67,7 @@
                                     </td>
                                     {% if n.has_counter_offer %}
                                         <td class="text-end" dir="ltr" data-testid="quote-line-asked-price">{{ line.asked_price ?? '-' }}</td>
-                                        <td class="text-end" data-testid="quote-line-asked-quantity">{{ line.asked_quantity ?? '-' }}</td>
+                                        <td class="text-end" data-testid="quote-line-asked-quantity">{{ line.asked_quantity is null ? '-' : line.asked_quantity|format_exact_quantity(line.quantity_decimals, line.unit_code) }}</td>
                                     {% endif %}
                                     <td class="text-end">
                                         <button type="button" class="btn btn-outline-danger btn-sm" data-action="bo-quote-negotiation#removeLine" aria-label="{{ 'Remove this line'|trans }}" data-testid="quote-line-remove">

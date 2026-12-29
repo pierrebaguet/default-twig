@@ -84,6 +84,7 @@ final readonly class QuoteNegotiationContext
         $currencyCode = '' === (string) $currency?->getCode() ? null : (string) $currency?->getCode();
         $rows = $this->quotes->lines($working);
         $asked = $this->askedBy($working, $quote, $rows);
+        $units = $this->quotes->saleUnits($rows);
         $labels = $this->search->attributeLabels(
             array_values(array_filter(array_map(static fn (array $row): ?int => $row['line']->getProductSaleElementsId(), $rows))),
             $locale,
@@ -108,9 +109,9 @@ final readonly class QuoteNegotiationContext
                 'price' => self::amount((string) $line->getPrice()),
                 'quantity' => self::quantity((float) $line->getQuantity()),
                 'unavailable' => null === $saleElementId,
-                'asked_quantity' => null === $request || null === $request->getQuantity() ? null : self::quantity((float) $request->getQuantity()),
+                'asked_quantity' => null === $request || null === $request->getQuantity() ? null : (float) $request->getQuantity(),
                 'asked_price' => null === $request || null === $request->getPrice() ? null : $this->money->format(MoneyRounding::toTheCent((float) $request->getPrice()), $locale, $currencyCode),
-            ];
+            ] + ($units[(int) $saleElementId] ?? ['quantity_decimals' => 0, 'unit_code' => null]);
         }
 
         $refused = $this->refusedInput($quote);

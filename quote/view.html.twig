@@ -201,13 +201,13 @@
                                                     <div class="text-muted small">{{ line.ref }}</div>
                                                     {% if line.unavailable %}<span class="badge text-bg-warning">{{ 'No longer in the catalog'|trans }}</span>{% endif %}
                                                 </td>
-                                                <td class="text-end" data-testid="quote-line-quantity">{{ line.quantity }}</td>
+                                                <td class="text-end" data-testid="quote-line-quantity">{{ line.quantity|format_exact_quantity(line.quantity_decimals, line.unit_code) }}</td>
                                                 <td class="text-end" dir="ltr" data-testid="quote-line-catalog-price">{{ line.catalog_price }}</td>
                                                 <td class="text-end{{ line.discounted ? ' fw-semibold' : '' }}" dir="ltr" data-testid="quote-line-price">{{ line.price }}</td>
                                                 <td class="text-end" dir="ltr" data-testid="quote-line-total">{{ line.line_total }}</td>
                                                 <td class="ps-4" data-testid="quote-line-request">
                                                     {% if line.request %}
-                                                        {% if line.request.quantity is not null %}<div>{{ 'Quantity'|trans }}{{ ':'|trans }} {{ line.request.quantity }}</div>{% endif %}
+                                                        {% if line.request.quantity is not null %}<div>{{ 'Quantity'|trans }}{{ ':'|trans }} {{ line.request.quantity|format_exact_quantity(line.quantity_decimals, line.unit_code) }}</div>{% endif %}
                                                         {% if line.request.price is not null %}<div dir="ltr">{{ 'Price'|trans }}{{ ':'|trans }} {{ line.request.price }}</div>{% endif %}
                                                     {% else %}<span class="text-muted">-</span>{% endif %}
                                                 </td>
