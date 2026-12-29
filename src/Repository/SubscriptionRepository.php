@@ -18,6 +18,7 @@ use BackOfficeDefaultTwigBundle\Service\Sales\PortfolioAccess;
 use BackOfficeDefaultTwigBundle\Service\Subscription\SubscriptionFilters;
 use Propel\Runtime\Connection\StatementInterface;
 use Propel\Runtime\Propel;
+use Thelia\Domain\Order\Sql\OrderAmountSql;
 
 /**
  * The reads of the subscription screens, in SQL: the list joins the customer, the currency,
@@ -277,7 +278,7 @@ readonly class SubscriptionRepository
         $statuses = implode(', ', array_map(static fn (string $status): string => "'".$status."'", self::RECURRING_STATUSES));
 
         $value = Propel::getConnection()->query(
-            'SELECT COALESCE(SUM(s.unit_price * s.quantity / NULLIF(cur.rate, 0) * '.self::monthlyFactorSql('s.period_unit', 's.period_count').'), 0) '
+            'SELECT COALESCE(SUM(s.unit_price * s.quantity / NULLIF('.OrderAmountSql::exchangeRate('cur.rate').', 0) * '.self::monthlyFactorSql('s.period_unit', 's.period_count').'), 0) '
             .'FROM `subscription` s INNER JOIN `currency` cur ON cur.id = s.currency_id '
             .'WHERE s.status IN ('.$statuses.')'.($this->portfolio?->sqlCondition('s.customer_id') ?? ''),
         )->fetchColumn();
