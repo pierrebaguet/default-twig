@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace BackOfficeDefaultTwigBundle\Service\Order;
 
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Thelia\Domain\Credit\Service\CreditAmount;
+use Thelia\Domain\Credit\Service\OutstandingCalculator;
 use Thelia\Domain\Order\Service\OrderTrackingUrlResolver;
 use Thelia\Model\AdminQuery;
 use Thelia\Model\ModuleQuery;
@@ -36,6 +38,7 @@ final readonly class OrderDetailContextBuilder
     public function __construct(
         private UrlGeneratorInterface $urls,
         private ?OrderTrackingUrlResolver $trackingUrlResolver = null,
+        private ?OutstandingCalculator $outstandingCalculator = null,
     ) {
     }
 
@@ -194,7 +197,7 @@ final readonly class OrderDetailContextBuilder
                 'transaction_ref' => (string) $order->getTransactionRef(),
                 'invoice_ref' => (string) $order->getInvoiceRef(),
                 'invoice_date' => $invoiceDateString,
-                'is_paid' => $order->isPaid(false),
+                'is_paid' => $order->isPaid(false) && !$this->isStillOwed($order),
                 'parts' => $this->paymentParts($order, $locale),
             ],
             'delivery' => [
@@ -276,6 +279,16 @@ final readonly class OrderDetailContextBuilder
         $module->setLocale($locale);
 
         return (string) $module->getTitle();
+    }
+
+    /**
+     * An order placed on account is shipped before it is paid: its status says nothing of the money.
+     */
+    private function isStillOwed(Order $order): bool
+    {
+        return 1 === (int) $order->getOutstanding()
+            && null !== $this->outstandingCalculator
+            && CreditAmount::compare($this->outstandingCalculator->balanceOfOrder((int) $order->getId()), '0') > 0;
     }
 
     /**

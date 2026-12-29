@@ -398,6 +398,20 @@ final class SettlementBackOfficeTest extends WebIntegrationTestCase
         }
     }
 
+    public function testAnOrderOnAccountIsNotSaidPaidWhileABalanceIsLeft(): void
+    {
+        [, $order] = $this->customerWithOrder('800');
+        $token = $this->sessionToken($order);
+        $order->setStatusId((int) OrderStatusQuery::create()->findOneByCode(OrderStatus::CODE_PROCESSING)->getId())->save($this->getPropelConnection());
+
+        $crawler = $this->client->request('GET', '/admin/order/update/'.$order->getId());
+        self::assertStringNotContainsString('Paid', $crawler->filter('[data-testid="order-payment"] .card-header')->text(), 'The whole balance is owed.');
+
+        $this->client->request('POST', $this->recordUrl($order), ['_token' => $token, 'amount' => '800', 'paid_at' => $this->today(), 'method' => 'Cheque']);
+        $crawler = $this->client->request('GET', '/admin/order/update/'.$order->getId());
+        self::assertStringContainsString('Paid', $crawler->filter('[data-testid="order-payment"] .card-header')->text());
+    }
+
     public function testACancelledOrderOwesNothingAndOffersNoSettlement(): void
     {
         [, $order] = $this->customerWithOrder('800');
