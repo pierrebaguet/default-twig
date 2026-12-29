@@ -146,6 +146,7 @@ final class TradeTermsBackOfficeTest extends WebIntegrationTestCase
         $crawler = $this->client->request('GET', self::LIST_URL.'/'.$set->getId());
         self::assertSame(200, $this->client->getResponse()->getStatusCode());
         self::assertSame('2000', $crawler->filter('#trade-terms-credit')->attr('value'), 'The limit is shown as it was typed, without the zeros of the column.');
+        self::assertSame('end_of_month', $crawler->filter('#trade-terms-start option[selected]')->attr('value'), 'The stored start of the delay is selected: saving the sheet again keeps it.');
         $this->terms('hundred', ['CreditLimit' => '100']);
         self::assertSame('100', $this->client->request('GET', self::LIST_URL.'/'.TradeTermsQuery::create()->findOneByCode('hundred')->getId())->filter('#trade-terms-credit')->attr('value'), 'A round limit keeps its zeros.');
 

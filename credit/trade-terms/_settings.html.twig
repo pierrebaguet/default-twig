@@ -41,8 +41,8 @@
                     <div class="col-md-4">
                         <label class="form-label" for="trade-terms-start">{{ 'The delay starts at'|trans }}</label>
                         <select id="trade-terms-start" name="payment_delay_start" class="form-select">
-                            <option value="invoice_date"{% if (input.payment_delay_start ?? terms.paymentDelayStart) == 'invoice_date' %} selected{% endif %}>{{ 'The invoice date'|trans }}</option>
-                            <option value="end_of_month"{% if (input.payment_delay_start ?? terms.paymentDelayStart) == 'end_of_month' %} selected{% endif %}>{{ 'The end of the month'|trans }}</option>
+                            <option value="invoice_date"{% if (input.payment_delay_start ?? terms.paymentDelayStart.value) == 'invoice_date' %} selected{% endif %}>{{ 'The invoice date'|trans }}</option>
+                            <option value="end_of_month"{% if (input.payment_delay_start ?? terms.paymentDelayStart.value) == 'end_of_month' %} selected{% endif %}>{{ 'The end of the month'|trans }}</option>
                         </select>
                         <div class="form-text">{{ 'End of month: the due date is the end of the month the invoice date plus the delay falls in.'|trans }}</div>
                     </div>
