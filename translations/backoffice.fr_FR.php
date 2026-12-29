@@ -5458,4 +5458,5 @@ return [
     'This amount has too many decimals for the currency, which holds %count%: round it, then save again.' => 'Ce montant a plus de décimales que la devise n’en accepte (%count%) : arrondissez-le, puis enregistrez à nouveau.',
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'Les formulaires de cette page s’enregistrent séparément. Enregistrez chacun d’eux, sinon ses modifications seront perdues.',
     ':' => ' :',
+    'Two-step verification cannot be enabled: THELIA_ENCRYPTION_KEY is missing or is not a valid key. Ask your technical team to generate one with "php Thelia thelia:secrets:generate-key" and declare it in the environment.' => 'La vérification en deux étapes ne peut pas être activée : THELIA_ENCRYPTION_KEY est absente ou n\'est pas une clé valide. Demandez à votre équipe technique d\'en générer une avec « php Thelia thelia:secrets:generate-key » et de la déclarer dans l\'environnement.',
 ];
