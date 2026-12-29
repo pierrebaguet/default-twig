@@ -1969,4 +1969,5 @@ return [
     'The forms of this page are saved separately. Save each one, or its changes will be lost.' => 'The forms of this page are saved separately. Save each one, or its changes will be lost.',
     ':' => ':',
     'No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).' => 'No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).',
+    'Only the orders and settlements of your sale units are listed. The credit limit, the outstanding, what is available and the age of what is owed cover the whole customer.' => 'Only the orders and settlements of your sale units are listed. The credit limit, the outstanding, what is available and the age of what is owed cover the whole customer.',
 ];

@@ -36,11 +36,15 @@ final readonly class CreditSettlementRepository
     }
 
     /**
+     * @param list<int>|null $saleUnitIds the sale units the orders are kept to, null for every order
+     *
      * @return array{rows: list<array<string, mixed>>, total: int, page: int, lastPage: int}
      */
-    public function pageOfCustomer(int $customerId, int $page): array
+    public function pageOfCustomer(int $customerId, int $page, ?array $saleUnitIds = null): array
     {
-        $query = OrderSettlementQuery::create()->useOrderQuery()->filterByCustomerId($customerId)->endUse();
+        $orders = OrderSettlementQuery::create()->useOrderQuery()->filterByCustomerId($customerId);
+        null === $saleUnitIds || $orders->filterBySaleUnitId($saleUnitIds, Criteria::IN);
+        $query = $orders->endUse();
         $total = (clone $query)->count();
         $lastPage = max(1, (int) ceil($total / self::PAGE_SIZE));
         $page = min(max(1, $page), $lastPage);

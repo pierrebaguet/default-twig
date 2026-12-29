@@ -55,6 +55,10 @@
             <li class="nav-item"><a class="nav-link active" href="{{ path('admin.customer.account.view', { customer_id: customer.id }) }}" aria-current="page" data-testid="customer-account-tab-account">{{ 'Account'|trans }}</a></li>
         </ul>
 
+        {% if sale_unit_restricted() %}
+            <div class="alert alert-info" data-testid="account-sale-units-notice">{{ 'Only the orders and settlements of your sale units are listed. The credit limit, the outstanding, what is available and the age of what is owed cover the whole customer.'|trans }}</div>
+        {% endif %}
+
         <div class="row g-3 mb-3" data-testid="account-position">
             {% if position.has_right %}
                 {{ _self.tile('Credit limit'|trans, position.limit, 'bi-speedometer2', 'primary', 'account-limit') }}

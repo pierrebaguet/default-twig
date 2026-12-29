@@ -24,6 +24,7 @@ use Thelia\Domain\Credit\Service\CreditAccountService;
 use Thelia\Domain\Credit\Service\CreditAmount;
 use Thelia\Domain\Credit\Service\DuePaymentsReader;
 use Thelia\Domain\Credit\Service\OutstandingCalculator;
+use Thelia\Domain\SaleUnit\Access\AdminSaleUnitScope;
 use Thelia\Domain\TradeTerms\TradeTermsOrigin;
 use Thelia\Domain\TradeTerms\TradeTermsResolver;
 use Thelia\Model\Currency;
@@ -35,6 +36,8 @@ use Thelia\Model\Customer;
  * produce them, the credit position (limit, outstanding, available, block, overrun), the ageing, the
  * orders that make up the outstanding and the history of the settlements. The amounts reach the page
  * as formatted text, from the DECIMAL strings the core gives, with no rounding before the display.
+ * An administrator restricted to some sale units is listed the orders and settlements of those units
+ * only; the position and the ageing stay the ones of the whole customer, and the page says so.
  */
 final readonly class CreditAccountContext
 {
@@ -48,6 +51,7 @@ final readonly class CreditAccountContext
         private AdminAccessChecker $access,
         private UrlGeneratorInterface $urls,
         private TranslatorInterface $translator,
+        private AdminSaleUnitScope $saleUnitScope,
     ) {
     }
 
@@ -63,8 +67,9 @@ final readonly class CreditAccountContext
         $outstanding = $recalculate ? $this->calculator->outstandingWithoutMemo($customerId) : $position->outstanding;
         $available = null === $position->limit ? null : CreditAmount::subtract($position->limit, $outstanding);
         $ageing = $this->calculator->ageingOf($customerId);
-        $orders = $this->due->page(new DuePaymentsFilter(customerId: $customerId), $ordersPage);
-        $history = $this->settlements->pageOfCustomer($customerId, $settlementsPage);
+        $saleUnitIds = $this->saleUnitScope->allowedSaleUnitIds();
+        $orders = $this->due->page(new DuePaymentsFilter(customerId: $customerId, saleUnitIds: $saleUnitIds), $ordersPage);
+        $history = $this->settlements->pageOfCustomer($customerId, $settlementsPage, $saleUnitIds);
         $currencies = [];
         foreach (CurrencyQuery::create()->find() as $currency) {
             $currencies[(int) $currency->getId()] = (string) $currency->getCode();
