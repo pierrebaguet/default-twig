@@ -281,13 +281,13 @@ final readonly class CouponConditionsRenderer
             $condition instanceof AbstractMatchCountries => array_merge($params, [
                 'field_name' => AbstractMatchCountries::COUNTRIES_LIST,
                 'selected_values' => $this->normalizeIdList($setValues[AbstractMatchCountries::COUNTRIES_LIST] ?? []),
-                'countries_choices' => $this->countryChoices($locale),
+                'countries_choices' => $this->countryChoices($locale, $this->normalizeIdList($setValues[AbstractMatchCountries::COUNTRIES_LIST] ?? [])),
                 'country_label' => $this->countryLabelFor($condition),
             ]),
             $condition instanceof MatchDeliveryModules => array_merge($params, [
                 'field_name' => MatchDeliveryModules::MODULES_LIST,
                 'selected_values' => $this->normalizeIdList($setValues[MatchDeliveryModules::MODULES_LIST] ?? []),
-                'delivery_modules_choices' => $this->deliveryModuleChoices($locale),
+                'delivery_modules_choices' => $this->deliveryModuleChoices($locale, $this->normalizeIdList($setValues[MatchDeliveryModules::MODULES_LIST] ?? [])),
             ]),
             $condition instanceof ForSomeCustomers => array_merge($params, [
                 'field_name' => ForSomeCustomers::CUSTOMERS_LIST,
@@ -374,22 +374,24 @@ final readonly class CouponConditionsRenderer
     }
 
     /** @return list<array{id: int, label: string}> */
-    private function deliveryModuleChoices(string $locale): array
+    private function deliveryModuleChoices(string $locale, array $selectedIds = []): array
     {
         $choices = [];
-        $modules = ModuleQuery::create()
-            ->filterByActivate(BaseModule::IS_ACTIVATED)
-            ->filterByType(BaseModule::DELIVERY_MODULE_TYPE)
-            ->find();
-
         $default = $this->defaultLocale();
-        foreach ($modules as $module) {
+        foreach (ModuleQuery::create()->filterByType(BaseModule::DELIVERY_MODULE_TYPE)->find() as $module) {
+            // A module the condition already names is offered even while turned off, so a save keeps it.
+            $isActive = BaseModule::IS_ACTIVATED === (int) $module->getActivate();
+            if (!$isActive && !\in_array((int) $module->getId(), array_map('intval', $selectedIds), true)) {
+                continue;
+            }
+
             // No title in the language of the interface: the one of the shop, then the code.
             $label = trim((string) $module->setLocale($locale)->getTitle());
             if ($label === '' && $default !== $locale) {
                 $label = trim((string) $module->setLocale($default)->getTitle());
             }
-            $choices[] = ['id' => (int) $module->getId(), 'label' => $label !== '' ? $label : (string) $module->getCode()];
+            $label = $label !== '' ? $label : (string) $module->getCode();
+            $choices[] = ['id' => (int) $module->getId(), 'label' => $isActive ? $label : \sprintf('%s (%s)', $label, $this->translator->trans('Inactive'))];
         }
 
         usort($choices, static fn (array $a, array $b): int => strcasecmp($a['label'], $b['label']));
@@ -397,13 +399,24 @@ final readonly class CouponConditionsRenderer
         return $choices;
     }
 
-    /** @return list<array{id: int, label: string}> */
-    private function countryChoices(string $locale): array
+    /**
+     * @param list<int|string> $selectedIds offered even while hidden from the buyers
+     *
+     * @return list<array{id: int, label: string}>
+     */
+    private function countryChoices(string $locale, array $selectedIds = []): array
     {
         $choices = array_map(
             static fn (array $country): array => ['id' => $country['id'], 'label' => $country['title']],
             $this->countryStates->labelledCountries($locale, visibleOnly: true),
         );
+        $missing = array_diff(array_map('intval', $selectedIds), array_column($choices, 'id'));
+
+        foreach ([] === $missing ? [] : $this->countryStates->labelledCountries($locale) as $country) {
+            if (\in_array($country['id'], $missing, true)) {
+                $choices[] = ['id' => $country['id'], 'label' => \sprintf('%s (%s)', $country['title'], $this->translator->trans('Hidden'))];
+            }
+        }
 
         usort($choices, static fn (array $a, array $b): int => strcasecmp($a['label'], $b['label']));
 

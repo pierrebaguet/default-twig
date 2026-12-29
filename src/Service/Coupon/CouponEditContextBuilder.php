@@ -79,6 +79,9 @@ final readonly class CouponEditContextBuilder
         $context['coupon'] = $coupon;
         $context['coupon_id'] = (int) $coupon->getId();
         $context['data'] = $this->dataFromModel($coupon, $locale);
+        // The carriers the coupon names are offered even while turned off: saved without them,
+        // an empty list would offer the free delivery to every carrier.
+        $context['shipping_modules'] = $this->shippingModuleChoices($context['data']['freeShippingForModules']);
         $context['exclusion_choices'] = $this->stacking->exclusionChoices((int) $coupon->getId(), $context['data']['excludedCouponIds'], ...$this->lookupLocales($locale));
         $context['coupon_inputs_html'] = $this->inputsRenderer->renderForServiceId((string) $coupon->getType(), $manager);
         $context['conditions'] = $this->summarizeConditions($conditionCollection);
@@ -382,17 +385,20 @@ final readonly class CouponEditContextBuilder
     }
 
     /**
+     * @param list<int> $selectedIds offered even while turned off
+     *
      * @return list<array{value: int, label: string}>
      */
-    private function shippingModuleChoices(): array
+    private function shippingModuleChoices(array $selectedIds = []): array
     {
         $items = [['value' => 0, 'label' => $this->translator->trans('All shipping methods')]];
-        $modules = ModuleQuery::create()
-            ->filterByActivate(BaseModule::IS_ACTIVATED)
-            ->filterByType(BaseModule::DELIVERY_MODULE_TYPE)
-            ->find();
-        foreach ($modules as $module) {
-            $items[] = ['value' => (int) $module->getId(), 'label' => (string) $module->getTitle()];
+        foreach (ModuleQuery::create()->filterByType(BaseModule::DELIVERY_MODULE_TYPE)->find() as $module) {
+            $isActive = BaseModule::IS_ACTIVATED === (int) $module->getActivate();
+            if (!$isActive && !\in_array((int) $module->getId(), $selectedIds, true)) {
+                continue;
+            }
+            $title = (string) $module->getTitle();
+            $items[] = ['value' => (int) $module->getId(), 'label' => $isActive ? $title : \sprintf('%s (%s)', $title, $this->translator->trans('Inactive'))];
         }
 
         usort($items, static fn ($a, $b) => strcmp($a['label'], $b['label']));
