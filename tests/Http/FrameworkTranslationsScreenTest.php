@@ -21,10 +21,13 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
 use Thelia\Core\Translation\Overlay\TranslationOverlayLoader;
+use Thelia\Core\SharedCache\SharedCacheKey;
+use Thelia\Core\SharedCache\SharedCachePurgerInterface;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
 use Thelia\Test\WebIntegrationTestCase;
+use Thelia\Tests\Unit\Core\SharedCache\RecordingSharedCachePurger;
 use Thelia\Tests\Support\BackOffice\AdminSessionInjector;
 
 /**
@@ -139,6 +142,19 @@ final class FrameworkTranslationsScreenTest extends WebIntegrationTestCase
         $crawler = $this->client->followRedirect();
         self::assertSame('Trouver', $this->row($crawler, 'Search')->filter('[data-testid="framework-translation-input"]')->attr('value'));
         self::assertStringContainsString('Translations saved: 1.', $crawler->html());
+    }
+
+    public function testASavedTranslationPurgesThePagesOfTheSharedCache(): void
+    {
+        $purger = new RecordingSharedCachePurger();
+        static::getContainer()->set(SharedCachePurgerInterface::class, $purger);
+        $this->screen('fr_FR');
+        $purger->calls = [];
+
+        $this->save('fr_FR', ['Search' => 'Trouver']);
+
+        self::assertSame(302, $this->client->getResponse()->getStatusCode());
+        self::assertContains([SharedCacheKey::ALL], $purger->calls, 'The pages in the cache still show the former wording.');
     }
 
     public function testEmptyingTheTranslationBringsTheThemeWordingBack(): void

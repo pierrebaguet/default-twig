@@ -33,6 +33,8 @@ use Thelia\Core\Event\Translation\TranslationEvent;
 use Thelia\Core\HttpFoundation\Session\Session as TheliaSession;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
+use Thelia\Core\SharedCache\SharedCacheInvalidator;
+use Thelia\Core\SharedCache\SharedCacheKey;
 use Thelia\Core\Template\TemplateDefinition;
 use Thelia\Core\Template\TemplateHelperInterface;
 use Thelia\Core\Translation\Translator;
@@ -60,6 +62,7 @@ final class TranslationsController
         private readonly SymfonyTranslationSaver $symfonySaver,
         private readonly ComposerPackageDirectories $composerPackages,
         private readonly TranslatorInterface $translator,
+        private readonly SharedCacheInvalidator $sharedCache,
         #[Autowire(param: 'kernel.debug')]
         private readonly bool $developerModeEnabled = false,
     ) {
@@ -112,6 +115,11 @@ final class TranslationsController
 
         /** @var array<string, string|null> $changes */
         $refused = $this->symfonySaver->save($editable, $this->editionLocale($request), $changes, $this->developerModeEnabled);
+
+        // Any page of the shop may show a message of the theme.
+        if ([] === $refused && [] !== $changes) {
+            $this->sharedCache->purge([SharedCacheKey::ALL]);
+        }
 
         $session = $request->getSession();
         if ($session instanceof TheliaSession && [] !== $changes) {
