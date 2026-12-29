@@ -98,6 +98,26 @@ final class DuePaymentsBackOfficeTest extends WebIntegrationTestCase
         self::assertStringContainsString('3 order(s)', $crawler->filter('[data-testid="due-payments-summary"]')->text());
     }
 
+    public function testAnAdministratorRestrictedToSaleUnitsSeesTheOrdersOfTheirUnitsOnly(): void
+    {
+        $mine = $this->factory->saleUnit();
+        $customer = $this->customer();
+        $reached = $this->order($customer, '100', '-5 days');
+        $reached->setSaleUnitId($mine->getId())->save($this->getPropelConnection());
+        $this->order($customer, '200', '-5 days')->setSaleUnitId($this->factory->saleUnit()->getId())->save($this->getPropelConnection());
+        $this->order($customer, '300', '-5 days');
+        $admin = $this->factory->restrictedAdmin([AdminResources::CUSTOMER_CREDIT => [AccessManager::VIEW]]);
+        $this->factory->adminSaleUnit($admin, $mine);
+        $admin->eraseCredentials();
+        $this->injector->setAdmin($admin);
+
+        $crawler = $this->client->request('GET', self::URL);
+
+        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+        self::assertSame(['due-payment-'.$reached->getId()], $crawler->filter('tr[data-testid^="due-payment-"]')->each(static fn ($row): string => (string) $row->attr('data-testid')));
+        self::assertSame('10000', $this->digits($crawler->filter('[data-testid="due-payments-remaining"]')->text()));
+    }
+
     public function testTheFiltersNarrowTheCustomerTheCompanyAndTheLateness(): void
     {
         $first = $this->customer('Alba', 'Quillfeather');
