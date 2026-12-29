@@ -398,6 +398,24 @@ final class SettlementBackOfficeTest extends WebIntegrationTestCase
         }
     }
 
+    public function testACancelledOrderOwesNothingAndOffersNoSettlement(): void
+    {
+        [, $order] = $this->customerWithOrder('800');
+        $token = $this->sessionToken($order);
+        $this->client->request('POST', $this->recordUrl($order), ['_token' => $token, 'amount' => '100', 'paid_at' => $this->today(), 'method' => 'Cheque']);
+        $settlement = OrderSettlementQuery::create()->filterByOrderId($order->getId())->findOne();
+        OrderTableMap::clearInstancePool();
+        OrderQuery::create()->findPk($order->getId())->setStatusId((int) OrderStatusQuery::create()->findOneByCode(OrderStatus::CODE_CANCELED)->getId())->save($this->getPropelConnection());
+        OrderTableMap::clearInstancePool();
+
+        $crawler = $this->client->request('GET', '/admin/order/update/'.$order->getId());
+
+        self::assertSame('0', $this->digitsBeforeCents($crawler->filter('[data-testid="order-settlements-balance"]')->text()), 'Nothing is left to settle on a cancelled order.');
+        self::assertCount(0, $crawler->filter('[data-testid="order-settle-open"]'));
+        self::assertCount(0, $crawler->filter('[data-testid="settlement-'.$settlement->getId().'-edit-open"]'), 'A change of a settlement would be refused too.');
+        self::assertCount(1, $crawler->filter('[data-testid="settlement-'.$settlement->getId().'-cancel-open"]'), 'A settlement entered by mistake can still be cancelled.');
+    }
+
     public function testAnOrderNotCountedInAnOutstandingHasNoSettlementBlock(): void
     {
         $customer = $this->factory->customer($this->factory->customerTitle());
