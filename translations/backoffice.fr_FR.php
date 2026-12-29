@@ -5105,6 +5105,7 @@ return [
     'The default lead time is a whole number of days, from 0 to %maximum%.' => 'Le délai par défaut est un nombre entier de jours, de 0 à %maximum%.',
     'Without supplier' => 'Sans fournisseur',
     'This article cannot be ordered from this supplier.' => 'Cet article ne se commande pas chez ce fournisseur.',
+    'A bundle is not ordered from a supplier: order its components.' => 'Un pack ne se commande pas chez un fournisseur : commandez ses composants.',
     'Set the price from the cost' => 'Fixer le prix depuis le coût',
     'Coefficient %value%: the price excluding taxes is the cost multiplied by the coefficient.' => 'Coefficient %value% : le prix hors taxes est le coût multiplié par le coefficient.',
     'Markup rate %value% %: the margin is that share of the price excluding taxes.' => 'Taux de marque %value% % : la marge représente cette part du prix hors taxes.',

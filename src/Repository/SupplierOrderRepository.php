@@ -252,7 +252,8 @@ final readonly class SupplierOrderRepository
     /**
      * Articles to add to a draft, by the start of a reference (of the combination or of the
      * product), of a product name or of an EAN code. The reference and the price of the supplier
-     * of the order come with each, and its price for who may see the purchase prices.
+     * of the order come with each, and its price for who may see the purchase prices. A bundle is
+     * not offered: its stock is the one of its components.
      *
      * @return list<array{id: int, ref: string, title: string, ean: string, supplier_ref: string, price?: ?string, in_order: bool}>
      */
@@ -272,7 +273,7 @@ final readonly class SupplierOrderRepository
              JOIN `product` p ON p.`id` = pse.`product_id`
              LEFT JOIN `product_i18n` pi ON pi.`id` = p.`id` AND pi.`locale` = :locale
              LEFT JOIN `product_sale_elements_supplier` link ON link.`product_sale_elements_id` = pse.`id` AND link.`supplier_id` = :supplier_id
-             WHERE pse.`ref` LIKE :prefix OR p.`ref` LIKE :prefix OR pi.`title` LIKE :prefix OR pse.`ean_code` LIKE :prefix
+             WHERE p.`is_bundle` = 0 AND (pse.`ref` LIKE :prefix OR p.`ref` LIKE :prefix OR pi.`title` LIKE :prefix OR pse.`ean_code` LIKE :prefix)
              ORDER BY pse.`ref`
              LIMIT '.self::SEARCH_LIMIT,
         );

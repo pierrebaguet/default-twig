@@ -1786,6 +1786,7 @@ return [
     'The customer order of this supplier order was cancelled after it was sent: tell the supplier, then cancel or close this order.' => 'The customer order of this supplier order was cancelled after it was sent: tell the supplier, then cancel or close this order.',
     'Orders can be sent at once only to a supplier with an order e-mail.' => 'Orders can be sent at once only to a supplier with an order e-mail.',
     'This article cannot be ordered from this supplier.' => 'This article cannot be ordered from this supplier.',
+    'A bundle is not ordered from a supplier: order its components.' => 'A bundle is not ordered from a supplier: order its components.',
     'Set the price from the cost' => 'Set the price from the cost',
     'Coefficient %value%: the price excluding taxes is the cost multiplied by the coefficient.' => 'Coefficient %value%: the price excluding taxes is the cost multiplied by the coefficient.',
     'Markup rate %value% %: the margin is that share of the price excluding taxes.' => 'Markup rate %value% %: the margin is that share of the price excluding taxes.',

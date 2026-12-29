@@ -153,6 +153,7 @@ final readonly class SupplierOrderWriteGate
                 SupplierOrderRefusedException::RECEPTION_CHANGED => $this->translator->trans('Goods of this order were received meanwhile: nothing was received. Check what is still expected and enter it again.'),
                 SupplierOrderRefusedException::ALREADY_SENT => $this->translator->trans('This order was already sent and has not changed since: it was not sent again.'),
                 SupplierOrderRefusedException::NOT_ORDERED_FROM => $this->translator->trans('This article cannot be ordered from this supplier.'),
+                SupplierOrderRefusedException::BUNDLE_NOT_ORDERED => $this->translator->trans('A bundle is not ordered from a supplier: order its components.'),
                 default => $this->translator->trans($refusal->getMessage()),
             };
         }

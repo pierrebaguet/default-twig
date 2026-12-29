@@ -490,6 +490,22 @@ final class SupplierOrderBackOfficeTest extends WebIntegrationTestCase
         self::assertCount(0, json_decode((string) $this->client->getResponse()->getContent(), true)['results'], 'The middle of a reference does not match.');
     }
 
+    public function testABundleIsNeitherFoundNorAddedToAnOrder(): void
+    {
+        $product = $this->factory->product($this->factory->category(), $this->factory->taxRule(), Currency::getDefaultCurrency());
+        $bundle = $this->factory->productSaleElement($product, ['ref' => 'BUNDLESEARCH-1']);
+        $product->setIsBundle(1)->save($this->getPropelConnection());
+        $order = $this->draft($this->supplier('Bundle'), []);
+        $url = self::LIST_URL.'/'.$order->getId();
+
+        $this->client->request('GET', $url.'/search?q=BUNDLESEARCH-');
+        self::assertSame([], json_decode((string) $this->client->getResponse()->getContent(), true)['results']);
+
+        $this->client->request('POST', $url.'/lines', ['_token' => $this->sessionToken(), 'product_sale_elements_id' => $bundle->getId(), 'quantity' => '5'], [], ['HTTP_ACCEPT' => 'application/json']);
+        self::assertSame(422, $this->client->getResponse()->getStatusCode());
+        self::assertSame('A bundle is not ordered from a supplier: order its components.', json_decode((string) $this->client->getResponse()->getContent(), true)['error']);
+    }
+
     public function testASendWithoutAnAddressIsRefusedAndTheDraftIsIntact(): void
     {
         $supplier = $this->supplier('No address');
