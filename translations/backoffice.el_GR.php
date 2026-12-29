@@ -1540,4 +1540,5 @@ return [
     'This address does not belong to a buyer of the company.' => 'Αυτή η διεύθυνση δεν ανήκει σε αγοραστή της εταιρείας.',
     'A bundle is not ordered from a supplier: order its components.' => 'Ένα πακέτο δεν παραγγέλνεται από προμηθευτή: παραγγείλετε τα συστατικά του.',
     'Deleted target: this rule opens nothing, and keeps the rest of the catalog closed until another allow rule is written or this one is deleted.' => 'Διαγραμμένος στόχος: αυτός ο κανόνας δεν ανοίγει τίποτα και κρατά τον υπόλοιπο κατάλογο κλειστό μέχρι να γραφτεί άλλος κανόνας που επιτρέπει ή να διαγραφεί αυτός.',
+    'Amounts that name no currency, such as coupons, delivery costs, gift wrappings, fixed-amount taxes, company limits and module thresholds, were not converted: check them, they are now read in %currency%.' => 'Τα ποσά χωρίς νόμισμα, όπως κουπόνια, έξοδα αποστολής, συσκευασίες δώρου, φόροι σταθερού ποσού, όρια εταιρειών και κατώφλια ενοτήτων, δεν μετατράπηκαν: ελέγξτε τα, διαβάζονται πλέον σε %currency%.',
 ];

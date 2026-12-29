@@ -1970,4 +1970,5 @@ return [
     ':' => ':',
     'No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).' => 'No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).',
     'Only the orders and settlements of your sale units are listed. The credit limit, the outstanding, what is available and the age of what is owed cover the whole customer.' => 'Only the orders and settlements of your sale units are listed. The credit limit, the outstanding, what is available and the age of what is owed cover the whole customer.',
+    'Amounts that name no currency, such as coupons, delivery costs, gift wrappings, fixed-amount taxes, company limits and module thresholds, were not converted: check them, they are now read in %currency%.' => 'Amounts that name no currency, such as coupons, delivery costs, gift wrappings, fixed-amount taxes, company limits and module thresholds, were not converted: check them, they are now read in %currency%.',
 ];

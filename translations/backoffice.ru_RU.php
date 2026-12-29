@@ -1704,4 +1704,5 @@ return [
     'This address does not belong to a buyer of the company.' => 'Этот адрес не принадлежит покупателю компании.',
     'A bundle is not ordered from a supplier: order its components.' => 'Комплект не заказывается у поставщика: закажите его составляющие.',
     'Deleted target: this rule opens nothing, and keeps the rest of the catalog closed until another allow rule is written or this one is deleted.' => 'Удалённая цель: это правило ничего не открывает и держит остальной каталог закрытым, пока не будет создано другое разрешающее правило или не будет удалено это.',
+    'Amounts that name no currency, such as coupons, delivery costs, gift wrappings, fixed-amount taxes, company limits and module thresholds, were not converted: check them, they are now read in %currency%.' => 'Суммы без валюты (купоны, стоимость доставки, подарочные упаковки, налоги фиксированной суммы, лимиты компаний и пороги модулей) не пересчитаны: проверьте их, теперь они считаются в %currency%.',
 ];

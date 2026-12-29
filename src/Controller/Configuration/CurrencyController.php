@@ -171,7 +171,23 @@ final class CurrencyController
             actionLabel: 'Currency set default',
             successRoute: self::LIST_ROUTE,
             describeForLog: fn (CurrencyUpdateEvent $event): array => $this->describeUpdated($event, 'set as default'),
+            afterDispatch: fn (CurrencyUpdateEvent $event) => $this->warnAboutAmountsWithNoCurrency($request, $event),
         );
+    }
+
+    private function warnAboutAmountsWithNoCurrency(Request $request, CurrencyUpdateEvent $event): void
+    {
+        $session = $request->getSession();
+        $currency = $event->getCurrency();
+
+        if (!$session instanceof FlashBagAwareSessionInterface || null === $currency) {
+            return;
+        }
+
+        $session->getFlashBag()->add('warning', $this->translator->trans(
+            'Amounts that name no currency, such as coupons, delivery costs, gift wrappings, fixed-amount taxes, company limits and module thresholds, were not converted: check them, they are now read in %currency%.',
+            ['%currency%' => (string) $currency->getCode()],
+        ));
     }
 
     #[Route('/set-visible', name: 'set-visible', methods: ['POST'])]

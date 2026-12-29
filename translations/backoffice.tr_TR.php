@@ -1541,4 +1541,5 @@ return [
     'This address does not belong to a buyer of the company.' => 'Bu adres şirketin bir alıcısına ait değil.',
     'A bundle is not ordered from a supplier: order its components.' => 'Paket ürün tedarikçiden sipariş edilmez: bileşenlerini sipariş edin.',
     'Deleted target: this rule opens nothing, and keeps the rest of the catalog closed until another allow rule is written or this one is deleted.' => 'Silinmiş hedef: bu kural hiçbir şeyi açmaz ve başka bir izin kuralı yazılana ya da bu kural silinene kadar kataloğun geri kalanını kapalı tutar.',
+    'Amounts that name no currency, such as coupons, delivery costs, gift wrappings, fixed-amount taxes, company limits and module thresholds, were not converted: check them, they are now read in %currency%.' => 'Kuponlar, teslimat ücretleri, hediye paketleri, sabit tutarlı vergiler, firma limitleri ve modül eşikleri gibi para birimi belirtmeyen tutarlar dönüştürülmedi: bunları kontrol edin, artık %currency% olarak okunuyor.',
 ];

@@ -1847,4 +1847,5 @@ return [
     'This address does not belong to a buyer of the company.' => 'Diese Adresse gehört keinem Käufer der Firma.',
     'A bundle is not ordered from a supplier: order its components.' => 'Ein Set wird nicht beim Lieferanten bestellt: Bestellen Sie seine Bestandteile.',
     'Deleted target: this rule opens nothing, and keeps the rest of the catalog closed until another allow rule is written or this one is deleted.' => 'Gelöschtes Ziel: Diese Regel gibt nichts frei und hält den Rest des Katalogs gesperrt, bis eine andere Erlaubnisregel angelegt oder diese gelöscht wird.',
+    'Amounts that name no currency, such as coupons, delivery costs, gift wrappings, fixed-amount taxes, company limits and module thresholds, were not converted: check them, they are now read in %currency%.' => 'Beträge ohne Währung, wie Gutscheine, Versandkosten, Geschenkverpackungen, Festbetragssteuern, Firmenlimits und Modulschwellen, wurden nicht umgerechnet: Bitte prüfen Sie sie, sie gelten jetzt in %currency%.',
 ];

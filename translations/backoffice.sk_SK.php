@@ -1540,4 +1540,5 @@ return [
     'This address does not belong to a buyer of the company.' => 'Táto adresa nepatrí žiadnemu nákupcovi spoločnosti.',
     'A bundle is not ordered from a supplier: order its components.' => 'Sada sa u dodávateľa neobjednáva: objednajte jej súčasti.',
     'Deleted target: this rule opens nothing, and keeps the rest of the catalog closed until another allow rule is written or this one is deleted.' => 'Odstránený cieľ: toto pravidlo nič nesprístupňuje a ponecháva zvyšok katalógu uzavretý, kým nevznikne iné povoľujúce pravidlo alebo toto nebude odstránené.',
+    'Amounts that name no currency, such as coupons, delivery costs, gift wrappings, fixed-amount taxes, company limits and module thresholds, were not converted: check them, they are now read in %currency%.' => 'Sumy bez meny, napríklad kupóny, poštovné, darčekové balenia, dane v pevnej výške, limity firiem a prahy modulov, neboli prepočítané: skontrolujte ich, teraz sa čítajú v mene %currency%.',
 ];

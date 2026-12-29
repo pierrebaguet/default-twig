@@ -1704,4 +1704,5 @@ return [
     'This address does not belong to a buyer of the company.' => 'Dit adres is niet van een inkoper van het bedrijf.',
     'A bundle is not ordered from a supplier: order its components.' => 'Een bundel wordt niet bij een leverancier besteld: bestel de onderdelen ervan.',
     'Deleted target: this rule opens nothing, and keeps the rest of the catalog closed until another allow rule is written or this one is deleted.' => 'Verwijderd doel: deze regel stelt niets open en houdt de rest van de catalogus gesloten tot een andere toestaanregel wordt gemaakt of deze wordt verwijderd.',
+    'Amounts that name no currency, such as coupons, delivery costs, gift wrappings, fixed-amount taxes, company limits and module thresholds, were not converted: check them, they are now read in %currency%.' => 'Bedragen zonder valuta, zoals coupons, verzendkosten, cadeauverpakkingen, belastingen met een vast bedrag, bedrijfslimieten en moduledrempels, zijn niet omgerekend: controleer ze, ze worden nu in %currency% gelezen.',
 ];

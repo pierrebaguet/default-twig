@@ -1540,4 +1540,5 @@ return [
     'This address does not belong to a buyer of the company.' => '此地址不属于该公司的采购人员。',
     'A bundle is not ordered from a supplier: order its components.' => '套装商品不向供应商订购：请订购其组成部分。',
     'Deleted target: this rule opens nothing, and keeps the rest of the catalog closed until another allow rule is written or this one is deleted.' => '目标已删除：此规则不开放任何内容，并使目录其余部分保持关闭，直到创建另一条允许规则或删除此规则。',
+    'Amounts that name no currency, such as coupons, delivery costs, gift wrappings, fixed-amount taxes, company limits and module thresholds, were not converted: check them, they are now read in %currency%.' => '未指定货币的金额（例如优惠券、运费、礼品包装、定额税、公司限额和模块阈值）未进行换算：请检查这些金额，它们现在以 %currency% 计。',
 ];
