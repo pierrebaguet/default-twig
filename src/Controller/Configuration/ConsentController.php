@@ -41,7 +41,6 @@ use Thelia\Model\Consent;
 use Thelia\Model\ConsentQuery;
 use Thelia\Model\ContentQuery;
 use Thelia\Model\LangQuery;
-use Thelia\Model\Map\ContentI18nTableMap;
 use Thelia\Tools\TokenProvider;
 use Twig\Environment;
 
@@ -125,9 +124,10 @@ final class ConsentController
     #[Route('/save/{consent_id}', name: 'save', methods: ['POST'], requirements: ['consent_id' => '\d+'])]
     public function processUpdate(int $consent_id, Request $request): Response
     {
+        $linkedContentId = ConsentQuery::create()->findPk($consent_id)?->getContentId();
         $form = $this->formFactory->createNamed('thelia_consent_modification', ConsentType::class, null, [
             'include_id' => true,
-            'content_choices' => $this->contentChoiceMap($request->getLocale()),
+            'content_choices' => $this->contentChoiceMap($request->getLocale(), $linkedContentId),
         ]);
 
         return $this->action->submit(
@@ -343,29 +343,34 @@ final class ConsentController
             'active' => $consent->isActive(),
         ], [
             'include_id' => true,
-            'content_choices' => $this->contentChoiceMap($locale),
+            'content_choices' => $this->contentChoiceMap($locale, $consent->getContentId()),
         ]);
     }
 
     /**
+     * The visible contents, and the one the consent already links to even while offline: a
+     * language where a page has no title must not take it off the list, and unlink it on save.
+     *
      * @return list<array{id: int, title: string}>
      */
-    private function contentChoices(string $locale): array
+    private function contentChoices(string $locale, ?int $linkedContentId): array
     {
-        $contents = ContentQuery::create()
-            ->filterByVisible(1)
-            ->joinWithI18n($locale)
-            ->orderBy(ContentI18nTableMap::COL_TITLE)
-            ->find();
-        $rows = [];
-        foreach ($contents as $content) {
-            $content->setLocale($locale);
-            $title = (string) $content->getTitle();
-            if ($title === '') {
-                continue;
-            }
-            $rows[] = ['id' => (int) $content->getId(), 'title' => $title];
+        $query = ContentQuery::create()->joinWithI18n($locale)->filterByVisible(1);
+        if (null !== $linkedContentId) {
+            $query->_or()->filterById($linkedContentId);
         }
+
+        $default = $this->defaultLocale();
+        $rows = [];
+        foreach ($query->find() as $content) {
+            $title = trim((string) $content->setLocale($locale)->getTitle());
+            if ('' === $title) {
+                $title = trim((string) $content->setLocale($default)->getTitle());
+            }
+            $rows[] = ['id' => (int) $content->getId(), 'title' => '' !== $title ? $title : '#'.$content->getId()];
+        }
+
+        usort($rows, static fn (array $a, array $b): int => strcasecmp($a['title'], $b['title']));
 
         return $rows;
     }
@@ -373,10 +378,10 @@ final class ConsentController
     /**
      * @return array<string, int>
      */
-    private function contentChoiceMap(string $locale): array
+    private function contentChoiceMap(string $locale, ?int $linkedContentId = null): array
     {
         $map = [];
-        foreach ($this->contentChoices($locale) as $choice) {
+        foreach ($this->contentChoices($locale, $linkedContentId) as $choice) {
             $map[\sprintf('%s (#%d)', $choice['title'], $choice['id'])] = $choice['id'];
         }
 
