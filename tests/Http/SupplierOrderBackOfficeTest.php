@@ -518,6 +518,19 @@ final class SupplierOrderBackOfficeTest extends WebIntegrationTestCase
         self::assertNull($this->reload($order)->getSentAt());
     }
 
+    public function testAReceivedOrderShowsTheUnitPriceWithTheDecimalsItWasAgreedAt(): void
+    {
+        $supplier = $this->supplier('Decimals');
+        [$precise] = $this->article($supplier, 'DECIMALS-PRECISE', price: '80.125');
+        [$plain] = $this->article($supplier, 'DECIMALS-PLAIN', price: '2.5');
+        $order = $this->sentOrder($supplier, [$precise, $plain], 2.0);
+        $this->client->request('POST', self::LIST_URL.'/'.$order->getId().'/receive-all', ['_token' => $this->sessionToken(), 'update_purchase_price' => '0']);
+
+        $prices = $this->client->request('GET', self::LIST_URL.'/'.$order->getId())->filter('[data-so-fixed-price]')->each(static fn ($price): string => (string) preg_replace('/[^\d.,]/u', '', $price->text()));
+
+        self::assertSame(['80.125', '2.50'], str_replace(',', '.', $prices));
+    }
+
     public function testThePurchaseOrderIsServedInPdf(): void
     {
         $supplier = $this->supplier('Pdf');

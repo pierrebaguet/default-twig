@@ -39,6 +39,8 @@ final readonly class SupplierOrderPresenter
     /** AdminResources::PURCHASE_PRICE, spelled out so the theme still boots on a core without it. */
     public const PRICE_RESOURCE = 'admin.purchase-price';
 
+    private const int STORED_DECIMALS = 6;
+
     public function __construct(
         private SupplierOrderRepository $orders,
         private SupplierCalendar $calendar,
@@ -226,9 +228,19 @@ final readonly class SupplierOrderPresenter
         ];
     }
 
-    public function money(float $amount, string $currencyCode, string $locale): string
+    /**
+     * @param int|null $maximumDecimals more decimals than the currency has, for a price agreed below the cent
+     */
+    public function money(float $amount, string $currencyCode, string $locale, ?int $maximumDecimals = null): string
     {
-        $formatted = '' === $currencyCode ? false : (new \NumberFormatter($locale, \NumberFormatter::CURRENCY))->formatCurrency($amount, $currencyCode);
+        $formatter = new \NumberFormatter($locale, \NumberFormatter::CURRENCY);
+
+        if ('' !== $currencyCode && null !== $maximumDecimals) {
+            $formatter->setTextAttribute(\NumberFormatter::CURRENCY_CODE, $currencyCode);
+            $formatter->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, $maximumDecimals);
+        }
+
+        $formatted = '' === $currencyCode ? false : $formatter->formatCurrency($amount, $currencyCode);
 
         return false === $formatted ? number_format($amount, 2, '.', ' ').' '.$currencyCode : $formatted;
     }
@@ -259,7 +271,7 @@ final readonly class SupplierOrderPresenter
                 'quantity' => $quantity,
                 'quantity_label' => self::number($quantity),
                 'unit_price' => null === $price ? '' : self::decimal((string) $line->getUnitPrice()),
-                'unit_price_label' => null === $price ? '-' : $this->money($price, $currencyCode, $locale),
+                'unit_price_label' => null === $price ? '-' : $this->money($price, $currencyCode, $locale, self::STORED_DECIMALS),
                 'total_value' => $quantity * ($price ?? 0.0),
                 'total_label' => $this->money($quantity * ($price ?? 0.0), $currencyCode, $locale),
                 'confirmed_quantity' => $confirmed,
