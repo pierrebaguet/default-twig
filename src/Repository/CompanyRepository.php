@@ -17,6 +17,7 @@ namespace BackOfficeDefaultTwigBundle\Repository;
 use BackOfficeDefaultTwigBundle\Service\Order\OrderAccess;
 use BackOfficeDefaultTwigBundle\Service\Sales\PortfolioAccess;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Thelia\Model\Address;
 use Thelia\Model\AddressQuery;
 use Thelia\Model\Company;
 use Thelia\Model\CompanyCustomerQuery;
@@ -285,6 +286,59 @@ final readonly class CompanyRepository
         }
 
         return $addresses;
+    }
+
+    /**
+     * The addresses of the buyers that are not shared with the company yet, the latest first.
+     *
+     * @return list<array{id: int, label: string}>
+     */
+    public function addressesToShare(Company $company): array
+    {
+        $buyerIds = $this->buyerIdsInReach((int) $company->getId());
+        if ([] === $buyerIds) {
+            return [];
+        }
+
+        $rows = AddressQuery::create()
+            ->filterByCustomerId($buyerIds, Criteria::IN)
+            ->filterByCompanyId(null, Criteria::ISNULL)
+            ->orderById(Criteria::DESC)
+            ->limit(self::CHOICE_LIMIT)
+            ->select(['Id', 'Firstname', 'Lastname', 'Address1', 'Zipcode', 'City'])
+            ->find();
+
+        $choices = [];
+        foreach ($rows as $row) {
+            $street = trim($row['Address1'].', '.$row['Zipcode'].' '.$row['City'], ', ');
+            $choices[] = ['id' => (int) $row['Id'], 'label' => trim($row['Firstname'].' '.$row['Lastname']).' - '.$street];
+        }
+
+        return $choices;
+    }
+
+    public function findAddressToShare(Company $company, int $addressId): ?Address
+    {
+        $buyerIds = $this->buyerIdsInReach((int) $company->getId());
+
+        return [] === $buyerIds || $addressId <= 0
+            ? null
+            : AddressQuery::create()
+                ->filterById($addressId)
+                ->filterByCustomerId($buyerIds, Criteria::IN)
+                ->filterByCompanyId(null, Criteria::ISNULL)
+                ->findOne();
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function buyerIdsInReach(int $companyId): array
+    {
+        $query = CompanyCustomerQuery::create()->filterByCompanyId($companyId);
+        $this->portfolio?->restrict($query, CompanyCustomerTableMap::COL_CUSTOMER_ID);
+
+        return array_map('intval', array_values($query->select(['CustomerId'])->find()->getData()));
     }
 
     /**

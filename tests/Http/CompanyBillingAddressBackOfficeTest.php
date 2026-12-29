@@ -19,9 +19,13 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Thelia\Domain\Company\CompanyFacade;
 use Thelia\Domain\Company\DTO\CompanyData;
 use Thelia\Model\Address;
+use Thelia\Model\AddressQuery;
 use Thelia\Model\Company;
 use Thelia\Model\CompanyQuery;
 use Thelia\Model\ConfigQuery;
+use Thelia\Model\Customer;
+use Thelia\Model\CustomerQuery;
+use Thelia\Model\Map\AddressTableMap;
 use Thelia\Model\Map\CompanyTableMap;
 use Thelia\Test\FixtureFactory;
 use Thelia\Test\WebIntegrationTestCase;
@@ -80,6 +84,44 @@ final class CompanyBillingAddressBackOfficeTest extends WebIntegrationTestCase
         self::assertSame((int) $billing->getId(), (int) $this->reload($company)->getBillingAddressId());
     }
 
+    public function testAnAddressOfABuyerIsSharedFromTheSheetThenChosenAsTheBillingAddress(): void
+    {
+        [$company] = $this->companyWithSharedAddresses(0);
+        $address = $this->factory->address($this->buyerOf($company));
+        $sheet = '/admin/companies/'.$company->getId();
+
+        $page = $this->client->request('GET', $sheet.'?tab=addresses');
+        $form = $page->filter('[data-testid="company-address-share-form"]');
+        self::assertCount(1, $form, 'The addresses tab offers to share an address of a buyer.');
+        $share = $form->form();
+        $share['address_id'] = (string) $address->getId();
+        $this->client->submit($share);
+        self::assertSame(302, $this->client->getResponse()->getStatusCode());
+
+        $page = $this->client->request('GET', $sheet.'?tab=infos');
+        $infos = $page->filter('[data-testid="company-edit-form"]')->form();
+        $infos['billing_address_id'] = (string) $address->getId();
+        $this->client->submit($infos);
+
+        self::assertSame((int) $address->getId(), (int) $this->reload($company)->getBillingAddressId());
+    }
+
+    public function testOnlyAnAddressOfABuyerOfTheCompanyIsShared(): void
+    {
+        [$company] = $this->companyWithSharedAddresses(0);
+        $this->factory->address($this->buyerOf($company));
+        $stranger = $this->factory->address($this->factory->customer($this->factory->customerTitle()));
+
+        $page = $this->client->request('GET', '/admin/companies/'.$company->getId().'?tab=addresses');
+        self::assertCount(0, $page->filter('[data-testid="company-address-share-form"] option[value="'.$stranger->getId().'"]'));
+
+        $token = (string) $page->filter('[data-testid="company-address-share-form"] input[name="_token"]')->attr('value');
+        $this->client->request('POST', '/admin/companies/'.$company->getId().'/addresses/share', ['_token' => $token, 'address_id' => (string) $stranger->getId()]);
+
+        AddressTableMap::clearInstancePool();
+        self::assertNull(AddressQuery::create()->findPk($stranger->getId())?->getCompanyId());
+    }
+
     /**
      * @return array{Company, list<Address>}
      */
@@ -97,6 +139,13 @@ final class CompanyBillingAddressBackOfficeTest extends WebIntegrationTestCase
         }
 
         return [$company, $addresses];
+    }
+
+    private function buyerOf(Company $company): Customer
+    {
+        return CustomerQuery::create()
+            ->useCompanyCustomerQuery()->filterByCompanyId($company->getId())->endUse()
+            ->findOne();
     }
 
     private function reload(Company $company): Company

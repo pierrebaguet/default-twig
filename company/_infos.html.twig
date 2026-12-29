@@ -36,6 +36,9 @@
                             {% endfor %}
                         </select>
                         <div class="form-text">{{ 'One of the addresses shared with the company. Invoices are made out to it, with the name, the SIRET and the VAT number above.'|trans }}</div>
+                        {% if not billing_address_choices %}
+                            <a class="small" href="{{ path('admin.company.view', { company_id: company.id, tab: 'addresses' }) }}" data-testid="company-billing-share-link">{{ 'Share an address of a buyer'|trans }}</a>
+                        {% endif %}
                     </div>
                     <div class="col-md-6">
                         <label class="form-label" for="company-notification">{{ 'Notification e-mail address'|trans }}</label>

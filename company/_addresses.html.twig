@@ -31,5 +31,27 @@
         {% else %}
             <p class="text-muted mb-0" data-testid="company-addresses-empty">{{ 'No address is shared with this company yet.'|trans }}</p>
         {% endif %}
+
+        {% if can_update and can_view_customers %}
+            {% if addresses_to_share %}
+                <form method="post" action="{{ path('admin.company.address.share', { company_id: company.id }) }}" class="row g-2 align-items-end mt-3" data-testid="company-address-share-form">
+                    <input type="hidden" name="_token" value="{{ assignToken() }}">
+                    <div class="col-md-8">
+                        <label class="form-label" for="company-address-share">{{ 'Address of a buyer'|trans }}</label>
+                        <select id="company-address-share" name="address_id" class="form-select" required>
+                            {% for choice in addresses_to_share %}
+                                <option value="{{ choice.id }}">{{ choice.label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-auto">
+                        <button type="submit" class="btn btn-outline-primary" data-testid="company-address-share-submit">{{ 'Share with the company'|trans }}</button>
+                    </div>
+                    <div class="col-12 form-text">{{ 'A shared address is seen by every buyer of the company, and can be chosen as its billing address.'|trans }}</div>
+                </form>
+            {% else %}
+                <p class="form-text mt-3 mb-0" data-testid="company-address-share-none">{{ 'To give the company an address, create one on the customer sheet of a buyer, then share it here.'|trans }}</p>
+            {% endif %}
+        {% endif %}
     </div>
 </div>

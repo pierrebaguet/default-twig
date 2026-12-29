@@ -120,9 +120,12 @@ final readonly class CompanySheetContext
      */
     public function addresses(Company $company): array
     {
+        $canViewCustomers = $this->access->canView(AdminResources::CUSTOMER);
+
         return [
             'addresses' => $this->companies->sharedAddresses($company),
-            'can_view_customers' => $this->access->canView(AdminResources::CUSTOMER),
+            'addresses_to_share' => $canViewCustomers ? $this->companies->addressesToShare($company) : [],
+            'can_view_customers' => $canViewCustomers,
         ];
     }
 

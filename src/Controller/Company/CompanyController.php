@@ -193,6 +193,31 @@ final class CompanyController
         }, keepInput: true);
     }
 
+    #[Route('/{company_id}/addresses/share', name: 'address.share', methods: ['POST'], requirements: ['company_id' => '\d+'])]
+    public function shareAddress(int $company_id, Request $request): Response
+    {
+        // Sharing picks among the addresses of the customers, which the right on them opens.
+        if ($denied = $this->access->check(AdminResources::CUSTOMER, [], AccessManager::VIEW)) {
+            return $denied;
+        }
+
+        $redirect = $this->urls->generate(self::VIEW_ROUTE, ['company_id' => $company_id, 'tab' => 'addresses']);
+
+        return $this->gate->run($request, AccessManager::UPDATE, self::UPDATE_LABEL, $redirect, $company_id, 'Address shared with the company.', function () use ($company_id, $request): string {
+            $company = $this->require($company_id);
+            $address = $this->companies->findAddressToShare($company, (int) $request->request->get('address_id', 0));
+            $creator = $address?->getCustomer();
+
+            if (null === $address || null === $creator) {
+                throw new CompanyRefusedException($this->translator->trans('This address does not belong to a buyer of the company.'));
+            }
+
+            $this->facade->shareAddress($creator, $address, true);
+
+            return \sprintf('Address %d shared with the company %s', (int) $address->getId(), (string) $company->getName());
+        });
+    }
+
     #[Route('/{company_id}/suspend', name: 'suspend', methods: ['POST'], requirements: ['company_id' => '\d+'])]
     public function suspend(int $company_id, Request $request): Response
     {
