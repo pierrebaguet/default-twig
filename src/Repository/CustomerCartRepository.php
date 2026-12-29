@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Repository;
 
+use BackOfficeDefaultTwigBundle\Service\Order\OrderAccess;
 use BackOfficeDefaultTwigBundle\Service\Order\OrderRoundingRule;
 use Propel\Runtime\Propel;
 
@@ -29,6 +30,11 @@ use Propel\Runtime\Propel;
  */
 final readonly class CustomerCartRepository
 {
+    public function __construct(
+        private OrderAccess $orderAccess,
+    ) {
+    }
+
     /**
      * The customer's cart with at least one line and no order, created on or after
      * $createdSince and active on or after $activeSince: the most recently active one.
@@ -70,7 +76,7 @@ final readonly class CustomerCartRepository
             FROM cart c
             JOIN cart_item ci ON ci.cart_id = c.id
             WHERE c.customer_id = :customer
-              AND c.created_at >= :since
+              AND c.created_at >= :since'.$this->orderAccess->sqlCondition('c.sale_unit_id').'
               AND NOT EXISTS (SELECT 1 FROM `order` o WHERE o.cart_id = c.id)
             GROUP BY c.id, c.currency_id, c.created_at, c.updated_at
             HAVING '.$activity.'

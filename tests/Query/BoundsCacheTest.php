@@ -16,9 +16,12 @@ namespace BackOfficeDefaultTwigBundle\Tests\Query;
 
 use BackOfficeDefaultTwigBundle\Repository\CustomerRepository;
 use BackOfficeDefaultTwigBundle\Repository\OrderRepository;
+use BackOfficeDefaultTwigBundle\Service\Customer\CustomerFilterCatalog;
 use BackOfficeDefaultTwigBundle\Service\Order\OrderAccess;
+use BackOfficeDefaultTwigBundle\Service\Order\OrderFilterCatalog;
 use BackOfficeDefaultTwigBundle\Service\Sales\PortfolioAccess;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Contracts\Service\ResetInterface;
 use Thelia\Domain\Sales\Service\PortfolioResolver;
 use Thelia\Domain\SaleUnit\Access\AdminSaleUnitScope;
 use Thelia\Model\OrderStatus;
@@ -105,6 +108,28 @@ final class BoundsCacheTest extends IntegrationTestCase
         self::assertGreaterThan(1000000.0, $everything);
         self::assertLessThan($everything, $restricted->getAmountBounds()['max'], 'A unit that holds no order has no large amount, whatever another administrator caches.');
         self::assertSame($everything, $this->orders($this->cache)->getAmountBounds()['max']);
+    }
+
+    public function testTheMemoisedBoundsAreForgottenWithTheRequest(): void
+    {
+        $memoised = [
+            CustomerFilterCatalog::class => ['totalSpentBounds', 'orderCountBounds'],
+            OrderFilterCatalog::class => ['amountBounds', 'itemsBounds'],
+        ];
+
+        foreach ($memoised as $class => $properties) {
+            $catalog = (new \ReflectionClass($class))->newInstanceWithoutConstructor();
+            self::assertInstanceOf(ResetInterface::class, $catalog);
+            foreach ($properties as $property) {
+                (new \ReflectionProperty($class, $property))->setValue($catalog, ['min' => 0, 'max' => 1, 'step' => 1]);
+            }
+
+            $catalog->reset();
+
+            foreach ($properties as $property) {
+                self::assertNull((new \ReflectionProperty($class, $property))->getValue($catalog));
+            }
+        }
     }
 
     private function orders(?ArrayAdapter $cache): OrderRepository
