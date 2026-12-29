@@ -28,6 +28,7 @@ use Thelia\Model\TradeTermsAssignment;
 use Thelia\Model\TradeTermsAssignmentQuery;
 use Thelia\Model\TradeTermsModule;
 use Thelia\Model\TradeTermsModuleQuery;
+use Thelia\Module\BaseModule;
 
 /**
  * Writes the sets of trade terms, the modules they allow or deny and their assignments. The rules
@@ -80,8 +81,10 @@ final readonly class TradeTermsWriter
             foreach (TradeTermsModuleQuery::create()->filterByTradeTermsId($terms->getId())->find($connection) as $row) {
                 $current[(int) $row->getModuleId()] = $row;
             }
+            // The sheet offers the active modules only: the rules of the others are not on the form.
+            $offered = ModuleQuery::create()->filterById(array_keys($current))->filterByActivate(BaseModule::IS_ACTIVATED)->select('Id')->find($connection)->getData();
             foreach ($current as $moduleId => $row) {
-                if (!isset($known[$moduleId])) {
+                if (!isset($known[$moduleId]) && \in_array($moduleId, $offered, false)) {
                     $row->delete($connection);
                 }
             }
