@@ -297,6 +297,17 @@ final readonly class CompanyRepository
             $choices[] = ['id' => $address['id'], 'label' => trim(('' !== $address['label'] ? $address['label'].' - ' : '').$address['address'])];
         }
 
+        // The one the company has is offered even beyond the first addresses: saved without it,
+        // the sheet would take the billing address away.
+        $billingAddressId = (int) $company->getBillingAddressId();
+        if ($billingAddressId > 0 && !\in_array($billingAddressId, array_column($choices, 'id'), true)) {
+            $billing = AddressQuery::create()->filterById($billingAddressId)->filterByCompanyId((int) $company->getId())->findOne();
+            if (null !== $billing) {
+                $street = trim($billing->getAddress1().', '.$billing->getZipcode().' '.$billing->getCity(), ', ');
+                $choices[] = ['id' => $billingAddressId, 'label' => trim(('' !== (string) $billing->getLabel() ? $billing->getLabel().' - ' : '').$street)];
+            }
+        }
+
         return $choices;
     }
 
