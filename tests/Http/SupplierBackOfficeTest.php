@@ -18,6 +18,7 @@ use BackOfficeDefaultTwigBundle\Service\Purchasing\PurchasingSupport;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
+use Thelia\Domain\Catalog\Stock\OutOfStockPolicy;
 use Thelia\Domain\Purchasing\Supplier\SupplierData;
 use Thelia\Domain\Purchasing\Supplier\SupplierLinkData;
 use Thelia\Domain\Purchasing\Supplier\SupplierLinkService;
@@ -237,6 +238,21 @@ final class SupplierBackOfficeTest extends WebIntegrationTestCase
         self::assertSame(422, $this->client->getResponse()->getStatusCode());
         self::assertSame('TYPED-REF', $page->filter('input[name="supplier_ref['.$id.']"]')->attr('value'));
         self::assertSame('many', $page->filter('input[name="pack_quantity['.$id.']"]')->attr('value'));
+    }
+
+    public function testRemovingTheLastSupplierOfACombinationOrderedAtEachSaleWarnsThatNothingWillBeOrdered(): void
+    {
+        $product = $this->factory->product($this->factory->category(), $this->factory->taxRule(), Currency::getDefaultCurrency());
+        $saleElements = $product->getDefaultSaleElements();
+        $saleElements->setOutOfStockPolicy(OutOfStockPolicy::OrderFromSupplier->value)->save();
+        $token = $this->sessionToken();
+        $this->client->request('POST', self::LIST_URL.'/quick-create', ['_token' => $token, 'name' => 'Only One', 'product_id' => $product->getId(), 'product_sale_elements_id' => $saleElements->getId()]);
+        $link = ProductSaleElementsSupplierQuery::create()->filterByProductSaleElementsId($saleElements->getId())->findOne();
+
+        $this->client->request('POST', '/admin/products/'.$product->getId().'/suppliers/'.$link?->getId().'/delete', ['_token' => $token]);
+
+        $page = $this->client->followRedirect();
+        self::assertStringContainsString('Nothing will be ordered from a supplier for '.$saleElements->getRef(), $page->filter('body')->text());
     }
 
     public function testALinkOfAnotherProductIsRefused(): void

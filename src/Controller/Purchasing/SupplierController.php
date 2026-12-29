@@ -202,8 +202,12 @@ final class SupplierController
     #[Route('/{id}/delete', name: 'delete', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function delete(int $id, Request $request): Response
     {
-        return $this->gate->run($request, AccessManager::DELETE, 'Supplier deletion', $this->viewUrl($id), $id, 'Supplier deleted.', function () use ($id): array {
-            $this->service->delete($id);
+        return $this->gate->run($request, AccessManager::DELETE, 'Supplier deletion', $this->viewUrl($id), $id, 'Supplier deleted.', function () use ($id, $request): array {
+            $left = $this->service->delete($id);
+
+            if ([] !== $left) {
+                $this->flash->add($request, 'warning', $this->translator->trans('Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.', ['%refs%' => implode(', ', $left)]));
+            }
 
             return [\sprintf('Supplier %d deleted', $id), $this->urls->generate(self::LIST_ROUTE)];
         });

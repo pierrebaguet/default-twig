@@ -17,6 +17,7 @@ namespace BackOfficeDefaultTwigBundle\Controller\Purchasing;
 use BackOfficeDefaultTwigBundle\Repository\SupplierOrderRepository;
 use BackOfficeDefaultTwigBundle\Repository\SupplierRepository;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
+use BackOfficeDefaultTwigBundle\Service\Admin\AdminFlash;
 use BackOfficeDefaultTwigBundle\Service\Purchasing\SupplierInput;
 use BackOfficeDefaultTwigBundle\Service\Purchasing\SupplierOrderPresenter;
 use BackOfficeDefaultTwigBundle\Service\Purchasing\SupplierOrderWriteGate;
@@ -26,6 +27,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Domain\Purchasing\Exception\SupplierLinkNotFoundException;
 use Thelia\Domain\Purchasing\Supplier\LeadTime;
@@ -56,6 +58,8 @@ final readonly class ProductSupplierController
         private UrlGeneratorInterface $urls,
         private SupplierOrderRepository $orders,
         private SupplierOrderPresenter $orderPresenter,
+        private AdminFlash $flash,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -149,9 +153,13 @@ final readonly class ProductSupplierController
     #[Route('/{linkId}/delete', name: 'delete', methods: ['POST'], requirements: ['linkId' => '\d+'])]
     public function delete(int $productId, int $linkId, Request $request): Response
     {
-        return $this->gate->run($request, AccessManager::UPDATE, 'Product suppliers update', $this->tabUrl($productId), $productId, 'Supplier removed from the combination.', function () use ($productId, $linkId): string {
+        return $this->gate->run($request, AccessManager::UPDATE, 'Product suppliers update', $this->tabUrl($productId), $productId, 'Supplier removed from the combination.', function () use ($productId, $linkId, $request): string {
             $this->ownLink($productId, $linkId);
-            $this->links->detach($linkId);
+            $left = $this->links->detach($linkId);
+
+            if ([] !== $left) {
+                $this->flash->add($request, 'warning', $this->translator->trans('Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.', ['%refs%' => implode(', ', $left)]));
+            }
 
             return \sprintf('Supplier link %d removed from product %d', $linkId, $productId);
         });
