@@ -32,6 +32,19 @@ final readonly class RefusedSubmission
     {
     }
 
+    /**
+     * What was posted to this form address and refused, null when the screen is shown for any
+     * other reason.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function inputOf(?Request $mainRequest, string $action): ?array
+    {
+        $refused = $mainRequest?->attributes->get(self::ATTRIBUTE);
+
+        return \is_array($refused) && parse_url($action, \PHP_URL_PATH) === $refused['action'] ? $refused['input'] : null;
+    }
+
     public function redisplay(Request $request, string $screenUrl): Response
     {
         // A fragment is the browser's business, it is not part of what is requested.

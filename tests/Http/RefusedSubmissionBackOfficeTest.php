@@ -15,10 +15,15 @@ declare(strict_types=1);
 namespace BackOfficeDefaultTwigBundle\Tests\Http;
 
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\DomCrawler\Form;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Thelia\Model\CatalogPriceRule;
+use Thelia\Model\CatalogPriceRuleCriterion;
+use Thelia\Model\CatalogPriceRuleQuery;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\Currency;
 use Thelia\Model\CurrencyQuery;
+use Thelia\Model\Map\CatalogPriceRuleTableMap;
 use Thelia\Model\PriceList;
 use Thelia\Model\ProductQuery;
 use Thelia\Test\FixtureFactory;
@@ -160,6 +165,66 @@ final class RefusedSubmissionBackOfficeTest extends WebIntegrationTestCase
             self::assertStringContainsString('cannot be read', $page->filter('[data-testid="bo-flash-danger"]')->text(), $typed);
             self::assertSame($typed, $page->filter('input[name="thelia_catalog_price_rule[start_date]"]')->attr('value'));
         }
+    }
+
+    /**
+     * A scope lost on the way would let the corrected rule price the whole catalogue.
+     */
+    public function testARefusedPriceRuleKeepsItsScopeAndSavesItOnceCorrected(): void
+    {
+        $factory = new FixtureFactory($this->getPropelConnection());
+        $category = $factory->category();
+        $product = $factory->product($category, $factory->taxRule(), Currency::getDefaultCurrency());
+        $rule = $factory->catalogPriceRule(['title' => 'Draft']);
+        $previous = $factory->category();
+        $rule->addCatalogPriceRuleCriterion((new CatalogPriceRuleCriterion())->setType(CatalogPriceRule::CRITERION_CATEGORY)->setTargetId($previous->getId()))->save();
+
+        $typed = ['criteria' => ['category' => [(string) $category->getId()]], 'products' => [(string) $product->getId()]];
+        $again = $this->refuseRule($rule, ['effect_type' => (string) CatalogPriceRule::EFFECT_TYPE_PERCENTAGE, 'percentage_value' => '20', 'active' => '1', 'start_date' => '31/12/2031'], $typed);
+        $shown = $again->getPhpValues();
+
+        self::assertSame($typed, array_intersect_key($shown, $typed));
+
+        $shown['thelia_catalog_price_rule']['start_date'] = '';
+        $this->client->request('POST', $again->getUri(), $shown);
+        self::assertResponseRedirects();
+        CatalogPriceRuleTableMap::clearInstancePool();
+        self::assertEquals(
+            [CatalogPriceRule::CRITERION_CATEGORY => [$category->getId()], CatalogPriceRule::CRITERION_PRODUCT => [$product->getId()]],
+            CatalogPriceRuleQuery::create()->findPk($rule->getId())?->getCriteriaByType(),
+        );
+    }
+
+    public function testARefusedPriceRuleKeepsTheAmountsAndTheAudienceTyped(): void
+    {
+        $factory = new FixtureFactory($this->getPropelConnection());
+        $customer = $factory->customer($factory->customerTitle());
+        $currency = (string) Currency::getDefaultCurrency()->getId();
+
+        $shown = $this->refuseRule($factory->catalogPriceRule(['title' => 'Draft']), [
+            'effect_type' => (string) CatalogPriceRule::EFFECT_TYPE_AMOUNT,
+            'audience_mode' => (string) CatalogPriceRule::AUDIENCE_MODE_CUSTOMERS,
+            'start_date' => '31/12/2031',
+        ], ['effect_value' => [$currency => '7.5'], 'rule_customers' => [(string) $customer->getId()]])->getPhpValues();
+
+        self::assertSame('7.5', $shown['effect_value'][$currency]);
+        self::assertSame([(string) $customer->getId()], $shown['rule_customers']);
+    }
+
+    /**
+     * @param array<string, string> $fields
+     * @param array<string, mixed>  $lists  what the pickers post next to the form
+     */
+    private function refuseRule(CatalogPriceRule $rule, array $fields, array $lists): Form
+    {
+        $selector = '[data-testid="catalog-price-rule-edit-form"]';
+        $form = $this->client->request('GET', '/admin/catalog-price-rule/update/'.$rule->getId())->filter($selector)->form();
+        $values = $form->getPhpValues();
+        $values['thelia_catalog_price_rule'] = $fields + $values['thelia_catalog_price_rule'];
+        $page = $this->client->request('POST', $form->getUri(), $lists + $values);
+        self::assertResponseStatusCodeSame(422);
+
+        return $page->filter($selector)->form();
     }
 
     /**
