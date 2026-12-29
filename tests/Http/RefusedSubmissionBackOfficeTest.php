@@ -17,6 +17,7 @@ namespace BackOfficeDefaultTwigBundle\Tests\Http;
 use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\DomCrawler\Form;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Thelia\Domain\Webhook\WebhookStatus;
 use Thelia\Model\CatalogPriceRule;
 use Thelia\Model\CatalogPriceRuleCriterion;
 use Thelia\Model\CatalogPriceRuleQuery;
@@ -28,6 +29,7 @@ use Thelia\Model\Map\SaleTableMap;
 use Thelia\Model\PriceList;
 use Thelia\Model\ProductQuery;
 use Thelia\Model\SaleQuery;
+use Thelia\Model\WebhookSubscription;
 use Thelia\Test\FixtureFactory;
 use Thelia\Test\WebIntegrationTestCase;
 use Thelia\Tests\Support\BackOffice\AdminSessionInjector;
@@ -141,6 +143,26 @@ final class RefusedSubmissionBackOfficeTest extends WebIntegrationTestCase
 
         self::assertSame('Typed hook', $page->filter('input[name="thelia_webhook_create[title]"]')->attr('value'));
         self::assertSame('not an address', $page->filter('input[name="thelia_webhook_create[url]"]')->attr('value'));
+    }
+
+    public function testARefusedWebhookWithoutAnyEventComesBackWithoutAnyEvent(): void
+    {
+        $webhook = (new WebhookSubscription())->setTitle('Receiver')->setUrl('https://hooks.example.com/in')->setSecret(bin2hex(random_bytes(32)))
+            ->setEvents('["order.created","order.status_changed"]')->setPayloadMode(WebhookStatus::PAYLOAD_FULL)->setStatus(WebhookStatus::SUBSCRIPTION_ACTIVE);
+        $webhook->save($this->getPropelConnection());
+        $edit = 'form[action*="/webhooks/save"]';
+        $form = $this->client->request('GET', '/admin/configuration/webhooks/update/'.$webhook->getId())->filter($edit)->form();
+        $name = $form->getName();
+        $values = $form->getPhpValues();
+        self::assertSame(['order.created', 'order.status_changed'], array_values($values[$name]['events']));
+
+        unset($values[$name]['events']);
+        $values[$name]['title'] = 'Renamed';
+        $shown = $this->client->request('POST', $form->getUri(), $values)->filter($edit)->form()->getPhpValues();
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame('Renamed', $shown[$name]['title']);
+        self::assertArrayNotHasKey('events', $shown[$name]);
     }
 
     public function testAProductReferenceAlreadyTakenIsNamedInsteadOfAnInternalError(): void

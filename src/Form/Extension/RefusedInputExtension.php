@@ -82,8 +82,8 @@ final class RefusedInputExtension extends AbstractTypeExtension
             foreach ($view->children as $name => $child) {
                 $posted = \is_array($typed) && \array_key_exists($name, $typed);
 
-                // A box left unticked is not posted; any other field absent from the request keeps its value.
-                if ($posted || isset($child->vars['checked'])) {
+                // A box left unticked and a list where nothing is chosen are not posted; any other field absent from the request keeps its value.
+                if ($posted || isset($child->vars['checked']) || (isset($child->vars['choices']) && ($child->vars['multiple'] ?? false))) {
                     $this->fill($child, $posted ? $typed[$name] : null);
                 }
             }
