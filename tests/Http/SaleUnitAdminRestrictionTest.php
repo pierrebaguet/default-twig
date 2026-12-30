@@ -386,14 +386,14 @@ final class SaleUnitAdminRestrictionTest extends WebIntegrationTestCase
         self::assertCount(2, $rows);
         self::assertStringContainsString('Scopednorthern', $rows[0], 'The list is sorted on the orders of its unit.');
         self::assertStringContainsString('20', $rows[1]);
-        self::assertStringNotContainsString('520', $rows[1], 'The order of the other unit is not added.');
+        self::assertStringNotContainsString('520.00', $rows[1], 'The order of the other unit is not added.');
         self::assertCount(0, $list('min_total=100'), 'No customer spent that much on its unit.');
         self::assertCount(0, $list('min_orders=2'), 'No customer placed two orders on its unit.');
 
         $this->actAs($this->limitedAdmin([], [AdminResources::CUSTOMER => [AccessManager::VIEW]]));
         $rows = $list('order=total_spent&direction=desc');
         self::assertStringContainsString('Scopedsouthern', $rows[0]);
-        self::assertStringContainsString('520', $rows[0]);
+        self::assertStringContainsString('520.00', $rows[0]);
         self::assertCount(1, $list('min_total=100'));
         self::assertCount(1, $list('min_orders=2'));
     }
