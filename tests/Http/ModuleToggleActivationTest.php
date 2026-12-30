@@ -87,6 +87,13 @@ final class ModuleToggleActivationTest extends WebIntegrationTestCase
         self::assertSame([false], $seen, 'The event was dispatched once, with the checks on.');
     }
 
+    public function testTheLinkToTheHooksIsNamedAsTheMenuAndTheScreenItOpens(): void
+    {
+        $crawler = $this->client->request('GET', '/admin/modules?lang=fr');
+
+        self::assertSame('Emplacements des modules', $crawler->filter('[data-testid="modules-manage-hooks"]')->text());
+    }
+
     public function testTheBulkActionsOfTheListPostTheTokenLikeTheSwitch(): void
     {
         $source = (string) file_get_contents(__DIR__.'/../../assets/controllers/bo-modules-list_controller.js');
