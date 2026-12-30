@@ -14,7 +14,9 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Repository;
 
+use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\ObjectCollection;
+use Thelia\Model\AdminQuery;
 use Thelia\Model\OrderPaymentTransaction;
 use Thelia\Model\OrderPaymentTransactionQuery;
 
@@ -32,5 +34,21 @@ final readonly class OrderPaymentTransactionRepository
     public function findJournalOfOrder(int $orderId): ObjectCollection
     {
         return OrderPaymentTransactionQuery::create()->findJournal($orderId);
+    }
+
+    /**
+     * @param list<int> $adminIds
+     *
+     * @return array<int, string> id => login
+     */
+    public function loginsOfAdministrators(array $adminIds): array
+    {
+        $logins = [];
+
+        foreach (AdminQuery::create()->filterById(array_unique($adminIds), Criteria::IN)->find() as $admin) {
+            $logins[(int) $admin->getId()] = (string) $admin->getLogin();
+        }
+
+        return $logins;
     }
 }

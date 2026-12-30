@@ -1971,4 +1971,9 @@ return [
     'No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).' => 'No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).',
     'Only the orders and settlements of your sale units are listed. The credit limit, the outstanding, what is available and the age of what is owed cover the whole customer.' => 'Only the orders and settlements of your sale units are listed. The credit limit, the outstanding, what is available and the age of what is owed cover the whole customer.',
     'Amounts that name no currency, such as coupons, delivery costs, gift wrappings, fixed-amount taxes, company limits and module thresholds, were not converted: check them, they are now read in %currency%.' => 'Amounts that name no currency, such as coupons, delivery costs, gift wrappings, fixed-amount taxes, company limits and module thresholds, were not converted: check them, they are now read in %currency%.',
+    'Recorded by hand' => 'Recorded by hand',
+    'Recorded by %name%, not confirmed by the payment provider.' => 'Recorded by %name%, not confirmed by the payment provider.',
+    'Recorded by an administrator, not confirmed by the payment provider.' => 'Recorded by an administrator, not confirmed by the payment provider.',
+    'Reference not confirmed by the provider' => 'Reference not confirmed by the provider',
+    'Paid, recorded by hand' => 'Paid, recorded by hand',
 ];

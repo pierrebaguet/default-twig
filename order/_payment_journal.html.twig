@@ -77,9 +77,19 @@
                 </div>
                 <div class="text-muted text-break">
                     {{ line.created_at ? line.created_at|format_datetime('medium', 'short') : '-' }}
-                    · {{ line.actor }}
-                    {% if line.psp_reference %}· <code>{{ line.psp_reference }}</code>{% endif %}
+                    {% if not line.by_hand %}
+                        · {{ line.actor }}
+                        {% if line.psp_reference %}· <code>{{ line.psp_reference }}</code>{% endif %}
+                    {% endif %}
                 </div>
+                {% if line.by_hand %}
+                    <div class="text-warning-emphasis text-break" data-testid="order-payment-line-by-hand">
+                        <i class="bi bi-person-check me-1" aria-hidden="true"></i>{{ line.by_hand_notice }}
+                    </div>
+                    {% if line.psp_reference %}
+                        <div class="text-muted text-break" data-testid="order-payment-line-reference">{{ 'Reference not confirmed by the provider'|trans }}{{ ':'|trans }} <code>{{ line.psp_reference }}</code></div>
+                    {% endif %}
+                {% endif %}
                 {% if line.error_code or line.error_message %}
                     {# The provider's words, escaped: they come from a third party. #}
                     <div class="text-danger text-break" data-testid="order-payment-line-error">
