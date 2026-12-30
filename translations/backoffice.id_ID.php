@@ -1340,6 +1340,7 @@ return [
     'This country uses a ZIP code' => 'Negara ini menggunakan kode pos',
     'This customer has existing orders and cannot be deleted.' => 'Pelanggan ini memiliki pesanan yang ada dan tidak dapat dihapus.',
     'This customer has not placed any order yet.' => 'Pelanggan ini belum membuat pesanan apapun.',
+    'This customer was anonymized: no quote can be written for them.' => 'Pelanggan ini telah dianonimkan: penawaran tidak dapat dibuat untuknya.',
     'This delivery module handles all shipping zones.' => 'Modul pengiriman ini menangani semua zona pengiriman.',
     'This document is online' => 'Dokumen ini aktif online',
     'This folder is online' => 'Folder ini aktif online',

@@ -44,8 +44,8 @@
                         <i class="bi bi-wallet2" aria-hidden="true"></i> {{ 'Account'|trans }}
                     </a>
                 {% endif %}
-                {# The shop writes a quote for an account that can sign in: a guest has none. #}
-                {% if not customer.isGuest and is_granted('CREATE', 'admin.quote') %}
+                {# The shop writes a quote for an account that can sign in: neither a guest nor an anonymized customer can. #}
+                {% if not customer.isGuest and not (customer.email ends with anonymized_domain) and is_granted('CREATE', 'admin.quote') %}
                     <form method="post" action="{{ path('admin.quote.create') }}" class="d-inline" data-testid="customer-quote-form">
                         <input type="hidden" name="customer_id" value="{{ customer.id }}">
                         <input type="hidden" name="_token" value="{{ assignToken() }}">

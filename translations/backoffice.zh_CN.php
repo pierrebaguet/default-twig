@@ -1340,6 +1340,7 @@ return [
     'This country uses a ZIP code' => '此国家使用邮政编码',
     'This customer has existing orders and cannot be deleted.' => '该客户有现有订单，无法删除。',
     'This customer has not placed any order yet.' => '该客户尚未下任何订单。',
+    'This customer was anonymized: no quote can be written for them.' => '该客户已被匿名化：无法为其创建报价。',
     'This delivery module handles all shipping zones.' => '此配送模块处理所有配送区域。',
     'This document is online' => '此文档已上线',
     'This folder is online' => '此文件夹已上线',

@@ -1341,6 +1341,7 @@ return [
     'This country uses a ZIP code' => 'Este país utiliza código postal',
     'This customer has existing orders and cannot be deleted.' => 'Este cliente tem encomendas existentes e não pode ser eliminado.',
     'This customer has not placed any order yet.' => 'Este cliente ainda não efetuou nenhuma encomenda.',
+    'This customer was anonymized: no quote can be written for them.' => 'Este cliente foi anonimizado: não é possível elaborar um orçamento para ele.',
     'This delivery module handles all shipping zones.' => 'Este módulo de entrega gere todas as zonas de envio.',
     'This document is online' => 'Este documento está online',
     'This folder is online' => 'Esta pasta está online',

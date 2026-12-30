@@ -1341,6 +1341,7 @@ return [
     'This country uses a ZIP code' => 'Ez az ország irányítószámot használ',
     'This customer has existing orders and cannot be deleted.' => 'Ennek az ügyfélnek meglévő rendelései vannak, ezért nem törölhető.',
     'This customer has not placed any order yet.' => 'Ez az ügyfél még nem adott le rendelést.',
+    'This customer was anonymized: no quote can be written for them.' => 'Ez az ügyfél anonimizálva lett: nem készíthető számára árajánlat.',
     'This delivery module handles all shipping zones.' => 'Ez a szállítási modul az összes szállítási zónát kezeli.',
     'This document is online' => 'Ez a dokumentum online',
     'This folder is online' => 'Ez a mappa online',

@@ -16,6 +16,7 @@ namespace BackOfficeDefaultTwigBundle\Controller\Customer;
 
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminLogger;
+use BackOfficeDefaultTwigBundle\Service\Customer\AnonymizedCustomer;
 use BackOfficeDefaultTwigBundle\Service\Sales\PortfolioAccess;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -28,6 +29,7 @@ use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
 use Thelia\Domain\Sales\Impersonation\Exception\ImpersonationRefusedException;
 use Thelia\Domain\Sales\Impersonation\ImpersonationService;
+use Thelia\Model\CustomerQuery;
 use Thelia\Tools\TokenProvider;
 
 /**
@@ -63,6 +65,11 @@ final readonly class CustomerImpersonationController
         $this->portfolio->assertReaches($customerId);
 
         try {
+            $customer = CustomerQuery::create()->findPk($customerId);
+            if (null !== $customer && AnonymizedCustomer::is($customer)) {
+                throw new ImpersonationRefusedException('An anonymized customer has no account to act for.');
+            }
+
             $entryUrl = $this->impersonation->entryUrl($customerId);
         } catch (ImpersonationRefusedException) {
             // The same message whatever the cause: it names no customer.

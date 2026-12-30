@@ -1340,6 +1340,7 @@ return [
     'This country uses a ZIP code' => 'Ten kraj używa kodu pocztowego',
     'This customer has existing orders and cannot be deleted.' => 'Ten klient ma istniejące zamówienia i nie może zostać usunięty.',
     'This customer has not placed any order yet.' => 'Ten klient nie złożył jeszcze żadnego zamówienia.',
+    'This customer was anonymized: no quote can be written for them.' => 'Dane tego klienta zostały zanonimizowane: nie można przygotować dla niego oferty.',
     'This delivery module handles all shipping zones.' => 'Ten moduł dostawy obsługuje wszystkie strefy wysyłki.',
     'This document is online' => 'Ten dokument jest opublikowany',
     'This folder is online' => 'Ten folder jest opublikowany',

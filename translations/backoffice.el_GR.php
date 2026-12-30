@@ -1340,6 +1340,7 @@ return [
     'This country uses a ZIP code' => 'Αυτή η χώρα χρησιμοποιεί ταχυδρομικό κώδικα',
     'This customer has existing orders and cannot be deleted.' => 'Αυτός ο πελάτης έχει υπάρχουσες παραγγελίες και δεν μπορεί να διαγραφεί.',
     'This customer has not placed any order yet.' => 'Αυτός ο πελάτης δεν έχει κάνει καμία παραγγελία ακόμα.',
+    'This customer was anonymized: no quote can be written for them.' => 'Αυτός ο πελάτης έχει ανωνυμοποιηθεί: δεν μπορεί να συνταχθεί προσφορά για αυτόν.',
     'This delivery module handles all shipping zones.' => 'Αυτή η μονάδα παράδοσης διαχειρίζεται όλες τις ζώνες αποστολής.',
     'This document is online' => 'Αυτό το έγγραφο είναι διαδικτυακό',
     'This folder is online' => 'Αυτός ο φάκελος είναι διαδικτυακός',

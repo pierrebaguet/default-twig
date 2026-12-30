@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Twig;
 
+use BackOfficeDefaultTwigBundle\Service\Customer\AnonymizedCustomer;
 use Thelia\Core\Security\SecurityContext;
 use Thelia\Domain\Sales\Impersonation\ImpersonationService;
 use Thelia\Model\Admin;
@@ -23,7 +24,7 @@ use Twig\TwigFunction;
 
 /**
  * `can_impersonate_customer(customer)`: whether the "view the shop as this customer" button is
- * shown. The right, the portfolio and a customer who can sign in; never while the session already
+ * shown. The right, the portfolio and a customer who can sign in, so never an anonymized one; never while the session already
  * acts on behalf of someone.
  */
 final class ImpersonationExtension extends AbstractExtension
@@ -47,6 +48,7 @@ final class ImpersonationExtension extends AbstractExtension
 
         return $admin instanceof Admin
             && !$customer->isGuest()
+            && !AnonymizedCustomer::is($customer)
             && null === $this->impersonation->current()
             && $this->impersonation->mayImpersonate($admin, (int) $customer->getId());
     }

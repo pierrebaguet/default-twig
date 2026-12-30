@@ -470,6 +470,7 @@ return [
     'Do compress' => 'Сжать',
     'Do not use a product template' => 'Не использовать шаблон товара',
     'Do this export' => 'Сделать этот экспорт',
+    'This customer was anonymized: no quote can be written for them.' => 'Данные этого клиента обезличены: составить для него коммерческое предложение нельзя.',
     'This export applies the filters of the screen it was opened from.' => 'Этот экспорт применяет фильтры экрана, с которого он был открыт.',
     'Do you really want to cancel this order?' => 'Вы действительно хотите отменить этот заказ?',
     'Do you really want to delete this administrator?' => 'Вы действительно хотите удалить этого администратора?',

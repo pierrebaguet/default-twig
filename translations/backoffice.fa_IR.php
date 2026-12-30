@@ -1341,6 +1341,7 @@ return [
     'This country uses a ZIP code' => 'این کشور از کد پستی استفاده می‌کند',
     'This customer has existing orders and cannot be deleted.' => 'این مشتری سفارش‌های موجود دارد و نمی‌توان آن را حذف کرد.',
     'This customer has not placed any order yet.' => 'این مشتری هنوز هیچ سفارشی ثبت نکرده است.',
+    'This customer was anonymized: no quote can be written for them.' => 'این مشتری ناشناس شده است: نمی‌توان برای او پیش‌فاکتور تهیه کرد.',
     'This delivery module handles all shipping zones.' => 'این ماژول تحویل کالا، تمامی مناطق حمل و نقلی را پوشش می‌دهد.',
     'This document is online' => 'این سند آنلاین است',
     'This folder is online' => 'این پوشه آنلاین است',

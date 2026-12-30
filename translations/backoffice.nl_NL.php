@@ -471,6 +471,7 @@ return [
     'Do compress' => 'Comprimeren',
     'Do not use a product template' => 'Geen productsjabloon gebruiken',
     'Do this export' => 'Deze export uitvoeren',
+    'This customer was anonymized: no quote can be written for them.' => 'Deze klant is geanonimiseerd: er kan geen offerte voor worden opgesteld.',
     'This export applies the filters of the screen it was opened from.' => 'Deze export past de filters toe van het scherm waarvan hij is geopend.',
     'Do you really want to cancel this order?' => 'Wilt u deze bestelling echt annuleren?',
     'Do you really want to delete this administrator?' => 'Wilt u deze beheerder echt verwijderen?',

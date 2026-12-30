@@ -18,6 +18,7 @@ use BackOfficeDefaultTwigBundle\Repository\CompanyRepository;
 use BackOfficeDefaultTwigBundle\Repository\QuoteRepository;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFlash;
+use BackOfficeDefaultTwigBundle\Service\Customer\AnonymizedCustomer;
 use BackOfficeDefaultTwigBundle\Service\Quote\QuoteFilters;
 use BackOfficeDefaultTwigBundle\Service\Quote\QuoteListRowPresenter;
 use BackOfficeDefaultTwigBundle\Service\Quote\QuoteRefusedException;
@@ -114,6 +115,10 @@ final class QuoteController
         return $this->gate->run($request, AccessManager::CREATE, self::CREATION_LABEL, $back, null === $customer ? null : $customerId, 'Quote created.', function () use ($customer, $customerId): array {
             if (null === $customer) {
                 throw new QuoteRefusedException($this->translator->trans('This customer does not exist.'));
+            }
+
+            if (AnonymizedCustomer::is($customer)) {
+                throw new QuoteRefusedException($this->translator->trans('This customer was anonymized: no quote can be written for them.'));
             }
 
             $quote = $this->facade->createForCustomer($customer, $this->admin());

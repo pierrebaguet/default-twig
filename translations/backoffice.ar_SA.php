@@ -1340,6 +1340,7 @@ return [
     'This country uses a ZIP code' => 'يستخدم هذا البلد رمزاً بريدياً',
     'This customer has existing orders and cannot be deleted.' => 'لدى هذا العميل طلبات قائمة ولا يمكن حذفه.',
     'This customer has not placed any order yet.' => 'لم يقم هذا العميل بأي طلب بعد.',
+    'This customer was anonymized: no quote can be written for them.' => 'تم إخفاء هوية هذا العميل: لا يمكن إعداد عرض سعر له.',
     'This delivery module handles all shipping zones.' => 'تتعامل وحدة التوصيل هذه مع جميع مناطق الشحن.',
     'This document is online' => 'هذا المستند متاح على الإنترنت',
     'This folder is online' => 'هذا المجلد متاح على الإنترنت',

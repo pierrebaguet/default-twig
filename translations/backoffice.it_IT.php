@@ -189,6 +189,7 @@ return [
     'The EORI number must start with a two letter country code followed by up to 15 alphanumeric characters.' => 'The EORI number must start with a two letter country code followed by up to 15 alphanumeric characters.',
     'The SIRET number must contain 14 digits and its checksum must be valid.' => 'The SIRET number must contain 14 digits and its checksum must be valid.',
     'The intra-community VAT number must start with a two letter country code followed by 2 to 13 alphanumeric characters.' => 'The intra-community VAT number must start with a two letter country code followed by 2 to 13 alphanumeric characters.',
+    'This customer was anonymized: no quote can be written for them.' => 'Questo cliente è stato anonimizzato: non è possibile redigere un preventivo per lui.',
     'This sale is open to everyone. Reserving it for named customers needs the permission to view customers.' => 'Questa promozione è aperta a tutti. Riservarla a clienti indicati richiede il permesso di consultare i clienti.',
     'This sale is reserved for %count% customer(s). Changing who it is for needs the permission to view customers, so its current targeting is kept as is when you save.' => 'Questa promozione è riservata a %count% cliente(i). Cambiarne i destinatari richiede il permesso di consultare i clienti: la selezione attuale viene mantenuta al salvataggio.',
     'This sale is reserved for named customers.' => 'Questa promozione è riservata a clienti indicati.',

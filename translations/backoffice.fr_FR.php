@@ -185,6 +185,7 @@ return [
     'The security token has expired. Reload the page and try again.' => 'Le jeton de sécurité a expiré. Rechargez la page et réessayez.',
     'The template was not deleted: %count% product(s) still use it. Give them another template first.' => 'Le modèle n\'a pas été supprimé : %count% produit(s) l\'utilisent encore. Attribuez-leur d\'abord un autre modèle.',
     'The upload failed. Reload the page and try again.' => 'L\'envoi a échoué. Rechargez la page et réessayez.',
+    'This customer was anonymized: no quote can be written for them.' => 'Ce client a été anonymisé : aucun devis ne peut être rédigé pour lui.',
     'This screen needs a more recent version of Thelia.' => 'Cet écran nécessite une version plus récente de Thelia.',
     'Total incl. tax' => 'Total TTC',
     'Total of the lines' => 'Total des lignes',

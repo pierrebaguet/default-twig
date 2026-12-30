@@ -470,6 +470,7 @@ return [
     'Do compress' => 'Komprimovat',
     'Do not use a product template' => 'Nepoužívat šablonu produktu',
     'Do this export' => 'Provést tento export',
+    'This customer was anonymized: no quote can be written for them.' => 'Tento zákazník byl anonymizován: nelze pro něj vytvořit cenovou nabídku.',
     'This export applies the filters of the screen it was opened from.' => 'Tento export používá filtry obrazovky, ze které byl otevřen.',
     'Do you really want to cancel this order?' => 'Opravdu chcete zrušit tuto objednávku?',
     'Do you really want to delete this administrator?' => 'Opravdu chcete smazat tohoto administrátora?',

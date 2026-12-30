@@ -1340,6 +1340,7 @@ return [
     'This country uses a ZIP code' => 'מדינה זו משתמשת במיקוד',
     'This customer has existing orders and cannot be deleted.' => 'ללקוח זה יש הזמנות קיימות ולא ניתן למחוק אותו.',
     'This customer has not placed any order yet.' => 'לקוח זה טרם ביצע הזמנות.',
+    'This customer was anonymized: no quote can be written for them.' => 'לקוח זה עבר אנונימיזציה: לא ניתן להכין עבורו הצעת מחיר.',
     'This delivery module handles all shipping zones.' => 'מודול משלוח זה מטפל בכל אזורי המשלוח.',
     'This document is online' => 'מסמך זה פעיל',
     'This folder is online' => 'תיקייה זו פעילה',

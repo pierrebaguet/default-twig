@@ -1340,6 +1340,7 @@ return [
     'This country uses a ZIP code' => 'Táto krajina používa PSČ',
     'This customer has existing orders and cannot be deleted.' => 'Tento zákazník má existujúce objednávky a nemôže byť odstránený.',
     'This customer has not placed any order yet.' => 'Tento zákazník zatiaľ nevykonal žiadnu objednávku.',
+    'This customer was anonymized: no quote can be written for them.' => 'Tento zákazník bol anonymizovaný: nemožno preň vytvoriť cenovú ponuku.',
     'This delivery module handles all shipping zones.' => 'Tento doručovací modul spravuje všetky zóny doručenia.',
     'This document is online' => 'Tento dokument je online',
     'This folder is online' => 'Tento priečinok je online',

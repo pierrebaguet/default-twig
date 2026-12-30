@@ -1340,6 +1340,7 @@ return [
     'This country uses a ZIP code' => 'Ця країна використовує поштовий індекс',
     'This customer has existing orders and cannot be deleted.' => 'Цей покупець має наявні замовлення і не може бути видалений.',
     'This customer has not placed any order yet.' => 'Цей покупець ще не зробив жодного замовлення.',
+    'This customer was anonymized: no quote can be written for them.' => 'Дані цього клієнта знеособлено: скласти для нього комерційну пропозицію неможливо.',
     'This delivery module handles all shipping zones.' => 'Цей модуль доставки обробляє всі зони доставки.',
     'This document is online' => 'Цей документ активний',
     'This folder is online' => 'Цей каталог активний',

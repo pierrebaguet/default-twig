@@ -1341,6 +1341,7 @@ return [
     'This country uses a ZIP code' => 'Bu ülke ZIP kodu kullanıyor',
     'This customer has existing orders and cannot be deleted.' => 'Bu müşterinin mevcut siparişleri var ve silinemez.',
     'This customer has not placed any order yet.' => 'Bu müşteri henüz herhangi bir sipariş vermedi.',
+    'This customer was anonymized: no quote can be written for them.' => 'Bu müşteri anonimleştirildi: onun için teklif hazırlanamaz.',
     'This delivery module handles all shipping zones.' => 'Bu teslim modülü tüm nakliye bölgeleri ele alır.',
     'This document is online' => 'Bu belge çevrimiçi',
     'This folder is online' => 'Bu klasör çevrimiçi',
