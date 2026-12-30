@@ -94,6 +94,17 @@ final class PreorderTrackingScreenTest extends WebIntegrationTestCase
         self::assertStringContainsString('Product', $this->page()->filter('[data-testid="datatable-preorders-table"] thead')->text());
     }
 
+    public function testTheRestockDateIsWrittenAsTheOtherDatesOfTheBackOffice(): void
+    {
+        $dated = $this->combination('B1-DATED', -1.0, OutOfStockPolicy::Unlimited, '2027-03-15');
+        $undated = $this->combination('B1-UNDATED', -1.0, OutOfStockPolicy::Unlimited);
+
+        $crawler = $this->page();
+
+        self::assertSame('Mar 15, 2027', $this->row($crawler, $dated)->filter('[data-testid="datatable-preorders-cell-restock_date"]')->text());
+        self::assertSame('-', $this->row($crawler, $undated)->filter('[data-testid="datatable-preorders-cell-restock_date"]')->text());
+    }
+
     public function testOnlyTheCombinationsBelowZeroThatStillSellAreListed(): void
     {
         $unlimited = $this->combination('B1-UNLIMITED', -1.0, OutOfStockPolicy::Unlimited);

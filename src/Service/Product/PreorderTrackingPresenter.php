@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace BackOfficeDefaultTwigBundle\Service\Product;
 
 use BackOfficeDefaultTwigBundle\Repository\PreorderTrackingRepository;
+use BackOfficeDefaultTwigBundle\Service\I18n\LocalizedDate;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Domain\Catalog\Quantity\QuantityFormatter;
 use Thelia\Domain\Catalog\Quantity\UnitCode;
@@ -54,7 +55,7 @@ final readonly class PreorderTrackingPresenter
                 // With the decimals and unit of the combination, in the language of the screen: "2,5 kg", "6".
                 'to_order' => $this->quantities->format($row['to_order'], $row['quantity_decimals'], UnitCode::tryFrom($row['unit_code']), $locale),
                 'open_orders' => (string) $row['open_orders'],
-                'restock_date' => $row['restock_date'] ?? '-',
+                'restock_date' => null === $row['restock_date'] ? '-' : LocalizedDate::day(new \DateTimeImmutable($row['restock_date']), $locale),
             ];
         }
 
