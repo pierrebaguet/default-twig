@@ -42,6 +42,10 @@ final readonly class EmailTemplateFileLister
 
         $finder = (new Finder())->files()->in($directory)->depth(0);
         foreach ($finder as $file) {
+            // The licence of the theme lies next to its templates.
+            if ('license.txt' === strtolower($file->getFilename())) {
+                continue;
+            }
             // A message stores the name without the ".twig" suffix ("order_confirmation.html"):
             // the lists offer the names as they are stored, or the stored value is never among them.
             $name = self::storedName($file->getFilename());
