@@ -16,6 +16,7 @@ namespace BackOfficeDefaultTwigBundle\Tests\Http;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Mime\Email;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\Customer;
@@ -95,6 +96,31 @@ final class CustomerSheetPasswordTest extends WebIntegrationTestCase
 
         self::assertCount(0, $page->filter('[data-testid="bo-flash-danger"], [data-testid="bo-flash-error"]'));
         self::assertTrue(password_verify(self::VALID_PASSWORD, $this->storedHash()));
+    }
+
+    /** The customer has no address: the sheet saves the profile alone, by its own path. */
+    public function testTheCustomerIsToldOfTheChangeWithoutThePassword(): void
+    {
+        self::assertNull($this->customer->getDefaultAddress());
+        ConfigQuery::write('store_email', 'shop@example.com');
+
+        try {
+            $form = $this->client->request('GET', $this->sheetUrl())->filter('form[action*="/admin/customer/save"]')->form();
+            $form['thelia_customer_update[password]'] = self::VALID_PASSWORD;
+            $form['thelia_customer_update[password_confirm]'] = self::VALID_PASSWORD;
+            $this->client->submit($form);
+
+            $messages = self::getMailerMessages();
+            self::assertCount(1, $messages);
+            self::assertInstanceOf(Email::class, $messages[0]);
+            $body = $messages[0]->getHtmlBody().$messages[0]->getTextBody();
+            self::assertStringContainsString((string) $this->customer->getEmail(), $body, 'The mail is the one of the changed account.');
+            self::assertStringNotContainsString(self::VALID_PASSWORD, $body);
+            self::assertStringNotContainsString('Your new password', $body);
+            self::assertTrue(password_verify(self::VALID_PASSWORD, $this->storedHash()));
+        } finally {
+            ConfigQuery::resetCache();
+        }
     }
 
     public function testTheSheetIsSavedWithoutPasswordAndKeepsTheCurrentOne(): void

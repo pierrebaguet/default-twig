@@ -518,7 +518,7 @@ final class CustomerController
         }
 
         if (($plainPassword !== null && $plainPassword !== '' && $plainPassword !== '0') || $emailChanged) {
-            $this->mailer->sendEmailToCustomer('customer_account_changed', $customer, ['password' => $plainPassword]);
+            $this->mailer->sendEmailToCustomer('customer_account_changed', $customer);
         }
     }
 
