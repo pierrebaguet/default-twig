@@ -50,6 +50,7 @@ final readonly class OrderHistoryEntryPresenter
         'shipment_cancelled' => 'bi-x-octagon',
         'payment_confirmed_after_release' => 'bi-cash-coin',
         'unpaid_followup' => 'bi-bell',
+        'order_edited' => 'bi-pencil-square',
     ];
 
     private const FALLBACK_ICON = 'bi-record-circle';
@@ -193,6 +194,7 @@ final readonly class OrderHistoryEntryPresenter
                 $locale,
             ),
             OrderHistoryEventType::UNPAID_FOLLOWUP => $this->summarizeUnpaidFollowup($payload, $locale),
+            OrderHistoryEventType::ORDER_EDITED => $this->summarizeOrderEdited($payload, $locale),
             // A type this theme cannot name — a module's own code, or an enum case
             // added by a core more recent than this theme: its raw code is the only
             // thing that can be said about it without inventing a meaning, and a
@@ -356,6 +358,40 @@ final readonly class OrderHistoryEntryPresenter
                 : $this->trans('Order cancelled after the payment reminders, %hours% h after it was placed', ['%hours%' => $hours], $locale),
             default => $this->trans('Unpaid order follow-up', [], $locale),
         };
+    }
+
+    /**
+     * What an edit of the lines changed, with the references of the combinations concerned.
+     *
+     * @param array<string, mixed> $payload
+     */
+    private function summarizeOrderEdited(array $payload, string $locale): string
+    {
+        $changes = [
+            $this->summarizeEditedLines($payload['added'] ?? null, $this->trans('Lines added', [], $locale)),
+            $this->summarizeEditedLines($payload['removed'] ?? null, $this->trans('Lines removed', [], $locale)),
+            $this->summarizeEditedLines($payload['quantities'] ?? null, $this->trans('Quantities changed', [], $locale)),
+            $this->summarizeEditedLines($payload['prices'] ?? null, $this->trans('Unit prices changed', [], $locale)),
+            isset($payload['discount']) ? $this->trans('Discount changed', [], $locale) : '',
+            isset($payload['postage']) ? $this->trans('Postage changed', [], $locale) : '',
+        ];
+
+        return implode(' · ', array_filter([$this->trans('Order edited', [], $locale), ...$changes], static fn (string $part): bool => '' !== $part));
+    }
+
+    private function summarizeEditedLines(mixed $lines, string $label): string
+    {
+        if (!\is_array($lines) || [] === $lines) {
+            return '';
+        }
+
+        $references = [];
+        foreach ($lines as $line) {
+            $references[] = \is_array($line) ? $this->readString($line, 'ref') : '';
+        }
+        $references = array_unique(array_filter($references, static fn (string $reference): bool => '' !== $reference));
+
+        return [] === $references ? $label : $label.' ('.implode(', ', $references).')';
     }
 
     private function summarizeReference(
