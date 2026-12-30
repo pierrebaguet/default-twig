@@ -42,6 +42,7 @@ return [
     '- No template -' => '- Sin plantilla -',
     '- Not used -' => '- No utilizado -',
     '- Root category -' => '- Categoría raíz -',
+    '- Root folder -' => '- Carpeta raíz -',
     '14 digits, including the 9 digits of the SIREN number.' => '14 digits, including the 9 digits of the SIREN number.',
     '30 days' => '30 días',
     '404 - Not found' => '404 - No encontrado',

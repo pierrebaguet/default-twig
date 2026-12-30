@@ -40,6 +40,7 @@ return [
     '- No template -' => '- Sem template -',
     '- Not used -' => '- Não utilizado -',
     '- Root category -' => '- Categoria raiz -',
+    '- Root folder -' => '- Pasta raiz -',
     '14 digits, including the 9 digits of the SIREN number.' => '14 digits, including the 9 digits of the SIREN number.',
     '30 days' => '30 dias',
     '404 - Not found' => '404 - Não encontrado',

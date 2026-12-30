@@ -40,6 +40,7 @@ return [
     '- No template -' => '- بلا قالب -',
     '- Not used -' => '- غير مستخدم -',
     '- Root category -' => '- الفئة الجذرية -',
+    '- Root folder -' => '- المجلد الجذري -',
     '14 digits, including the 9 digits of the SIREN number.' => '14 digits, including the 9 digits of the SIREN number.',
     '30 days' => '30 يومًا',
     '404 - Not found' => '404 - غير موجود',

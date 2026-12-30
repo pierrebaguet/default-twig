@@ -69,6 +69,7 @@ return [
     '- No template -' => '- Aucun gabarit -',
     '- Not used -' => '- Non utilisé -',
     '- Root category -' => '- Catégorie racine -',
+    '- Root folder -' => '- Dossier racine -',
     '1. Scan this QR code with your authenticator app' => '1. Scannez ce QR code avec votre application d\'authentification',
     '14 digits, including the 9 digits of the SIREN number.' => '14 chiffres, dont les 9 chiffres du numéro SIREN.',
     '2. Or type this setup key in the app' => '2. Ou saisissez cette clé dans l\'application',

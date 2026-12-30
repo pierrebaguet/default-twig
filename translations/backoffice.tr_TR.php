@@ -40,6 +40,7 @@ return [
     '- No template -' => '- Şablon yok -',
     '- Not used -' => '- Kullanılmıyor -',
     '- Root category -' => '- Kök kategori -',
+    '- Root folder -' => '- Kök klasör -',
     '14 digits, including the 9 digits of the SIREN number.' => '14 digits, including the 9 digits of the SIREN number.',
     '30 days' => '30 gün',
     '404 - Not found' => '404 - Bulunamadı',

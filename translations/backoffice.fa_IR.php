@@ -40,6 +40,7 @@ return [
     '- No template -' => '- بدون قالب -',
     '- Not used -' => '- استفاده نشده -',
     '- Root category -' => '- دسته‌بندی ریشه -',
+    '- Root folder -' => '- پوشه ریشه -',
     '14 digits, including the 9 digits of the SIREN number.' => '14 digits, including the 9 digits of the SIREN number.',
     '30 days' => '۳۰ روز',
     '404 - Not found' => '۴۰۴ - یافت نشد',

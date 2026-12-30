@@ -40,6 +40,7 @@ return [
     '- No template -' => '- Geen sjabloon -',
     '- Not used -' => '- Niet gebruikt -',
     '- Root category -' => '- Hoofdcategorie -',
+    '- Root folder -' => '- Bovenste map -',
     '14 digits, including the 9 digits of the SIREN number.' => '14 digits, including the 9 digits of the SIREN number.',
     '30 days' => '30 dagen',
     '404 - Not found' => '404 - Niet gevonden',

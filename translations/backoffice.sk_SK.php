@@ -40,6 +40,7 @@ return [
     '- No template -' => '- Žiadna šablóna -',
     '- Not used -' => '- Nepoužíva sa -',
     '- Root category -' => '- Koreňová kategória -',
+    '- Root folder -' => '- Koreňový priečinok -',
     '14 digits, including the 9 digits of the SIREN number.' => '14 digits, including the 9 digits of the SIREN number.',
     '30 days' => '30 dní',
     '404 - Not found' => '404 - Nenájdené',

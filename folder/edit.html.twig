@@ -144,7 +144,13 @@
                             {% endif %}
                             <div class="mb-3">
                                 {{ form_label(form.parent) }}
-                                {{ form_widget(form.parent, { attr: { class: 'form-control' } }) }}
+                                <select id="{{ form.parent.vars.id }}" name="{{ form.parent.vars.full_name }}" class="form-select" data-testid="folder-edit-parent" required>
+                                    <option value="0"{{ not form.parent.vars.value ? ' selected' }}>{{ '- Root folder -'|trans }}</option>
+                                    {% for choice in parent_choices %}
+                                        <option value="{{ choice.id }}"{{ choice.id == form.parent.vars.value ? ' selected' }}>{% if choice.depth > 0 %}{% for i in 1..choice.depth %}&nbsp;&nbsp;&nbsp;{% endfor %}{% endif %}{{ choice.title }}</option>
+                                    {% endfor %}
+                                </select>
+                                {% do form.parent.setRendered %}
                             </div>
                             {{ safe_hook('folder.modification.form-right.bottom', { folder_id: folder.id }) }}
                         </div>

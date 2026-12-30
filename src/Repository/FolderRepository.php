@@ -49,6 +49,42 @@ final readonly class FolderRepository
     }
 
     /**
+     * The folders another folder can be moved into, depth first in position order: neither
+     * the folder itself nor what hangs under it, which would close a loop.
+     *
+     * @return list<array{id: int, title: string, depth: int}>
+     */
+    public function parentChoices(int $folderId, string $locale): array
+    {
+        $children = [];
+        foreach (FolderQuery::create()->joinWithI18n($locale)->orderByPosition()->orderById()->find() as $folder) {
+            $folder->setLocale($locale);
+            $children[(int) $folder->getParent()][] = $folder;
+        }
+
+        $choices = [];
+        $this->appendParentChoices($children, $folderId, 0, 0, $choices);
+
+        return $choices;
+    }
+
+    /**
+     * @param array<int, list<Folder>>                        $children
+     * @param list<array{id: int, title: string, depth: int}> $choices
+     */
+    private function appendParentChoices(array $children, int $excludedId, int $parentId, int $depth, array &$choices): void
+    {
+        foreach ($children[$parentId] ?? [] as $folder) {
+            $id = (int) $folder->getId();
+            if ($id === $excludedId) {
+                continue;
+            }
+            $choices[] = ['id' => $id, 'title' => (string) $folder->getTitle(), 'depth' => $depth];
+            $this->appendParentChoices($children, $excludedId, $id, $depth + 1, $choices);
+        }
+    }
+
+    /**
      * @return list<array{id: int, title: string}>
      */
     public function buildBreadcrumbPath(?Folder $current, string $locale): array

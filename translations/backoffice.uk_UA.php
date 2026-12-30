@@ -40,6 +40,7 @@ return [
     '- No template -' => '- Без шаблону -',
     '- Not used -' => '- Не використовується -',
     '- Root category -' => '- Коренева категорія -',
+    '- Root folder -' => '- Коренева папка -',
     '14 digits, including the 9 digits of the SIREN number.' => '14 digits, including the 9 digits of the SIREN number.',
     '30 days' => '30 днів',
     '404 - Not found' => '404 - Не знайдено',

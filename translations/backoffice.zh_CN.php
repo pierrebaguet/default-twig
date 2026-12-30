@@ -40,6 +40,7 @@ return [
     '- No template -' => '- 无模板 -',
     '- Not used -' => '- 未使用 -',
     '- Root category -' => '- 根分类 -',
+    '- Root folder -' => '- 根文件夹 -',
     '14 digits, including the 9 digits of the SIREN number.' => '14 digits, including the 9 digits of the SIREN number.',
     '30 days' => '30 天',
     '404 - Not found' => '404 - 未找到',

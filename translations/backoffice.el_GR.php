@@ -40,6 +40,7 @@ return [
     '- No template -' => '- Χωρίς πρότυπο -',
     '- Not used -' => '- Δεν χρησιμοποιείται -',
     '- Root category -' => '- Ριζική κατηγορία -',
+    '- Root folder -' => '- Ριζικός φάκελος -',
     '14 digits, including the 9 digits of the SIREN number.' => '14 digits, including the 9 digits of the SIREN number.',
     '30 days' => '30 ημέρες',
     '404 - Not found' => '404 - Δεν βρέθηκε',
