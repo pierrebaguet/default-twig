@@ -1005,6 +1005,7 @@ return [
     'Recorded by an administrator, not confirmed by the payment provider.' => 'به‌صورت دستی توسط یک مدیر ثبت شده و درگاه پرداخت آن را تأیید نکرده است.',
     'Reference not confirmed by the provider' => 'شماره پیگیریِ تأییدنشده توسط درگاه',
     'Paid, recorded by hand' => 'پرداخت‌شده، ثبت دستی',
+    'Refunded outside the payment provider.' => 'خارج از درگاه پرداخت بازپرداخت شد.',
     'Payment modules' => 'ماژول‌های پرداخت',
     'PDF' => 'PDF',
     'pdf' => 'pdf',

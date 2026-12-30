@@ -1007,6 +1007,7 @@ return [
     'Recorded by an administrator, not confirmed by the payment provider.' => 'Handmatig geregistreerd door een beheerder, niet bevestigd door de betaalprovider.',
     'Reference not confirmed by the provider' => 'Referentie niet bevestigd door de provider',
     'Paid, recorded by hand' => 'Betaald, handmatig geregistreerd',
+    'Refunded outside the payment provider.' => 'Buiten de betaalprovider terugbetaald.',
     'Payment modules' => 'Betaalmodules',
     'PDF' => 'PDF',
     'pdf' => 'pdf',

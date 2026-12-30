@@ -1005,6 +1005,7 @@ return [
     'Recorded by an administrator, not confirmed by the payment provider.' => 'Ručne zapísané administrátorom, bez potvrdenia poskytovateľa platieb.',
     'Reference not confirmed by the provider' => 'Referencia nepotvrdená poskytovateľom',
     'Paid, recorded by hand' => 'Zaplatené, zapísané ručne',
+    'Refunded outside the payment provider.' => 'Vrátené mimo poskytovateľa platieb.',
     'Payment modules' => 'Platobné moduly',
     'PDF' => 'PDF',
     'pdf' => 'pdf',

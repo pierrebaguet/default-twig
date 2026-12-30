@@ -1005,6 +1005,7 @@ return [
     'Recorded by an administrator, not confirmed by the payment provider.' => 'Egy adminisztrátor rögzítette kézzel, a fizetési szolgáltató nem erősítette meg.',
     'Reference not confirmed by the provider' => 'A szolgáltató által nem megerősített hivatkozás',
     'Paid, recorded by hand' => 'Fizetve, kézzel rögzítve',
+    'Refunded outside the payment provider.' => 'A fizetési szolgáltatón kívül visszatérítve.',
     'Payment modules' => 'Fizetési modulok',
     'PDF' => 'PDF',
     'pdf' => 'pdf',

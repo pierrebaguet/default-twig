@@ -1013,6 +1013,7 @@ return [
     'Recorded by an administrator, not confirmed by the payment provider.' => 'Von einem Administrator manuell erfasst, nicht vom Zahlungsanbieter bestätigt.',
     'Reference not confirmed by the provider' => 'Referenz nicht vom Anbieter bestätigt',
     'Paid, recorded by hand' => 'Bezahlt, manuell erfasst',
+    'Refunded outside the payment provider.' => 'Außerhalb des Zahlungsanbieters erstattet.',
     'Payment modules' => 'Zahlungsmodule',
     'pdf' => 'Pdf',
     'PDF' => 'PDF',

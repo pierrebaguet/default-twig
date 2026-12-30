@@ -1005,6 +1005,7 @@ return [
     'Recorded by an administrator, not confirmed by the payment provider.' => '由管理员手动登记，未经支付服务商确认。',
     'Reference not confirmed by the provider' => '未经支付服务商确认的参考号',
     'Paid, recorded by hand' => '已付款（手动登记）',
+    'Refunded outside the payment provider.' => '已在支付服务商之外退款。',
     'Payment modules' => '支付模块',
     'PDF' => 'PDF',
     'pdf' => 'PDF',

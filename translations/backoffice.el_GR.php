@@ -1005,6 +1005,7 @@ return [
     'Recorded by an administrator, not confirmed by the payment provider.' => 'Καταχωρίστηκε χειροκίνητα από διαχειριστή, χωρίς επιβεβαίωση από τον πάροχο πληρωμών.',
     'Reference not confirmed by the provider' => 'Αναφορά μη επιβεβαιωμένη από τον πάροχο',
     'Paid, recorded by hand' => 'Πληρωμένη, χειροκίνητη καταχώριση',
+    'Refunded outside the payment provider.' => 'Η επιστροφή χρημάτων έγινε εκτός του παρόχου πληρωμών.',
     'Payment modules' => 'Ενότητες πληρωμής',
     'PDF' => 'PDF',
     'pdf' => 'pdf',

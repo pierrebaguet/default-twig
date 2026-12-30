@@ -1976,4 +1976,5 @@ return [
     'Recorded by an administrator, not confirmed by the payment provider.' => 'Recorded by an administrator, not confirmed by the payment provider.',
     'Reference not confirmed by the provider' => 'Reference not confirmed by the provider',
     'Paid, recorded by hand' => 'Paid, recorded by hand',
+    'Refunded outside the payment provider.' => 'Refunded outside the payment provider.',
 ];

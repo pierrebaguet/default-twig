@@ -132,6 +132,21 @@ final class OrderPaymentManualEntrySheetTest extends WebIntegrationTestCase
         self::assertCount(0, $line->filter('[data-testid="order-payment-line-error"]'));
     }
 
+    public function testTheDefaultNoteOfARefundMadeOutsideTheProviderIsTranslated(): void
+    {
+        $order = $this->factory->order(null, ['paymentModuleCode' => 'Cheque']);
+        $this->line($order, 'refund', 'admin', 'jane-cashier', null, 'offline-0a1b')
+            ->setErrorCode('offline')
+            ->setErrorMessage('Refunded outside the payment provider.')
+            ->save($this->getPropelConnection());
+
+        $line = $this->sheet($order, 'fr_FR')->filter('[data-testid="order-payment-line"]');
+
+        self::assertStringContainsString('Remboursée hors du prestataire de paiement.', $line->text());
+        self::assertStringContainsString('Saisi à la main par jane-cashier', $line->text());
+        self::assertStringNotContainsString('Refunded outside', $line->text());
+    }
+
     private function signIn(string $login): Admin
     {
         $admin = $this->factory->admin(['login' => $login, 'locale' => 'en_US']);

@@ -1005,6 +1005,7 @@ return [
     'Recorded by an administrator, not confirmed by the payment provider.' => 'سجّله أحد المشرفين يدويًا، دون تأكيد من مزوّد الدفع.',
     'Reference not confirmed by the provider' => 'مرجع لم يؤكده مزوّد الدفع',
     'Paid, recorded by hand' => 'مدفوع، مسجَّل يدويًا',
+    'Refunded outside the payment provider.' => 'تم رد المبلغ خارج مزوّد الدفع.',
     'Payment modules' => 'وحدات الدفع',
     'PDF' => 'PDF',
     'pdf' => 'PDF',

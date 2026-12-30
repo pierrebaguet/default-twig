@@ -1005,6 +1005,7 @@ return [
     'Recorded by an administrator, not confirmed by the payment provider.' => 'נרשם ידנית על ידי מנהל, ללא אישור מספק התשלומים.',
     'Reference not confirmed by the provider' => 'אסמכתה שלא אושרה על ידי הספק',
     'Paid, recorded by hand' => 'שולם, נרשם ידנית',
+    'Refunded outside the payment provider.' => 'הוחזר מחוץ לספק התשלומים.',
     'Payment modules' => 'מודולי תשלום',
     'PDF' => 'PDF',
     'pdf' => 'pdf',

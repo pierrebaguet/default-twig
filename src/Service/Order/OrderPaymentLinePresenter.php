@@ -67,6 +67,9 @@ final readonly class OrderPaymentLinePresenter
     /** The note the core writes on an outcome recorded by hand when none was given. */
     private const CORE_SETTLED_NOTE = 'Outcome recorded by hand from the provider\'s back office.';
 
+    /** The note the core writes on a refund made outside the provider when none was given. */
+    private const CORE_OFFLINE_NOTE = 'Refunded outside the payment provider.';
+
     private const FALLBACK_BADGE = 'text-bg-secondary';
 
     private const DOMAIN = 'messages';
@@ -156,6 +159,7 @@ final readonly class OrderPaymentLinePresenter
             'error_message' => $noError ? null : $line->getErrorMessage(),
             'note' => match (true) {
                 $settledByHand => $this->noteOfSettlement($line),
+                $offline && self::CORE_OFFLINE_NOTE === $line->getErrorMessage() => $this->trans(self::CORE_OFFLINE_NOTE, $locale),
                 $offline => $line->getErrorMessage(),
                 default => null,
             },

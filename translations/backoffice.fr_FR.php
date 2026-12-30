@@ -1689,6 +1689,7 @@ return [
     'Recorded by an administrator, not confirmed by the payment provider.' => 'Saisi à la main par un administrateur, sans confirmation du prestataire de paiement.',
     'Reference not confirmed by the provider' => 'Référence non confirmée par le prestataire',
     'Paid, recorded by hand' => 'Payée, saisie à la main',
+    'Refunded outside the payment provider.' => 'Remboursée hors du prestataire de paiement.',
     'No payment movement recorded for this order' => 'Aucun mouvement de paiement enregistré pour cette commande',
     'Authorized' => 'Autorisé',
     'Captured' => 'Capturé',

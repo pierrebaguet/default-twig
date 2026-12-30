@@ -1006,6 +1006,7 @@ return [
     'Recorded by an administrator, not confirmed by the payment provider.' => 'Registrado manualmente por um administrador, sem confirmação do provedor de pagamento.',
     'Reference not confirmed by the provider' => 'Referência não confirmada pelo provedor',
     'Paid, recorded by hand' => 'Pago, registrado manualmente',
+    'Refunded outside the payment provider.' => 'Reembolsado fora do provedor de pagamento.',
     'Payment modules' => 'Módulos de pagamento',
     'PDF' => 'PDF',
     'pdf' => 'pdf',

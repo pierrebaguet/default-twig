@@ -1005,6 +1005,7 @@ return [
     'Recorded by an administrator, not confirmed by the payment provider.' => 'Dicatat manual oleh administrator, tanpa konfirmasi penyedia pembayaran.',
     'Reference not confirmed by the provider' => 'Referensi belum dikonfirmasi penyedia',
     'Paid, recorded by hand' => 'Dibayar, dicatat manual',
+    'Refunded outside the payment provider.' => 'Dana dikembalikan di luar penyedia pembayaran.',
     'Payment modules' => 'Modul pembayaran',
     'PDF' => 'PDF',
     'pdf' => 'pdf',

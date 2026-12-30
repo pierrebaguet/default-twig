@@ -1005,6 +1005,7 @@ return [
     'Recorded by an administrator, not confirmed by the payment provider.' => 'Внесено вручну адміністратором, без підтвердження платіжного провайдера.',
     'Reference not confirmed by the provider' => 'Номер не підтверджений провайдером',
     'Paid, recorded by hand' => 'Сплачено, внесено вручну',
+    'Refunded outside the payment provider.' => 'Кошти повернено поза платіжним провайдером.',
     'Payment modules' => 'Модулі оплати',
     'PDF' => 'PDF',
     'pdf' => 'pdf',

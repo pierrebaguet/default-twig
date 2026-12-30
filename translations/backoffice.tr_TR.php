@@ -1005,6 +1005,7 @@ return [
     'Recorded by an administrator, not confirmed by the payment provider.' => 'Bir yönetici tarafından elle kaydedildi, ödeme sağlayıcısı onaylamadı.',
     'Reference not confirmed by the provider' => 'Sağlayıcının onaylamadığı referans',
     'Paid, recorded by hand' => 'Ödendi, elle kaydedildi',
+    'Refunded outside the payment provider.' => 'Ödeme sağlayıcısı dışında iade edildi.',
     'Payment modules' => 'Ödeme modülleri',
     'pdf' => 'PDF',
     'PDF' => 'PDF',
