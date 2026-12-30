@@ -180,6 +180,23 @@ final class SaleTriggeredSupplierOrdersBackOfficeTest extends WebIntegrationTest
         self::assertStringNotContainsString($draft->getRef(), (string) $crawler->html(), 'An order that asked for nothing does not list the draft.');
     }
 
+    public function testACancelledCustomerOrderIsNotToldAsTheOneOfAnotherOrderOfTheSameSupplierOrder(): void
+    {
+        $this->skipWithoutTheLinks();
+        $this->loginAs($this->factory->admin());
+        [$cancelled, $kept] = [$this->factory->order(), $this->factory->order()];
+        $sent = $this->supplierOrderOf($this->supplier('SharedSent'), [[$cancelled, $this->article(), 1.0], [$kept, $this->article(), 1.0]]);
+        $sent->setState('sent')->setAlert('source_order_cancelled')->save($this->getPropelConnection());
+
+        $message = $this->client->request('GET', '/admin/order/update/'.$kept->getId())->filter('[data-testid="order-supplier-orders-cancelled"]')->text();
+        self::assertStringNotContainsString('This order was cancelled', $message);
+        self::assertStringContainsString('tell the supplier', $message);
+
+        $sheet = $this->client->request('GET', '/admin/supplier-orders/'.$sent->getId())->filter('[data-testid="supplier-order-alert"]')->text();
+        self::assertStringNotContainsString('cancel or close this order', $sheet, 'The other customer order still waits for it.');
+        self::assertStringContainsString('tell the supplier', $sheet);
+    }
+
     public function testALoweredCustomerOrderIsToldOnBothSheets(): void
     {
         $this->loginAs($this->factory->admin());

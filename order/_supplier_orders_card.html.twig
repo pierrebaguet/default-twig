@@ -18,7 +18,7 @@
         {% endif %}
         {% if supplier_orders|filter(row => row.alert == 'source_order_cancelled') is not empty %}
             <div class="alert alert-warning m-3 mb-0 small" role="alert" data-testid="order-supplier-orders-cancelled">
-                {{ 'This order was cancelled after its supplier orders were sent: tell the supplier.'|trans }}
+                {{ 'A customer order was cancelled after its supplier orders were sent: tell the supplier.'|trans }}
             </div>
         {% endif %}
         <ul class="list-group list-group-flush small">
