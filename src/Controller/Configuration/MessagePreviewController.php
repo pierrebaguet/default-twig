@@ -14,10 +14,12 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Controller\Configuration;
 
-use BackOfficeDefaultTwigBundle\Service\Configuration\MailDeliveryState;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFailureMessage;
 use BackOfficeDefaultTwigBundle\Service\Admin\CurrentAdministrator;
+use BackOfficeDefaultTwigBundle\Service\Configuration\MailDeliveryState;
+use BackOfficeDefaultTwigBundle\Service\Configuration\MessageDataGuard;
+use BackOfficeDefaultTwigBundle\Service\Configuration\MessageDataRefused;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
@@ -68,6 +70,7 @@ final class MessagePreviewController
         #[Autowire(service: 'limiter.admin_test_mail')]
         private readonly RateLimiterFactoryInterface $testMailLimiter,
         private readonly MailDeliveryState $delivery,
+        private readonly MessageDataGuard $dataGuard,
     ) {
     }
 
@@ -117,18 +120,26 @@ final class MessagePreviewController
         unset($parameters['recipient_email'], $parameters['_token'], $parameters['edit_language_id']);
 
         try {
-            $this->mailer->sendTestMessage($message->getName(), $recipient, $parameters, $this->resolveLocale($request));
+            $locale = $this->resolveLocale($request);
+            $this->dataGuard->render(fn () => $this->mailer->sendTestMessage($message->getName(), $recipient, $parameters, $locale));
 
             if ($this->delivery->isSwitchedOff()) {
                 return $this->plain($this->translator->trans('No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).'), Response::HTTP_UNPROCESSABLE_ENTITY);
             }
 
             return $this->plain($this->translator->trans('The message has been successfully sent to %recipient.', ['%recipient' => $recipient]));
+        } catch (MessageDataRefused) {
+            return $this->dataRefused();
         } catch (StoreEmailMissingException) {
             return $this->plain($this->translator->trans('You have to configure your store email first !'), Response::HTTP_UNPROCESSABLE_ENTITY);
         } catch (\Throwable $exception) {
             return $this->notSent($exception);
         }
+    }
+
+    private function dataRefused(): Response
+    {
+        return $this->plain($this->translator->trans('This message shows data you are not allowed to read.'), Response::HTTP_FORBIDDEN);
     }
 
     private function notSent(\Throwable $exception): Response
@@ -173,6 +184,9 @@ final class MessagePreviewController
             $session->setAdminLang($editionLang);
         }
 
+        $content = '';
+        $refused = false;
+
         try {
             // The parser MailerFactory would send the message with.
             $parser = $this->mailer->parserFor($message);
@@ -183,13 +197,20 @@ final class MessagePreviewController
             }
 
             $message->setLocale($locale);
-            $content = $asHtml ? $message->getHtmlMessageBody($parser) : $message->getTextMessageBody($parser);
+            $content = $this->dataGuard->render(static fn () => $asHtml ? $message->getHtmlMessageBody($parser) : $message->getTextMessageBody($parser));
+        } catch (MessageDataRefused) {
+            // Answered below, once the language of the administrator is back.
+            $refused = true;
         } catch (\Throwable $exception) {
             return $this->plain($this->translator->trans("You probably didn't inject the missing variable to preview the message. Error is : %err", ['%err' => AdminFailureMessage::of($exception, $this->translator)]), Response::HTTP_UNPROCESSABLE_ENTITY);
         } finally {
             if ($session instanceof TheliaSession && $previousAdminLang instanceof Lang) {
                 $session->setAdminLang($previousAdminLang);
             }
+        }
+
+        if ($refused) {
+            return $this->dataRefused();
         }
 
         if (!$asHtml) {

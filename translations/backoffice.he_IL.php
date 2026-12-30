@@ -1553,4 +1553,5 @@ return [
     'A bundle is not ordered from a supplier: order its components.' => 'מארז אינו מוזמן מספק: הזמינו את רכיביו.',
     'Deleted target: this rule opens nothing, and keeps the rest of the catalog closed until another allow rule is written or this one is deleted.' => 'יעד שנמחק: כלל זה אינו פותח דבר, ומשאיר את שאר הקטלוג סגור עד שייכתב כלל התרה אחר או שכלל זה יימחק.',
     'Amounts that name no currency, such as coupons, delivery costs, gift wrappings, fixed-amount taxes, company limits and module thresholds, were not converted: check them, they are now read in %currency%.' => 'סכומים ללא מטבע, כגון קופונים, דמי משלוח, אריזות מתנה, מסים בסכום קבוע, מגבלות חברות וספי מודולים, לא הומרו: בדקו אותם, הם נקראים כעת ב-%currency%.',
+    'This message shows data you are not allowed to read.' => 'הודעה זו מציגה נתונים שאינך מורשה לקרוא.',
 ];

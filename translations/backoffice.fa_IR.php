@@ -1554,4 +1554,5 @@ return [
     'A bundle is not ordered from a supplier: order its components.' => 'بسته محصول از تأمین‌کننده سفارش داده نمی‌شود: اجزای آن را سفارش دهید.',
     'Deleted target: this rule opens nothing, and keeps the rest of the catalog closed until another allow rule is written or this one is deleted.' => 'هدف حذف‌شده: این قانون چیزی را باز نمی‌کند و بقیه کاتالوگ را بسته نگه می‌دارد تا زمانی که قانون مجوز دیگری نوشته شود یا این قانون حذف شود.',
     'Amounts that name no currency, such as coupons, delivery costs, gift wrappings, fixed-amount taxes, company limits and module thresholds, were not converted: check them, they are now read in %currency%.' => 'مبالغ بدون ارز، مانند کوپن‌ها، هزینه‌های ارسال، کادوپیچی، مالیات‌های مبلغ ثابت، سقف‌های شرکت‌ها و آستانه‌های ماژول‌ها، تبدیل نشده‌اند: آن‌ها را بررسی کنید، اکنون به %currency% خوانده می‌شوند.',
+    'This message shows data you are not allowed to read.' => 'این پیام داده‌هایی را نشان می‌دهد که اجازه خواندن آن‌ها را ندارید.',
 ];

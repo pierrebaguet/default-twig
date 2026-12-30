@@ -1981,4 +1981,5 @@ return [
     'Reference not confirmed by the provider' => 'Reference not confirmed by the provider',
     'Paid, recorded by hand' => 'Paid, recorded by hand',
     'Refunded outside the payment provider.' => 'Refunded outside the payment provider.',
+    'This message shows data you are not allowed to read.' => 'This message shows data you are not allowed to read.',
 ];

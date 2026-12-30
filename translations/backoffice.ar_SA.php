@@ -1553,4 +1553,5 @@ return [
     'A bundle is not ordered from a supplier: order its components.' => 'لا تُطلب الحزمة من المورّد: اطلب مكوّناتها.',
     'Deleted target: this rule opens nothing, and keeps the rest of the catalog closed until another allow rule is written or this one is deleted.' => 'هدف محذوف: هذه القاعدة لا تتيح شيئًا، وتُبقي بقية الدليل مغلقة إلى أن تُنشأ قاعدة سماح أخرى أو تُحذف هذه.',
     'Amounts that name no currency, such as coupons, delivery costs, gift wrappings, fixed-amount taxes, company limits and module thresholds, were not converted: check them, they are now read in %currency%.' => 'المبالغ التي لا تحدد عملة، مثل القسائم وتكاليف التوصيل وتغليف الهدايا والضرائب ذات المبلغ الثابت وحدود الشركات وعتبات الوحدات، لم يتم تحويلها: راجعها، فهي تُقرأ الآن بعملة %currency%.',
+    'This message shows data you are not allowed to read.' => 'تعرض هذه الرسالة بيانات لا يحق لك قراءتها.',
 ];

@@ -1553,4 +1553,5 @@ return [
     'A bundle is not ordered from a supplier: order its components.' => 'Комплект не замовляється в постачальника: замовте його складники.',
     'Deleted target: this rule opens nothing, and keeps the rest of the catalog closed until another allow rule is written or this one is deleted.' => 'Видалена ціль: це правило нічого не відкриває і тримає решту каталогу закритою, доки не буде створено інше дозвільне правило або не буде видалено це.',
     'Amounts that name no currency, such as coupons, delivery costs, gift wrappings, fixed-amount taxes, company limits and module thresholds, were not converted: check them, they are now read in %currency%.' => 'Суми без валюти (купони, вартість доставки, подарункові пакування, податки фіксованої суми, ліміти компаній і пороги модулів) не перераховано: перевірте їх, тепер вони вважаються у %currency%.',
+    'This message shows data you are not allowed to read.' => 'Це повідомлення показує дані, які ви не маєте права переглядати.',
 ];

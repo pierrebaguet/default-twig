@@ -1553,4 +1553,5 @@ return [
     'A bundle is not ordered from a supplier: order its components.' => 'Produk paket tidak dipesan dari pemasok: pesan komponennya.',
     'Deleted target: this rule opens nothing, and keeps the rest of the catalog closed until another allow rule is written or this one is deleted.' => 'Target dihapus: aturan ini tidak membuka apa pun, dan membuat sisa katalog tetap tertutup sampai aturan izin lain dibuat atau aturan ini dihapus.',
     'Amounts that name no currency, such as coupons, delivery costs, gift wrappings, fixed-amount taxes, company limits and module thresholds, were not converted: check them, they are now read in %currency%.' => 'Jumlah tanpa mata uang, seperti kupon, ongkos kirim, bungkus kado, pajak bernilai tetap, batas perusahaan, dan ambang modul, tidak dikonversi: periksalah, jumlah tersebut kini dibaca dalam %currency%.',
+    'This message shows data you are not allowed to read.' => 'Pesan ini menampilkan data yang tidak boleh Anda baca.',
 ];

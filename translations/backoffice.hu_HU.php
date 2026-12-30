@@ -1554,4 +1554,5 @@ return [
     'A bundle is not ordered from a supplier: order its components.' => 'Csomagot nem lehet beszállítótól rendelni: rendelje meg az összetevőit.',
     'Deleted target: this rule opens nothing, and keeps the rest of the catalog closed until another allow rule is written or this one is deleted.' => 'Törölt cél: ez a szabály semmit sem tesz elérhetővé, és a katalógus többi részét zárva tartja, amíg másik engedélyező szabály nem készül, vagy ezt nem törlik.',
     'Amounts that name no currency, such as coupons, delivery costs, gift wrappings, fixed-amount taxes, company limits and module thresholds, were not converted: check them, they are now read in %currency%.' => 'A pénznem nélküli összegeket, például a kuponokat, szállítási díjakat, díszcsomagolásokat, fix összegű adókat, céges kereteket és modulküszöböket nem számítottuk át: ellenőrizze őket, mostantól %currency% pénznemben értendők.',
+    'This message shows data you are not allowed to read.' => 'Ez az üzenet olyan adatokat jelenít meg, amelyek olvasására nem jogosult.',
 ];

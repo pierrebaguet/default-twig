@@ -1811,4 +1811,5 @@ return [
     'A bundle is not ordered from a supplier: order its components.' => 'Un pack no se pide a un proveedor: pida sus componentes.',
     'Deleted target: this rule opens nothing, and keeps the rest of the catalog closed until another allow rule is written or this one is deleted.' => 'Destino eliminado: esta regla no abre nada y mantiene cerrado el resto del catálogo hasta que se cree otra regla de autorización o se elimine esta.',
     'Amounts that name no currency, such as coupons, delivery costs, gift wrappings, fixed-amount taxes, company limits and module thresholds, were not converted: check them, they are now read in %currency%.' => 'Los importes sin divisa, como cupones, gastos de envío, envoltorios de regalo, impuestos de importe fijo, límites de empresa y umbrales de módulos, no se han convertido: revíselos, ahora se leen en %currency%.',
+    'This message shows data you are not allowed to read.' => 'Este mensaje muestra datos que no tiene permiso para leer.',
 ];

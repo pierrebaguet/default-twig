@@ -1716,4 +1716,5 @@ return [
     'A bundle is not ordered from a supplier: order its components.' => 'Sada se u dodavatele neobjednává: objednejte její součásti.',
     'Deleted target: this rule opens nothing, and keeps the rest of the catalog closed until another allow rule is written or this one is deleted.' => 'Smazaný cíl: toto pravidlo nic nezpřístupňuje a ponechává zbytek katalogu uzavřený, dokud nevznikne jiné povolující pravidlo nebo toto nebude smazáno.',
     'Amounts that name no currency, such as coupons, delivery costs, gift wrappings, fixed-amount taxes, company limits and module thresholds, were not converted: check them, they are now read in %currency%.' => 'Částky bez měny, například kupóny, poštovné, dárková balení, daně v pevné výši, limity firem a prahy modulů, nebyly přepočítány: zkontrolujte je, nyní se čtou v měně %currency%.',
+    'This message shows data you are not allowed to read.' => 'Tato zpráva zobrazuje údaje, které nejste oprávněni číst.',
 ];
