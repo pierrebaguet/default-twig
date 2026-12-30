@@ -78,6 +78,7 @@ final class QuoteDraftReaderTest extends TestCase
         yield 'a line without a combination' => [['lines' => [['quantity' => '1', 'price' => '1']]], true];
         yield 'a combination that is zero' => [['lines' => [['pse' => '0', 'quantity' => '1', 'price' => '1']]], true];
         yield 'a last day that is no date' => [['lines' => [], 'valid_until' => '31/12/2030'], true];
+        yield 'a last day that is not on the calendar' => [['lines' => [], 'valid_until' => '2031-02-31'], true];
         yield 'too many lines' => [['lines' => array_fill(0, QuoteDraftReader::MAXIMUM_LINES + 1, ['pse' => '1', 'quantity' => '1', 'price' => '1'])], true];
     }
 

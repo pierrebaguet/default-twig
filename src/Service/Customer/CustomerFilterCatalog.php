@@ -21,13 +21,14 @@ use BackOfficeDefaultTwigBundle\Repository\CustomerRepository;
 use BackOfficeDefaultTwigBundle\Service\I18n\CountryFlag;
 use BackOfficeDefaultTwigBundle\Service\Tag\TagSwatch;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Symfony\Contracts\Service\ResetInterface;
 use Thelia\Model\TagQuery;
 
 /**
  * Locale-aware option lists for the customer filter form. Each list is fetched
  * via its dedicated Repository and memoised per locale for the request.
  */
-final class CustomerFilterCatalog
+final class CustomerFilterCatalog implements ResetInterface
 {
     /** @var array<string, list<array{id: int, title: string, flag: string, iso: string}>> */
     private array $countriesByLocale = [];
@@ -63,6 +64,16 @@ final class CustomerFilterCatalog
         private readonly TagSwatch $swatch,
         private readonly CompanyRepository $companyRepository,
     ) {
+    }
+
+    /**
+     * The range bounds are those of the orders the administrator of the request reaches: a
+     * process that serves another one next must not answer with them.
+     */
+    public function reset(): void
+    {
+        $this->totalSpentBounds = null;
+        $this->orderCountBounds = null;
     }
 
     /**

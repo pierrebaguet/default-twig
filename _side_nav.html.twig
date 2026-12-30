@@ -16,8 +16,11 @@
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="{{ 'Close'|trans }}"></button>
     </div>
     <a class="bo-side-nav__header" href="{{ path('admin.home') }}" aria-label="{{ store_name }}">
-        {% if store_logo_filename %}
+        {% if store_logo_filename and is_granted('VIEW', 'admin.configuration.store') %}
             <img src="{{ path('admin.store-media.show', { field: 'logo' }) }}" alt="{{ store_name }}" class="bo-side-nav__logo" data-testid="bo-store-logo">
+        {% elseif store_logo_filename %}
+            {# The file is behind the right on the shop: without it, the name of the shop rather than a broken image. #}
+            <span class="bo-side-nav__logo-placeholder" data-testid="bo-store-name">{{ store_name }}</span>
         {% else %}
             <span class="bo-side-nav__logo-placeholder" data-testid="bo-store-logo-placeholder">
                 <i class="bi bi-image" aria-hidden="true"></i>

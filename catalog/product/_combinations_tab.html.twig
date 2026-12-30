@@ -23,7 +23,7 @@
                     </div>
                     {% if not currency.is_default and (has_combinations or default_pse is not null) %}
                         <div class="form-check mb-1" data-testid="combinations-use-exchange-rate-wrapper">
-                            <input class="form-check-input" type="checkbox" id="combinations-use-exchange-rate" name="use_exchange_rate" value="1" form="combinations-form" data-testid="combinations-use-exchange-rate">
+                            <input class="form-check-input" type="checkbox" id="combinations-use-exchange-rate" name="use_exchange_rate" value="1" form="combinations-form"{% if follows_exchange_rate|default(false) %} checked{% endif %} data-testid="combinations-use-exchange-rate">
                             <label class="form-check-label" for="combinations-use-exchange-rate">
                                 {{ 'Convert prices from the default currency using the exchange rate'|trans }}
                             </label>
@@ -77,7 +77,8 @@
                       data-bo-unsaved-changes-target="form"
                       data-controller="bo-pse-price-with-tax bo-combination-default"
                       data-bo-pse-price-with-tax-calc-url-value="{{ path('admin.product.calculate-price') }}"
-                      data-bo-pse-price-with-tax-product-id-value="{{ product.id }}">
+                      data-bo-pse-price-with-tax-product-id-value="{{ product.id }}"
+                      data-bo-pse-price-with-tax-currency-id-value="{{ currency.id }}">
                     {# Enter in a field submits through the form's first button: this one saves the grid, not a panel's "apply to every combination". Hidden: out of the tab order and of the accessibility tree, yet still the form's default button. #}
                     <button type="submit" hidden></button>
                     <input type="hidden" name="_token" value="{{ assignToken() }}">
@@ -184,6 +185,7 @@
                                        data-bo-pse-margin-price-selector-value="#{{ field_id }}-price"
                                        data-bo-pse-margin-sale-price-selector-value="#{{ field_id }}-sale-price"
                                        data-bo-pse-margin-onsale-selector-value="#{{ field_id }}-onsale"
+                                       data-bo-pse-margin-margin-label-value="{{ 'Margin'|trans }}"
                                        data-bo-pse-margin-markup-label-value="{{ 'Markup rate'|trans }}"
                                        data-bo-pse-margin-coefficient-label-value="{{ 'Coefficient'|trans }}"
                                        data-bo-pse-margin-markup-rate-error-value="{{ 'A markup rate must be below 100 %.'|trans }}"
@@ -916,7 +918,7 @@
     <small class="d-block text-muted text-end bo-combinations-grid__margin" title="{{ 'Margin excl. tax against the cost of the combination'|trans }}"
            data-bo-pse-margin-target="{{ target }}" data-testid="combinations-margin-{{ target == 'price' ? 'price' : 'sale-price' }}-{{ row_id }}">
         {%- if margin is not null -%}
-            {{ margin.amount|format_currency(currency) }}
+            {{ 'Margin'|trans }} {{ margin.amount|format_currency(currency) }}
             {%- if margin.markupRate is not null %} · {{ 'Markup rate'|trans }} {{ margin.markupRate|format_number({fraction_digit: 2}) }} %{% endif %}
             {%- if margin.coefficient is not null %} · {{ 'Coefficient'|trans }} {{ margin.coefficient|format_number({fraction_digit: 2}) }}{% endif %}
         {%- endif -%}

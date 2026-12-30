@@ -47,7 +47,7 @@
                         <div class="col-md-4">
                             {{ form_label(form.price) }}
                             {{ form_widget(form.price, { attr: { class: 'form-control' } }) }}
-                            <div class="form-text">{{ 'Leave it at zero to offer the wrapping.'|trans }}</div>
+                            <div class="form-text">{{ 'Leave it at zero to offer the wrapping.'|trans }} {{ 'In %currency%, the default currency. An order in another currency is charged this price at its rate.'|trans({'%currency%': currency_code}) }}</div>
                         </div>
                         <div class="col-md-8">
                             {{ form_label(form.tax_rule_id) }}

@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Twig;
 
+use BackOfficeDefaultTwigBundle\Service\Admin\RefusedSubmission;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Thelia\Core\Security\SecurityContext;
@@ -45,7 +46,19 @@ final class BackOfficeAppExtension extends AbstractExtension
         return [
             new TwigFunction('bo_flashes', $this->getFlashes(...)),
             new TwigFunction('bo_current_admin', $this->getCurrentAdmin(...)),
+            new TwigFunction('bo_refused_input', $this->getRefusedInput(...)),
         ];
+    }
+
+    /**
+     * What was posted to this form address and refused, null when the screen is shown for
+     * any other reason.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function getRefusedInput(string $action): ?array
+    {
+        return RefusedSubmission::inputOf($this->requestStack->getMainRequest(), $action);
     }
 
     /**

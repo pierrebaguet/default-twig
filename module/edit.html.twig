@@ -61,7 +61,8 @@
                         <label class="form-label">{{ 'Postscriptum'|trans }}</label>
                         <textarea name="postscriptum" class="form-control" rows="3">{{ module.postscriptum }}</textarea>
                     </div>
-                    {{ component('BoSaveModeToolbar', { closeUrl: path('admin.module'), closeLabel: 'Back' }) }}
+                    {% set can_update = is_granted('UPDATE', { resource: 'admin.module', module: module.code }) %}
+                    {{ component('BoSaveModeToolbar', { closeUrl: path('admin.module'), closeLabel: 'Back', showSave: can_update, showSaveClose: can_update }) }}
                 </form>
             </div>
 

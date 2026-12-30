@@ -31,6 +31,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Thelia\Core\Security\AccessManager;
+use Thelia\Core\Security\Resource\AdminResources;
 use Thelia\Domain\Company\CompanyFacade;
 use Thelia\Domain\Company\Exception\CompanyHasOrdersException;
 use Thelia\Model\Company;
@@ -91,6 +92,7 @@ final class CompanyController
         );
 
         return new Response($this->twig->render('@BackOfficeDefaultTwig/company/list.html.twig', [
+            'order_column' => $this->access->canView(AdminResources::ORDER),
             'rows' => $this->presenter->rows($result['rows']),
             'total' => $result['total'],
             'current_page' => $result['page'],
@@ -126,7 +128,7 @@ final class CompanyController
                 \sprintf('Company %s created', (string) $company->getName()),
                 $this->urls->generate(self::VIEW_ROUTE, ['company_id' => $company->getId()]),
             ];
-        });
+        }, keepInput: true);
     }
 
     #[Route('/{company_id}', name: 'view', methods: ['GET'], requirements: ['company_id' => '\d+'])]
@@ -143,11 +145,17 @@ final class CompanyController
 
         $tab = (string) $request->query->get('tab', 'infos');
         $tab = \in_array($tab, CompanySheetContext::TABS, true) ? $tab : 'infos';
+        // The right on the companies does not open their orders, as on the customer sheet.
+        $ordersVisible = $this->access->canView(AdminResources::ORDER);
+        if ('orders' === $tab && !$ordersVisible) {
+            $tab = 'infos';
+        }
         $locale = $request->getLocale();
 
         $context = [
             'company' => $company,
             'tab' => $tab,
+            'orders_visible' => $ordersVisible,
             'buyer_count' => $this->companies->countBuyers($company_id),
             'can_update' => $this->access->can(CompanyWriteGate::RESOURCE, AccessManager::UPDATE),
             'can_delete' => $this->access->can(CompanyWriteGate::RESOURCE, AccessManager::DELETE),
@@ -182,6 +190,31 @@ final class CompanyController
             $this->facade->update($company, $data);
 
             return \sprintf('Company %s updated', (string) $company->getName());
+        }, keepInput: true);
+    }
+
+    #[Route('/{company_id}/addresses/share', name: 'address.share', methods: ['POST'], requirements: ['company_id' => '\d+'])]
+    public function shareAddress(int $company_id, Request $request): Response
+    {
+        // Sharing picks among the addresses of the customers, which the right on them opens.
+        if ($denied = $this->access->check(AdminResources::CUSTOMER, [], AccessManager::VIEW)) {
+            return $denied;
+        }
+
+        $redirect = $this->urls->generate(self::VIEW_ROUTE, ['company_id' => $company_id, 'tab' => 'addresses']);
+
+        return $this->gate->run($request, AccessManager::UPDATE, self::UPDATE_LABEL, $redirect, $company_id, 'Address shared with the company.', function () use ($company_id, $request): string {
+            $company = $this->require($company_id);
+            $address = $this->companies->findAddressToShare($company, (int) $request->request->get('address_id', 0));
+            $creator = $address?->getCustomer();
+
+            if (null === $address || null === $creator) {
+                throw new CompanyRefusedException($this->translator->trans('This address does not belong to a buyer of the company.'));
+            }
+
+            $this->facade->shareAddress($creator, $address, true);
+
+            return \sprintf('Address %d shared with the company %s', (int) $address->getId(), (string) $company->getName());
         });
     }
 

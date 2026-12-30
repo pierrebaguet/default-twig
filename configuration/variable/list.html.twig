@@ -39,30 +39,32 @@
             {{ component('BoLanguageSwitcher', { currentLanguageId: edit_language_id }) }}
         </div>
 
-        <form action="{{ path('admin.configuration.variables.update-values') }}" method="post" data-testid="variable-update-values-form">
+        <form action="{{ path('admin.configuration.variables.update-values') }}" method="post" id="variable-values-form" data-testid="variable-update-values-form">
             <input type="hidden" name="_token" value="{{ assignToken() }}">
-            {{ component('BoDataTable', {
-                id: 'variables',
-                columns: [
-                    column('title', 'Purpose'|trans, wrap: true),
-                    column('name', 'Name'|trans, 'start', 'name'),
-                    column_html('value_html', 'Value'|trans, 'start', 'value'),
-                    column_actions('_actions', 'Actions'|trans),
-                ],
-                rows: rows,
-                emptyMessage: 'No system variable defined yet.'|trans,
-                sortField: sort_field,
-                sortDirection: sort_direction,
-            }) }}
-
-            {% if is_granted('UPDATE', 'admin.configuration.variable') %}
-                <div class="mt-3 d-flex justify-content-end">
-                    <button type="submit" class="btn btn-primary" data-testid="variable-update-values-submit">
-                        <i class="bi bi-check2" aria-hidden="true"></i> {{ 'Save values'|trans }}
-                    </button>
-                </div>
-            {% endif %}
         </form>
+
+        {#- The fields point to the form above: the grid holds its own sort form, and a form cannot hold another. -#}
+        {{ component('BoDataTable', {
+            id: 'variables',
+            columns: [
+                column('title', 'Purpose'|trans, wrap: true),
+                column('name', 'Name'|trans, 'start', 'name', visibleFrom: 'xl'),
+                column_html('value_html', 'Value'|trans, 'start', 'value'),
+                column_actions('_actions', 'Actions'|trans),
+            ],
+            rows: rows,
+            emptyMessage: 'No system variable defined yet.'|trans,
+            sortField: sort_field,
+            sortDirection: sort_direction,
+        }) }}
+
+        {% if is_granted('UPDATE', 'admin.configuration.variable') %}
+            <div class="mt-3 d-flex justify-content-end">
+                <button type="submit" form="variable-values-form" class="btn btn-primary" data-testid="variable-update-values-submit">
+                    <i class="bi bi-check2" aria-hidden="true"></i> {{ 'Save values'|trans }}
+                </button>
+            </div>
+        {% endif %}
     </div>
 
     {{ safe_hook('variables.bottom') }}

@@ -41,10 +41,7 @@
                             <span>{{ 'Customer #%id%'|trans({'%id%': assigned.customerId}) }}</span>
                         {% endif %}
                         {% if can_update %}
-                            <form method="post" action="{{ path('admin.pricing.price_list.assignment_delete', { price_list_id: price_list.id, assignment_id: assigned.assignmentId }) }}" class="m-0">
-                                <input type="hidden" name="_token" value="{{ assignToken() }}">
-                                <button type="submit" class="btn btn-sm btn-outline-danger" data-testid="price-list-customer-remove-{{ assigned.customerId }}">{{ 'Remove'|trans }}</button>
-                            </form>
+                            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#price-list-assignment-delete-modal-{{ assigned.assignmentId }}" data-testid="price-list-customer-remove-{{ assigned.customerId }}">{{ 'Remove'|trans }}</button>
                         {% endif %}
                     </li>
                 {% else %}
@@ -58,7 +55,7 @@
                     lastPage: assigned_last_page,
                     pageParam: 'assigned_page',
                     fragment: 'price-list-assigned-customers',
-                    routeParams: { price_list_id: price_list.id, tab: 'assignments' },
+                    routeParams: { price_list_id: price_list.id, tab: 'assignments', customer_search: customer_search },
                     ariaLabel: 'Assigned customers pagination'|trans,
                     testid: 'price-list-customers-pagination',
                 }) }}
@@ -102,4 +99,17 @@
             {% endif %}
         </div>
     </div>
+
+    {% if can_update %}
+        {% for assigned in assigned_customers %}
+            {{ component('BoConfirmDialog', {
+                id: 'price-list-assignment-delete-modal-' ~ assigned.assignmentId,
+                title: 'Remove the assignment',
+                formAction: path('admin.pricing.price_list.assignment_delete', { price_list_id: price_list.id, assignment_id: assigned.assignmentId }),
+                message: 'Do you really want to remove %name%?'|trans({'%name%': can_pick_customers ? assigned.name : 'Customer #%id%'|trans({'%id%': assigned.customerId})}),
+                confirmLabel: 'Remove',
+                testid: 'price-list-assignment-remove-' ~ assigned.assignmentId,
+            }) }}
+        {% endfor %}
+    {% endif %}
 </div>

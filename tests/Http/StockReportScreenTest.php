@@ -43,14 +43,18 @@ final class StockReportScreenTest extends WebIntegrationTestCase
             self::markTestSkipped('The core has no purchase price: both methods give the same figure.');
         }
 
+        $costBefore = $this->valuationTotal();
+        $sellingBefore = $this->valuationTotal(self::VALUATION_URL.'?method=selling');
+
         $this->pse($this->product('METHODCOSTED', 1000.0, 4))->setPurchasePrice('600')->save($this->getPropelConnection());
         $this->pse($this->product('METHODB', 10.0, 1))->setPurchasePrice('3')->save($this->getPropelConnection());
 
         $cost = $this->valuationTotal();
         $selling = $this->valuationTotal(self::VALUATION_URL.'?method=selling');
 
-        // 4 * (1000 - 600) and 1 * (10 - 3) are what the cost method takes off the selling price.
-        self::assertEqualsWithDelta(4 * 400 + 7, $selling - $cost, 0.01);
+        // Deltas: the rest of the stock may hold rows without a cost, which only the selling total counts.
+        self::assertEqualsWithDelta(4 * 600 + 3, $cost - $costBefore, 0.01);
+        self::assertEqualsWithDelta(4 * 1000 + 10, $selling - $sellingBefore, 0.01);
         self::assertStringContainsString('whatever its cost', $this->client->getCrawler()->filter('[data-testid="report-stock-warning"]')->text());
         self::assertSame('selling', $this->methodOfTheActiveOption());
         self::assertStringNotContainsString('Cost', $this->client->getCrawler()->filter('[data-testid="report-stock-table"]')->text());
@@ -102,7 +106,7 @@ final class StockReportScreenTest extends WebIntegrationTestCase
 
         $row = $this->rowOf('ROTATING');
         // 4 sold on an average stock of 8 + 4 / 2 = 10.
-        self::assertStringContainsString('0,40', $row);
+        self::assertStringContainsString('0.40', $row);
         self::assertStringContainsString('Estimate', $this->client->getCrawler()->filter('[data-testid="report-stock-note"]')->text());
     }
 
@@ -133,8 +137,8 @@ final class StockReportScreenTest extends WebIntegrationTestCase
         $this->assertPageRenders(self::ROTATION_URL);
 
         // No sale in the period: a rotation of zero, listed before the references that sold.
-        self::assertStringContainsString('0,00', $this->rowOf('ROT-NEVER'));
-        self::assertStringContainsString('0,00', $this->rowOf('ROT-UNPAID'));
+        self::assertStringContainsString('0.00', $this->rowOf('ROT-NEVER'));
+        self::assertStringContainsString('0.00', $this->rowOf('ROT-UNPAID'));
         self::assertLessThan(strpos($this->rowsText(), 'ROT-SOLD'), strpos($this->rowsText(), 'ROT-NEVER'));
         // Nothing in stock and nothing sold: no stock turns over, the dormant tab is where it shows.
         self::assertStringNotContainsString('ROT-NEVER-EMPTY', $this->rowsText());

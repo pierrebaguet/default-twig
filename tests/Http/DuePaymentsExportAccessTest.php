@@ -183,7 +183,7 @@ final class DuePaymentsExportAccessTest extends WebIntegrationTestCase
 
     private function otherExport(): Export
     {
-        return ExportQuery::create()->filterByRef('thelia.export.orders')->findOne() ?? throw new \LogicException('The orders export is missing.');
+        return ExportQuery::create()->filterByRef('thelia.export.prices')->findOne() ?? throw new \LogicException('The prices export is missing.');
     }
 
     private function register(): Export

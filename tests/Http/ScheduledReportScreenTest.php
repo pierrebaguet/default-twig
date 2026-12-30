@@ -393,6 +393,78 @@ final class ScheduledReportScreenTest extends WebIntegrationTestCase
         self::assertSame(0, $taskQuery::create()->filterByCommandName('report:send-due')->count());
     }
 
+    public function testAReportOfAnExportTheAdministratorMayNotRunOnlyOffersItsDeletion(): void
+    {
+        $mailing = $this->mailing('Sales by mail', ['one@example.com']);
+        $mailing->setExportRef('thelia.export.sales_by_product')->save($this->getPropelConnection());
+        $rights = [AccessManager::VIEW, AccessManager::UPDATE, AccessManager::DELETE];
+        $row = '[data-report-id="'.$mailing->getId().'"][data-bs-target="#scheduled-report-%s-modal"]';
+        $edit = 'a[href$="/admin/scheduled-reports/'.$mailing->getId().'"]';
+        $toggle = 'a[data-testid^="datatable-enabled-toggle"]';
+
+        foreach ([[[AdminResources::EXPORT => $rights], 0], [[AdminResources::EXPORT => $rights, AdminResources::ORDER => [AccessManager::VIEW]], 1]] as [$grants, $offered]) {
+            $administrator = $this->factory?->restrictedAdmin($grants);
+            self::assertNotNull($administrator);
+            $administrator->eraseCredentials();
+            $this->injector?->setAdmin($administrator);
+
+            $crawler = $this->client->request('GET', '/admin/scheduled-reports');
+
+            self::assertResponseIsSuccessful();
+            self::assertCount($offered, $crawler->filter($edit));
+            self::assertCount($offered, $crawler->filter(\sprintf($row, 'send')));
+            self::assertCount($offered, $crawler->filter($toggle));
+            self::assertCount(1, $crawler->filter(\sprintf($row, 'delete')));
+        }
+    }
+
+    /**
+     * A report counts the whole shop: an administrator restricted to some sale units reaches none
+     * of the screen, whatever its profile grants.
+     */
+    public function testAnAdministratorRestrictedToASaleUnitReachesNothingOfTheScreen(): void
+    {
+        $mails = $this->captureMail();
+        $mailing = $this->mailing('Whole shop', ['one@example.com']);
+        $token = $this->token();
+        $administrator = $this->factory?->restrictedAdmin([
+            AdminResources::EXPORT => [AccessManager::VIEW, AccessManager::CREATE, AccessManager::UPDATE, AccessManager::DELETE],
+            'admin.tools' => [AccessManager::VIEW],
+        ]);
+        self::assertNotNull($administrator);
+        $this->factory?->adminSaleUnit($administrator, $this->factory->saleUnit());
+        $administrator->eraseCredentials();
+        $this->injector?->setAdmin($administrator);
+
+        foreach (['/admin/scheduled-reports', '/admin/scheduled-reports/new', '/admin/scheduled-reports/'.$mailing->getId()] as $url) {
+            $this->client->request('GET', $url);
+            self::assertResponseStatusCodeSame(403, $url);
+        }
+
+        foreach ([
+            '/admin/scheduled-reports/create' => [self::FORM => $this->values(['title' => 'Sneaky', 'administrators' => [(string) $this->admin?->getEmail()]])],
+            '/admin/scheduled-reports/'.$mailing->getId() => [self::FORM => $this->values(['title' => 'Taken over'])],
+            '/admin/scheduled-reports/delete' => ['report_id' => $mailing->getId(), '_token' => $token],
+            '/admin/scheduled-reports/send' => ['report_id' => $mailing->getId(), '_token' => $token],
+            '/admin/scheduled-reports/'.$mailing->getId().'/toggle' => ['_token' => $token],
+            '/admin/scheduled-reports/settings' => ['_token' => $token, 'attachment_max_mb' => '1', 'link_lifetime_days' => '1'],
+            '/admin/scheduled-reports/web-scheduler' => ['_token' => $token],
+        ] as $url => $payload) {
+            $this->client->request('POST', $url, $payload);
+            self::assertResponseStatusCodeSame(403, $url);
+        }
+
+        self::assertNull(ReportMailingQuery::create()->findOneByTitle('Sneaky'));
+        self::assertSame(1, ReportMailingQuery::create()->findPk($mailing->getId())?->getEnabled());
+        self::assertSame([], $mails->renderedWith, 'nothing was sent');
+
+        $crawler = $this->client->request('GET', '/admin/export');
+
+        self::assertResponseIsSuccessful();
+        self::assertCount(0, $crawler->filter('[data-testid="export-scheduled-reports-link"]'));
+        self::assertCount(0, $crawler->filter('[data-testid="bo-nav-scheduled-reports"]'));
+    }
+
     public function testAViewOnlyAdministratorSeesTheListButChangesNothing(): void
     {
         $mailing = $this->mailing('Look only', ['one@example.com']);

@@ -53,24 +53,27 @@
                     <label class="form-check-label" for="supplier-order-filter-late">{{ 'Late only'|trans }}</label>
                 </div>
             </div>
-            <div class="col-md-2 d-flex align-items-end">
-                <button type="submit" class="btn btn-outline-primary w-100">{{ 'Filter'|trans }}</button>
+            <div class="col-md-auto d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-outline-primary flex-grow-1">{{ 'Filter'|trans }}</button>
+                {% if filters.supplier_id or filters.state or filters.late %}
+                    <a href="{{ path('admin.supplier_order.list') }}" class="btn btn-outline-secondary" data-testid="supplier-orders-filter-reset">{{ 'Reset'|trans }}</a>
+                {% endif %}
             </div>
         </form>
 
         <p class="text-body-secondary small" data-testid="supplier-orders-total">{{ '%count% order(s)'|trans({'%count%': total}) }}</p>
 
-        {% set total_column = show_prices ? [column('total', 'Total excl. tax'|trans, 'end', 'total', leftToRight: true)] : [] %}
+        {% set total_column = show_prices ? [column('total', 'Total excl. tax'|trans, 'end', 'total', leftToRight: true, visibleFrom: 'xl')] : [] %}
         {{ component('BoDataTable', {
             id: 'supplier-orders',
             columns: [
-                column('ref', 'Reference'|trans, 'start', 'ref'),
-                column('supplier', 'Supplier'|trans, 'start'),
-                column_badge('state', 'Status'|trans, { draft: 'secondary', sent: 'primary', partially_received: 'info', received: 'success', closed: 'dark', cancelled: 'secondary', late: 'danger' }, 'center', 'state_label', sortKey: 'state'),
-                column('lines', 'Lines'|trans, 'end', hideBelow: 'md'),
+                column_html('ref_html', 'Reference'|trans, 'start', 'ref'),
+                column('supplier', 'Supplier'|trans, 'start', visibleFrom: 'md', wrap: true),
+                column_badge('state', 'Status'|trans, { draft: 'secondary', sent: 'info', partially_received: 'warning', received: 'success', closed: 'dark', cancelled: 'secondary', late: 'danger' }, 'center', 'state_label', sortKey: 'state'),
+                column('expected_on', 'Expected on'|trans, 'start', 'expected_on', visibleFrom: 'md'),
             ]|merge(total_column)|merge([
-                column('sent_at', 'Sent on'|trans, 'start', 'sent_at', hideBelow: 'lg'),
-                column('expected_on', 'Expected on'|trans, 'start', 'expected_on', hideBelow: 'md'),
+                column('lines', 'Lines'|trans, 'end', visibleFrom: 'lg'),
+                column('sent_at', 'Sent on'|trans, 'start', 'sent_at', visibleFrom: 'xl'),
                 column_actions('_actions', 'Actions'|trans),
             ]),
             rows: rows,

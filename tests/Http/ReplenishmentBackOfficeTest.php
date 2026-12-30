@@ -164,6 +164,20 @@ final class ReplenishmentBackOfficeTest extends WebIntegrationTestCase
         self::assertEquals(50.0, (float) $secondCard->attr('data-free-shipping'));
     }
 
+    public function testTheUnitPriceShowsTheDecimalsItWasAgreedAt(): void
+    {
+        $supplier = $this->supplier('Decimals');
+        $this->link($supplier, $this->stocked(0.0), ['price' => '80.125']);
+        $this->link($supplier, $this->stocked(0.0), ['price' => '2.5']);
+
+        $prices = $this->client->request('GET', self::LIST_URL)
+            ->filter('[data-testid="replenishment-line-unit-price"]')
+            ->each(static fn ($price): string => str_replace(',', '.', (string) preg_replace('/[^\d.,]/u', '', $price->text())));
+
+        self::assertContains('80.125', $prices);
+        self::assertContains('2.50', $prices);
+    }
+
     public function testAnArticleOrderedFromASupplierItIsNotLinkedToIsRefusedWithAReadableReason(): void
     {
         $linked = $this->supplier('Replenishment linked');
@@ -394,6 +408,66 @@ final class ReplenishmentBackOfficeTest extends WebIntegrationTestCase
         self::assertStringContainsString('bo-submit-once', (string) $form->attr('data-controller'), 'a double click creates the drafts twice');
         self::assertStringContainsString('submit->bo-submit-once#lock', (string) $form->attr('data-action'));
         self::assertStringContainsString('bo-replenishment', (string) $form->attr('data-controller'), 'the preview keeps its controller');
+    }
+
+    public function testTheOrderedQuantityLeavesTheDraftsOutAndShowsThemInABadge(): void
+    {
+        $supplier = $this->supplier('Replenishment ordered');
+        $mixed = $this->stocked(0.0);
+        $draftOnly = $this->stocked(0.0);
+        $plain = $this->stocked(0.0);
+        // The 10 sent units must not cover the threshold, or the article leaves the screen.
+        $mixed->setLowStockThreshold(20)->save($this->getPropelConnection());
+        foreach ([$mixed, $draftOnly, $plain] as $article) {
+            $this->link($supplier, $article);
+        }
+        $service = $this->getService(SupplierOrderService::class);
+        $sent = $service->createDraft($supplier->getId());
+        $service->addLine($sent->getId(), $mixed->getId(), 10.0, 'en_US');
+        $service->markSent($sent->getId(), new \DateTimeImmutable('today'));
+        $draft = $service->createDraft($supplier->getId());
+        $service->addLine($draft->getId(), $mixed->getId(), 4.0, 'en_US');
+        $service->addLine($draft->getId(), $draftOnly->getId(), 4.0, 'en_US');
+
+        foreach (['en_US' => ['Ordered', '4 in draft'], 'fr_FR' => ['Commandé', '4 en brouillon']] as $locale => [$header, $badge]) {
+            $crawler = $this->client->request('GET', self::LIST_URL.'?lang='.$locale);
+            $cell = static fn (ProductSaleElements $article, string $testid) => $crawler->filter(\sprintf('[data-combination="%d"] [data-testid="%s"]', $article->getId(), $testid));
+
+            self::assertSame(200, $this->client->getResponse()->getStatusCode(), $locale);
+            self::assertStringContainsString($header, $crawler->filter('thead')->text(), $locale);
+            self::assertStringNotContainsString('%quantity%', (string) $cell($mixed, 'replenishment-line-in-draft')->html(), $locale.': no raw key');
+            self::assertSame('10', preg_replace('/\D.*$/s', '', trim($cell($mixed, 'replenishment-line-expected')->text())), $locale.': ordered without the draft');
+            self::assertStringContainsString($badge, $cell($mixed, 'replenishment-line-in-draft')->text(), $locale);
+            self::assertSame('0', preg_replace('/\D.*$/s', '', trim($cell($draftOnly, 'replenishment-line-expected')->text())), $locale.': a draft alone orders nothing');
+            self::assertCount(1, $cell($draftOnly, 'replenishment-line-in-draft'), $locale);
+            self::assertCount(0, $cell($plain, 'replenishment-line-in-draft'), $locale.': no draft, no badge');
+            self::assertStringNotContainsString($locale === 'en_US' ? 'Expected' : 'Attendu', $crawler->filter('thead')->text(), $locale);
+        }
+    }
+
+    public function testTheOrderedAndDraftQuantitiesKeepTheirDecimals(): void
+    {
+        $supplier = $this->supplier('Replenishment decimals');
+        $article = $this->stocked(0.0);
+        $article->setQuantityDecimals(1)->save($this->getPropelConnection());
+        $this->link($supplier, $article);
+        $service = $this->getService(SupplierOrderService::class);
+        $sent = $service->createDraft($supplier->getId());
+        $service->addLine($sent->getId(), $article->getId(), 2.5, 'en_US');
+        $service->markSent($sent->getId(), new \DateTimeImmutable('today'));
+        $draft = $service->createDraft($supplier->getId());
+        $service->addLine($draft->getId(), $article->getId(), 1.5, 'en_US');
+        // The article is now counted by the unit: what was ordered must not be rounded with it.
+        $article->setQuantityDecimals(0)->save($this->getPropelConnection());
+
+        foreach (['en_US' => ['2.5', '1.5 in draft'], 'fr_FR' => ['2,5', '1,5 en brouillon']] as $locale => [$ordered, $badge]) {
+            $crawler = $this->client->request('GET', self::LIST_URL.'?lang='.$locale);
+            $cell = static fn (string $testid): string => trim($crawler->filter(\sprintf('[data-combination="%d"] [data-testid="%s"]', $article->getId(), $testid))->text());
+
+            self::assertSame(200, $this->client->getResponse()->getStatusCode(), $locale);
+            self::assertSame($ordered.' '.$badge, $cell('replenishment-line-expected'), $locale);
+            self::assertSame($badge, $cell('replenishment-line-in-draft'), $locale);
+        }
     }
 
     /**

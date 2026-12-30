@@ -52,6 +52,8 @@ final readonly class QuoteRefusal
             QuoteDraftRefusedException::UNKNOWN_SALE_ELEMENT, QuoteDraftRefusedException::LINE_UNAVAILABLE => $this->translator->trans('A line of the quote names a product that is no longer in the catalog.'),
             QuoteDraftRefusedException::NO_CATALOG_PRICE => $this->translator->trans('A line of the quote names a product that has no price in the currency of the quote.'),
             QuoteDraftRefusedException::INVALID_QUANTITY => $this->translator->trans('The quantity of a line must be a positive number.'),
+            // Worded by the core, with the decimals the article is sold with.
+            QuoteDraftRefusedException::QUANTITY_DECIMALS => $refusal->getMessage(),
             QuoteDraftRefusedException::INVALID_PRICE => $this->translator->trans('The price of a line must be a positive amount.'),
             QuoteDraftRefusedException::INVALID_DISCOUNT => $this->translator->trans('The discount must be a positive amount.'),
             QuoteDraftRefusedException::INVALID_POSTAGE => $this->translator->trans('The postage must be a positive amount.'),

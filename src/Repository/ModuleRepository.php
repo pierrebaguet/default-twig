@@ -61,6 +61,26 @@ final class ModuleRepository
     }
 
     /**
+     * Active or not.
+     *
+     * @return ObjectCollection<int, Module>
+     */
+    public function findAllByType(int $type, string $locale): ObjectCollection
+    {
+        /** @var ObjectCollection<int, Module> $modules */
+        $modules = ModuleQuery::create()
+            ->filterByType($type)
+            ->orderByPosition()
+            ->find();
+
+        foreach ($modules as $module) {
+            $module->setLocale($locale);
+        }
+
+        return $modules;
+    }
+
+    /**
      * @return list<array{id: int, title: string, code: string}>
      */
     public function findActiveByType(int $type, string $locale): array

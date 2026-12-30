@@ -18,7 +18,11 @@
           data-bo-two-factor-code-backup-toggle-value="{{ 'Use a backup code'|trans }}">
         {{ form_widget(code_form._token) }}
 
-        {% if code_form.vars.errors|length > 0 %}
+        {% if two_factor_secret_unreadable|default(false) %}
+            <div class="alert alert-danger" role="alert" data-testid="two-factor-secret-unreadable">
+                {{ 'The codes of your authenticator app cannot be checked on this shop for the moment. Use a backup code, or ask your technical team to check the encryption key.'|trans }}
+            </div>
+        {% elseif code_form.vars.errors|length > 0 %}
             <div class="alert alert-danger" role="alert" data-testid="two-factor-error">
                 {{ 'Invalid credentials.'|trans }}
             </div>

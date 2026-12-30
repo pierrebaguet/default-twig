@@ -13,7 +13,7 @@
         {% set line_rows = [] %}
         {% for line in carts.currentLines %}
             {% set title_html = line.productUrl
-                ? '<a href="' ~ line.productUrl|e ~ '" class="link-primary text-decoration-none" data-testid="customer-current-cart-product-link">' ~ line.title|e ~ '</a>'
+                ? '<a href="' ~ line.productUrl|e ~ '" class="text-decoration-none" data-testid="customer-current-cart-product-link">' ~ line.title|e ~ '</a>'
                 : line.title|e %}
             {% if line.isOffered %}
                 {% set title_html = title_html ~ ' <span class="badge text-bg-success-subtle text-success-emphasis">' ~ 'Offered line'|trans|e ~ '</span>' %}

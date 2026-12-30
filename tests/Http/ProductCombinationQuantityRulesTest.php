@@ -109,15 +109,16 @@ final class ProductCombinationQuantityRulesTest extends WebIntegrationTestCase
         self::assertCount(9, $crawler->filter(\sprintf('select[name="unit_code[%d]"] option[value!=""]', $bottle->getId())), 'Every unit the core knows.');
     }
 
-    public function testTheAddressOfTheFormerApplyToEveryCombinationIsGone(): void
+    public function testTheDeprecatedApplyToEveryCombinationStillSpreadsTheRulesOfTheSource(): void
     {
         $this->loginFullAdmin();
-        [$product, $source] = $this->productWithCombinations(1);
+        [$product, $source, $other] = $this->productWithCombinations(2);
 
-        $this->postGrid($product, [[$source, ['quantity_step' => '6']]], self::FORMER_APPLY_TO_ALL_URL, ['quantity_rules_source' => $source->getId()]);
+        $this->postGrid($product, [[$source, ['quantity_step' => '6']], [$other, ['quantity_step' => '2']]], self::FORMER_APPLY_TO_ALL_URL, ['quantity_rules_source' => $source->getId()]);
 
-        self::assertSame(404, $this->client->getResponse()->getStatusCode());
-        self::assertSame('1.000000', $this->fresh($source)->getQuantityStep());
+        self::assertSame(302, $this->client->getResponse()->getStatusCode());
+        self::assertSame('6.000000', $this->fresh($source)->getQuantityStep());
+        self::assertSame('6.000000', $this->fresh($other)->getQuantityStep());
     }
 
     public function testTheGridSavesTheRulesOfEachRowWithoutShiftingThemToAnotherRow(): void

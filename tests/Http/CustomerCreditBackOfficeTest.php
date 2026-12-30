@@ -106,6 +106,16 @@ final class CustomerCreditBackOfficeTest extends WebIntegrationTestCase
         self::assertCount(1, $crawler->filter('[data-testid="account-orders-empty"]'));
     }
 
+    public function testTheEarlyPaymentDiscountIsWrittenInTheLanguageOfTheAdministrator(): void
+    {
+        $customer = $this->customer();
+        $this->termsFor($customer, 'net30-discount', ['PaymentDelayDays' => 30, 'EarlyPaymentDiscount' => '1.25']);
+
+        foreach (['fr_FR' => '1,25 %', 'en_US' => '1.25 %'] as $lang => $expected) {
+            self::assertSame($expected, trim($this->client->request('GET', $this->accountUrl($customer).'?lang='.$lang)->filter('[data-testid="account-terms-discount"]')->text()));
+        }
+    }
+
     public function testTheOrdersMakingUpTheOutstandingAreListedWithTheirBalanceAndLateness(): void
     {
         $customer = $this->customer();
@@ -138,6 +148,42 @@ final class CustomerCreditBackOfficeTest extends WebIntegrationTestCase
         self::assertCount(3, $crawler->filter('[data-testid="account-settlements"] tbody tr'));
     }
 
+    public function testAnAdministratorRestrictedToSaleUnitsSeesTheOrdersAndSettlementsOfTheirUnitsOnly(): void
+    {
+        $customer = $this->customer();
+        $this->termsFor($customer, 'net-units', ['CreditLimit' => '5000']);
+        $mine = $this->factory->saleUnit();
+        $reached = $this->order($customer, '100');
+        $reached->setSaleUnitId($mine->getId())->save($this->getPropelConnection());
+        $elsewhere = $this->order($customer, '200');
+        $elsewhere->setSaleUnitId($this->factory->saleUnit()->getId())->save($this->getPropelConnection());
+        $national = $this->order($customer, '300');
+        $kept = $this->settle($reached, '10');
+        $this->settle($elsewhere, '20');
+        $this->settle($national, '30');
+
+        $everything = $this->client->request('GET', $this->accountUrl($customer));
+        self::assertCount(3, $everything->filter('tr[data-testid^="account-order-"]'));
+        self::assertCount(3, $everything->filter('tr[data-testid^="settlement-"]'));
+        self::assertCount(0, $everything->filter('[data-testid="account-sale-units-notice"]'), 'Nothing is left out for an administrator who is not restricted.');
+
+        $admin = $this->factory->restrictedAdmin([AdminResources::CUSTOMER_CREDIT => [AccessManager::VIEW]]);
+        $this->factory->adminSaleUnit($admin, $mine);
+        $admin->eraseCredentials();
+        $this->injector->setAdmin($admin);
+
+        $crawler = $this->client->request('GET', $this->accountUrl($customer));
+
+        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+        self::assertSame(['account-order-'.$reached->getId()], $crawler->filter('tr[data-testid^="account-order-"]')->each(static fn ($row): string => (string) $row->attr('data-testid')));
+        self::assertSame(['settlement-'.$kept->getId()], $crawler->filter('tr[data-testid^="settlement-"]')->each(static fn ($row): string => (string) $row->attr('data-testid')));
+        self::assertSame('1', trim($crawler->filter('[data-testid="account-orders"] .card-header .badge')->text()));
+        self::assertSame('1', trim($crawler->filter('[data-testid="account-settlements"] .card-header .badge')->text()));
+        self::assertStringNotContainsString((string) $elsewhere->getRef(), $crawler->html());
+        self::assertSame('54000', $this->digits($crawler->filter('[data-testid="account-outstanding-value"]')->text()), 'The outstanding stays the one of the whole customer.');
+        self::assertStringContainsString('whole customer', $crawler->filter('[data-testid="account-sale-units-notice"]')->text());
+    }
+
     public function testTheOrdersOfTheOutstandingArePaginated(): void
     {
         $customer = $this->customer();
@@ -150,6 +196,23 @@ final class CustomerCreditBackOfficeTest extends WebIntegrationTestCase
         self::assertCount(25, $first->filter('[data-testid^="account-order-"]')->reduce(static fn ($row): bool => str_starts_with((string) $row->attr('data-testid'), 'account-order-') && 'tr' === $row->nodeName()));
         $second = $this->client->request('GET', $this->accountUrl($customer).'?orders_page=2');
         self::assertCount(1, $second->filter('tr[data-testid^="account-order-"]'), 'The second page holds the order left over.');
+    }
+
+    public function testTurningThePageOfOneListOfTheAccountKeepsThePageOfTheOther(): void
+    {
+        $customer = $this->customer();
+        $this->termsFor($customer, 'net-both', ['CreditLimit' => '5000']);
+        foreach (range(1, 26) as $i) {
+            $order = $this->order($customer, (string) $i);
+        }
+        foreach (range(1, 21) as $i) {
+            $this->settle($order, '0.01');
+        }
+
+        $page = $this->client->request('GET', $this->accountUrl($customer).'?orders_page=2&settlements_page=2');
+
+        self::assertStringContainsString('settlements_page=2', (string) $page->filter('[data-testid="account-orders-pagination"] a')->first()->attr('href'));
+        self::assertStringContainsString('orders_page=2', (string) $page->filter('[data-testid="account-settlements-pagination"] a')->first()->attr('href'));
     }
 
     public function testTheShopBlocksAndUnblocksACustomerAndTheTraceNamesTheAdministrator(): void

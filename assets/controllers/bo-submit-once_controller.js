@@ -9,6 +9,7 @@ import { Controller } from '@hotwired/stimulus';
 export default class extends Controller {
     connect() {
         this.sent = false;
+        this.locked = [];
     }
 
     lock(event) {
@@ -21,15 +22,18 @@ export default class extends Controller {
         this.sent = true;
         // Disabling inside the submit event is safe: the submission is already under way.
         // The button's own name/value is not posted by this form, so nothing is lost.
-        this.element.querySelectorAll('[type="submit"]').forEach((button) => {
+        this.locked = [...this.element.querySelectorAll('[type="submit"]:not(:disabled)')];
+        this.locked.forEach((button) => {
             button.disabled = true;
         });
     }
 
     unlock() {
         this.sent = false;
-        this.element.querySelectorAll('[type="submit"]').forEach((button) => {
+        // Only what lock() disabled: a button the page serves disabled stays so.
+        this.locked.forEach((button) => {
             button.disabled = false;
         });
+        this.locked = [];
     }
 }

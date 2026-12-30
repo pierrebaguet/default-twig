@@ -145,7 +145,7 @@ final readonly class SubscriptionDetailContextBuilder
                 'attempts' => (string) $installment['attempt_count'],
                 'order_html' => null === $orderUrl
                     ? '<span class="text-muted">-</span>'
-                    : \sprintf('<a href="%s" class="link-primary text-decoration-none" data-testid="subscription-installment-order-link">%s</a>', htmlspecialchars($orderUrl, \ENT_QUOTES | \ENT_HTML5), htmlspecialchars((string) $installment['order_ref'], \ENT_QUOTES | \ENT_HTML5)),
+                    : \sprintf('<a href="%s" class="text-decoration-none" data-testid="subscription-installment-order-link">%s</a>', htmlspecialchars($orderUrl, \ENT_QUOTES | \ENT_HTML5), htmlspecialchars((string) $installment['order_ref'], \ENT_QUOTES | \ENT_HTML5)),
                 'last_error' => $installment['last_error'] ?? '',
                 '_actions' => null === $orderUrl ? [] : [new RowAction('view', $this->translator->trans('View the order'), $orderUrl)],
             ];

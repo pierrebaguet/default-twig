@@ -223,6 +223,11 @@
                                             {{ 'Currently targeted: %count% customer(s).'|trans({'%count%': targeted_count}) }}
                                         </div>
                                     {% endif %}
+                                    {% if out_of_reach_customers_count|default(0) > 0 %}
+                                        <div class="form-text mb-1" data-testid="sale-customers-out-of-reach">
+                                            {{ 'Outside your portfolio and still targeted: %count% customer(s).'|trans({'%count%': out_of_reach_customers_count}) }}
+                                        </div>
+                                    {% endif %}
                                     {# The picker is only built with the right to view customers, which is
                                        also the right that puts an e-mail address in the option labels. #}
                                     {% include '@BackOfficeDefaultTwig/fragments/customer-multiselect.html.twig' with {
@@ -232,6 +237,7 @@
                                         testid: 'sale-customers',
                                         id: 'sale-customers-select',
                                         with_email: can_target_customers,
+                                        search_url: path('admin.customers.picker'),
                                     } only %}
                                 </div>
 
@@ -383,7 +389,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h2 class="modal-title h5" id="sale-product-attributes-modal-title">
-                        {{ 'Attribute values'|trans }}: <span data-bo-sale-product-attributes-target="product"></span>
+                        {{ 'Attribute values'|trans }}{{ ':'|trans }} <span data-bo-sale-product-attributes-target="product"></span>
                     </h2>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'Close'|trans }}"></button>
                 </div>

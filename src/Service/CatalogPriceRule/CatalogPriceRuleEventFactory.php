@@ -14,7 +14,9 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Service\CatalogPriceRule;
 
+use BackOfficeDefaultTwigBundle\Form\ReadableDate;
 use BackOfficeDefaultTwigBundle\Service\CustomerGroup\PostedCustomerGroupIds;
+use BackOfficeDefaultTwigBundle\Service\Sales\PortfolioAudience;
 use Symfony\Component\HttpFoundation\Request;
 use Thelia\Core\Event\CatalogPriceRule\CatalogPriceRuleCreateEvent;
 use Thelia\Core\Event\CatalogPriceRule\CatalogPriceRuleUpdateEvent;
@@ -31,6 +33,7 @@ final readonly class CatalogPriceRuleEventFactory
     public function __construct(
         private CatalogPriceRuleRequestReader $requestReader,
         private PostedCustomerGroupIds $postedGroupIds,
+        private ?PortfolioAudience $portfolioAudience = null,
     ) {
     }
 
@@ -102,13 +105,24 @@ final readonly class CatalogPriceRuleEventFactory
         $event
             ->setAudienceMode($audienceMode)
             ->setCustomerIds(
-                CatalogPriceRule::AUDIENCE_MODE_CUSTOMERS === $audienceMode ? $this->requestReader->customerIdsFromRequest($request) : [],
+                CatalogPriceRule::AUDIENCE_MODE_CUSTOMERS === $audienceMode ? $this->targetedCustomerIds($request, $ruleId) : [],
             )
             ->setCustomerGroupIds(
                 CatalogPriceRule::AUDIENCE_MODE_CUSTOMER_GROUPS === $audienceMode
                     ? $this->postedGroupIds->fromRequest($request, CatalogPriceRuleRequestReader::CUSTOMER_GROUPS_FIELD)
                     : [],
             );
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function targetedCustomerIds(Request $request, int $ruleId): array
+    {
+        $posted = $this->requestReader->customerIdsFromRequest($request);
+        $rule = CatalogPriceRuleQuery::create()->findPk($ruleId);
+
+        return $this->portfolioAudience?->written($posted, null === $rule ? [] : $this->storedCustomerIds($rule)) ?? $posted;
     }
 
     /**
@@ -130,15 +144,7 @@ final readonly class CatalogPriceRuleEventFactory
     {
         $string = $this->stringOrNull($value);
 
-        if (null === $string) {
-            return null;
-        }
-
-        try {
-            return new \DateTimeImmutable($string);
-        } catch (\Exception) {
-            return null;
-        }
+        return null === $string ? null : ReadableDate::read($string);
     }
 
     private function stringOrNull(mixed $value): ?string

@@ -153,9 +153,9 @@ final class PriceFromCostBackOfficeTest extends WebIntegrationTestCase
             [self::PREVIEW, 'coefficient', '0', 'Un coefficient doit être supérieur à zéro.'],
             [self::PREVIEW, 'coefficient', 'abc', 'Le coefficient n\'est pas un nombre.'],
             [self::PREVIEW, 'coefficient', '1000001', 'Le prix est trop grand pour être calculé.'],
-            [self::PREVIEW, 'markup_rate', '100', 'Un taux de marque doit être compris entre 0 % inclus et 100 % exclu.'],
+            [self::PREVIEW, 'markup_rate', '100', "Un taux de marque doit être compris entre 0\u{00A0}% inclus et 100\u{00A0}% exclu."],
             [self::PREVIEW, 'markup_rate', 'abc', 'Le taux de marque n\'est pas un nombre.'],
-            [self::APPLY, 'coefficient', '3', 'Les coûts ont changé depuis l\'aperçu : relancez-le.'],
+            [self::APPLY, 'coefficient', '3', "Les coûts ont changé depuis l'aperçu\u{00A0}: relancez-le."],
         ] as [$url, $mode, $value, $french]) {
             $this->client->request('POST', $url, ['_token' => $token, 'mode' => $mode, 'value' => $value, 'fingerprint' => 'stale', 'product_ids' => [$costed->getProductId()]]);
             $crawler = $this->client->followRedirect();
@@ -166,7 +166,7 @@ final class PriceFromCostBackOfficeTest extends WebIntegrationTestCase
         $catalogue = require \dirname(__DIR__, 2).'/translations/backoffice.fr_FR.php';
         self::assertSame('Le coût n\'est pas un nombre.', $catalogue['The cost is not a number.'] ?? null);
         self::assertSame('Le coût ne peut pas être négatif.', $catalogue['The cost cannot be negative.'] ?? null);
-        self::assertSame('Un taux de marque doit être inférieur à 100 %.', $catalogue['A markup rate must be below 100 %.'] ?? null);
+        self::assertSame("Un taux de marque doit être inférieur à 100\u{00A0}%.", $catalogue['A markup rate must be below 100 %.'] ?? null);
     }
 
     public function testNeitherTheHelperNorTheBulkActionWithoutBothRights(): void

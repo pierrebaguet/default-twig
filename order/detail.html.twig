@@ -16,6 +16,12 @@
 {% block content %}
     {{ safe_hook('order-edit.top', { order: order.id }) }}
     {% set active_tab = active_tab|default('cart') %}
+    {# A refused settlement is shown again on the tab that holds its form. #}
+    {% if order_settlements|default(null)
+        and (bo_refused_input(path('admin.credit.settlement.record', { order_id: order.id })) is not null
+            or order_settlements.settlements|filter(settlement => bo_refused_input(path('admin.credit.settlement.replace', { settlement_id: settlement.id })) is not null) is not empty) %}
+        {% set active_tab = 'bill' %}
+    {% endif %}
 
     {% set extra_tabs = hook_block('order.tab', { order: order.id, id: order.id }) %}
 
@@ -123,7 +129,7 @@
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="tab-bill-toggle" data-bs-toggle="tab" data-bs-target="#tab-bill" type="button" role="tab" aria-controls="tab-bill" data-testid="order-tab-bill">
+                        <button class="nav-link{% if active_tab == 'bill' %} active{% endif %}" id="tab-bill-toggle" data-bs-toggle="tab" data-bs-target="#tab-bill" type="button" role="tab" aria-controls="tab-bill" aria-selected="{{ active_tab == 'bill' ? 'true' : 'false' }}" data-testid="order-tab-bill">
                             <i class="bi bi-receipt" aria-hidden="true"></i> {{ 'Invoice and Delivery'|trans }}
                         </button>
                     </li>
@@ -203,13 +209,13 @@
                             <span class="badge text-bg-warning ms-1" data-testid="order-item-preorder">{{ 'Preorder'|trans }}{% if item.restock_date %} ({{ 'restock expected on %date%'|trans({ '%date%': item.restock_date|format_date }) }}){% endif %}</span>
                         {% endif %}
                         {% if item.pse_ref and item.pse_ref != item.ref %}
-                            <small class="text-muted d-block">{{ 'Combination reference'|trans }}: <code>{{ item.pse_ref }}</code></small>
+                            <small class="text-muted d-block">{{ 'Combination reference'|trans }}{{ ':'|trans }} <code>{{ item.pse_ref }}</code></small>
                         {% endif %}
                         {% if item.gtin %}
-                            <small class="text-muted d-block" data-testid="order-item-gtin">{{ 'GTIN'|trans }}: <code>{{ item.gtin }}</code></small>
+                            <small class="text-muted d-block" data-testid="order-item-gtin">{{ 'GTIN'|trans }}{{ ':'|trans }} <code>{{ item.gtin }}</code></small>
                         {% endif %}
                         {% if item.mpn %}
-                            <small class="text-muted d-block" data-testid="order-item-mpn">{{ 'Manufacturer part number'|trans }}: <code>{{ item.mpn }}</code></small>
+                            <small class="text-muted d-block" data-testid="order-item-mpn">{{ 'Manufacturer part number'|trans }}{{ ':'|trans }} <code>{{ item.mpn }}</code></small>
                         {% endif %}
                         {% if item.combinations|length > 0 %}
                             <dl class="row mb-0 mt-1 small">
@@ -368,7 +374,7 @@
                 {{ safe_hook('order-edit.cart-bottom', { order_id: order.id, location: 'order-edit-cart-bottom' }) }}
                 </div>{# /tab-cart #}
 
-                <div class="tab-pane fade" id="tab-bill" role="tabpanel" aria-labelledby="tab-bill-toggle">
+                <div class="tab-pane fade{% if active_tab == 'bill' %} show active{% endif %}" id="tab-bill" role="tabpanel" aria-labelledby="tab-bill-toggle">
                 {{ safe_hook('order-edit.bill-top', { order_id: order.id, location: 'order-edit-bill-top' }) }}
                 <div class="card mb-3">
                     <div class="card-header">{{ 'Order management'|trans }}</div>
@@ -652,15 +658,15 @@
                     <div class="card-body small">
                         <p class="mb-1"><strong>{{ payment.module_title|default('-') }}</strong></p>
                         {% if payment.transaction_ref %}
-                            <p class="mb-1 text-muted">{{ 'Transaction reference'|trans }}: <code>{{ payment.transaction_ref }}</code></p>
+                            <p class="mb-1 text-muted">{{ 'Transaction reference'|trans }}{{ ':'|trans }} <code>{{ payment.transaction_ref }}</code></p>
                         {% elseif not payment_journal_enabled or payment_journal is empty %}
                             <p class="mb-1 text-muted">{{ 'No transaction for this order'|trans }}</p>
                         {% endif %}
                         {% if payment.invoice_ref %}
-                            <p class="mb-1 text-muted">{{ 'Invoice reference'|trans }}: <code>{{ payment.invoice_ref }}</code></p>
+                            <p class="mb-1 text-muted">{{ 'Invoice reference'|trans }}{{ ':'|trans }} <code>{{ payment.invoice_ref }}</code></p>
                         {% endif %}
                         {% if payment.invoice_date %}
-                            <p class="mb-1 text-muted">{{ 'Invoice date'|trans }}: {{ payment.invoice_date|format_date('medium') }}</p>
+                            <p class="mb-1 text-muted">{{ 'Invoice date'|trans }}{{ ':'|trans }} {{ payment.invoice_date|format_date('medium') }}</p>
                         {% endif %}
                         {% if payment.parts %}
                             {% set part_states = {
@@ -718,10 +724,10 @@
                     <div class="card-body small">
                         <p class="mb-1"><strong>{{ delivery.module_title|default('-') }}</strong></p>
                         {% if delivery.module_description %}
-                            <div class="text-muted small mb-2">{{ delivery.module_description|raw }}</div>
+                            <div class="text-muted small mb-2">{{ delivery.module_description|bo_safe_html }}</div>
                         {% endif %}
                         {% if delivery.delivery_ref %}
-                            <p class="mb-1 text-muted">{{ 'Tracking reference'|trans }}: <code>{{ delivery.delivery_ref }}</code></p>
+                            <p class="mb-1 text-muted">{{ 'Tracking reference'|trans }}{{ ':'|trans }} <code>{{ delivery.delivery_ref }}</code></p>
                             {% if delivery.tracking_url|default(null) %}
                                 <p class="mb-1">
                                     <a href="{{ delivery.tracking_url }}" target="_blank" rel="noopener noreferrer" data-testid="order-delivery-tracking-link">
@@ -739,7 +745,7 @@
                                 {% endif %}
                             </p>
                         {% endif %}
-                        {{ safe_hook('order-edit.delivery-module-bottom', { order_id: order.id, module: delivery.module_id, module_id: delivery.module_id }) }}
+                        {{ safe_hook('order-edit.delivery-module-bottom', { order_id: order.id, module_id: delivery.module_id }) }}
                     </div>
                 </div>
 

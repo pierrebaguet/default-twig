@@ -16,6 +16,7 @@ namespace BackOfficeDefaultTwigBundle\Repository;
 
 use BackOfficeDefaultTwigBundle\DTO\Dashboard\DateRange;
 use BackOfficeDefaultTwigBundle\Service\Bundle\BundleCore;
+use BackOfficeDefaultTwigBundle\Service\Order\OrderAccess;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\ObjectCollection;
 use Propel\Runtime\Propel;
@@ -33,6 +34,10 @@ final readonly class ProductRepository
      * Expose it as a virtual column so the listing reflects the category-scoped order.
      */
     public const CATEGORY_POSITION_COLUMN = 'category_position';
+
+    public function __construct(private ?OrderAccess $orderAccess = null)
+    {
+    }
 
     /**
      * @return ObjectCollection<int, Product>
@@ -95,7 +100,7 @@ final readonly class ProductRepository
                        SUM(op.quantity * IF(op.was_in_promo = 1, op.promo_price, op.price)) AS revenue
                 FROM order_product op
                 JOIN `order` o ON o.id = op.order_id
-                WHERE o.created_at BETWEEN :from AND :to
+                WHERE o.created_at BETWEEN :from AND :to'.($this->orderAccess?->sqlCondition('o.sale_unit_id') ?? '').'
                 GROUP BY op.product_ref
                 ORDER BY quantity_sum DESC, op.product_ref ASC
                 LIMIT '.max(1, $limit);

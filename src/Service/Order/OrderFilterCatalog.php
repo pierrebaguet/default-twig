@@ -18,13 +18,14 @@ use BackOfficeDefaultTwigBundle\Repository\CountryRepository;
 use BackOfficeDefaultTwigBundle\Repository\ModuleRepository;
 use BackOfficeDefaultTwigBundle\Repository\OrderRepository;
 use BackOfficeDefaultTwigBundle\Service\I18n\CountryFlag;
+use Symfony\Contracts\Service\ResetInterface;
 use Thelia\Module\BaseModule;
 
 /**
  * Locale-aware option lists for the order filter form. Each list is fetched
  * via its dedicated Repository and memoised per locale for the request.
  */
-final class OrderFilterCatalog
+final class OrderFilterCatalog implements ResetInterface
 {
     /** @var array<string, list<array{id: int, title: string, code: string, color: string}>> */
     private array $statusesByLocale = [];
@@ -50,6 +51,16 @@ final class OrderFilterCatalog
         private readonly CountryRepository $countries,
         private readonly OrderSaleUnits $saleUnits,
     ) {
+    }
+
+    /**
+     * The range bounds are those of the orders the administrator of the request reaches: a
+     * process that serves another one next must not answer with them.
+     */
+    public function reset(): void
+    {
+        $this->amountBounds = null;
+        $this->itemsBounds = null;
     }
 
     /**

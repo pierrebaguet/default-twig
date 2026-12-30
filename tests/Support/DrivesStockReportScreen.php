@@ -113,6 +113,47 @@ trait DrivesStockReportScreen
         self::fail($ref.' is not listed.');
     }
 
+    /** Reads the current page: null for a cell without an amount, unlike a real 0.00. */
+    private function sellingTotal(): ?float
+    {
+        return $this->amountOrNull($this->client->getCrawler()->filter('[data-testid="report-stock-selling-total"]')->text(null, true));
+    }
+
+    /** The text of the number of articles without cost, null when the screen does not show it. */
+    private function withoutCost(): ?string
+    {
+        $count = $this->client->getCrawler()->filter('[data-testid="report-stock-without-cost"]');
+
+        return $count->count() > 0 ? $count->text('', true) : null;
+    }
+
+    private function costValueOf(string $ref): ?float
+    {
+        return $this->amountOrNull($this->cellOf($ref, 'report-stock-value'));
+    }
+
+    private function sellingValueOf(string $ref): ?float
+    {
+        return $this->amountOrNull($this->cellOf($ref, 'report-stock-selling-value'));
+    }
+
+    private function cellOf(string $ref, string $testId): string
+    {
+        foreach ($this->client->getCrawler()->filter('[data-testid="report-stock-row"]') as $row) {
+            if (str_contains($row->textContent, $ref)) {
+                // No default text: a missing cell must fail, not read as an empty one.
+                return (new Crawler($row))->filter('[data-testid="'.$testId.'"]')->text(null, true);
+            }
+        }
+
+        self::fail($ref.' is not listed.');
+    }
+
+    private function amountOrNull(string $text): ?float
+    {
+        return preg_match('/\d/', $text) === 1 ? $this->amount($text) : null;
+    }
+
     // shortcut: two decimals and a positive amount only (every non-digit is dropped, the sign too), enough for these fixtures.
     private function amount(string $text): float
     {

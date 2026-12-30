@@ -35,17 +35,20 @@
                     {% endfor %}
                 </select>
             </div>
-            <div class="col-md-2 d-flex align-items-end">
-                <button type="submit" class="btn btn-outline-primary w-100">{{ 'Filter'|trans }}</button>
+            <div class="col-md-auto d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-outline-primary flex-grow-1">{{ 'Filter'|trans }}</button>
+                {% if bracket or route_params.customer_id is defined or route_params.company_id is defined %}
+                    <a href="{{ path('admin.credit.due_payments.list') }}" class="btn btn-outline-secondary" data-testid="due-payments-filter-reset">{{ 'Reset'|trans }}</a>
+                {% endif %}
             </div>
             <div class="col-md-6 d-flex align-items-end gap-2 flex-wrap">
                 {% if customer %}
-                    <span class="badge text-bg-light border" data-testid="due-payments-customer-filter">{{ 'Customer'|trans }}: {{ customer }}
+                    <span class="badge text-bg-light border" data-testid="due-payments-customer-filter">{{ 'Customer'|trans }}{{ ':'|trans }} {{ customer }}
                         <a href="{{ path('admin.credit.due_payments.list', route_params|filter((value, key) => key != 'customer_id')) }}" class="ms-1" aria-label="{{ 'Clear the customer filter'|trans }}"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
                     </span>
                 {% endif %}
                 {% if company %}
-                    <span class="badge text-bg-light border" data-testid="due-payments-company-filter">{{ 'Company'|trans }}: {{ company }}
+                    <span class="badge text-bg-light border" data-testid="due-payments-company-filter">{{ 'Company'|trans }}{{ ':'|trans }} {{ company }}
                         <a href="{{ path('admin.credit.due_payments.list', route_params|filter((value, key) => key != 'company_id')) }}" class="ms-1" aria-label="{{ 'Clear the company filter'|trans }}"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
                     </span>
                 {% endif %}
@@ -114,8 +117,8 @@
                                 {% for row in rows %}
                                     <tr data-testid="due-payment-{{ row.id }}">
                                         <td><a href="{{ row.url }}">{{ row.ref }}</a></td>
-                                        <td><a href="{{ row.accountUrl }}">{{ row.customer }}</a></td>
-                                        <td>{{ row.company ?? '-' }}</td>
+                                        <td><div class="bo-datatable__wrap"><a href="{{ row.accountUrl }}">{{ row.customer }}</a></div></td>
+                                        <td><div class="bo-datatable__wrap">{{ row.company ?? '-' }}</div></td>
                                         <td>{{ row.orderedAt ? row.orderedAt|format_date('short') : '-' }}</td>
                                         <td>{{ row.dueDate ? row.dueDate|format_date('short') : '-' }}</td>
                                         <td class="text-end" dir="ltr">{{ row.total }}</td>

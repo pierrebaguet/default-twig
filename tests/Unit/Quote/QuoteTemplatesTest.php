@@ -72,7 +72,7 @@ final class QuoteTemplatesTest extends TestCase
             self::assertContains('text-wrap', explode(' ', $classes), 'A heading of the table cannot wrap.');
         }
 
-        preg_match_all('#<tr data-testid="quote-(?:line-\{\{ line\.id \}\}|added-line)"[^>]*>\s*<td( class="[^"]*")?>#', $template, $cells);
+        preg_match_all('#<tr data-testid="(?:\{\{ line\.id \? \'quote-line-\' ~ line\.id : \'quote-added-line\' \}\}|quote-added-line)"[^>]*>\s*<td( class="[^"]*")?>#', $template, $cells);
         self::assertCount(2, $cells[0], 'The product cell of a line, and of a line added on the screen.');
         foreach ($cells[1] as $class) {
             self::assertStringContainsString('text-wrap', $class, 'The product cell cannot wrap.');

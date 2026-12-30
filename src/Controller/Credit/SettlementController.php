@@ -78,7 +78,7 @@ final class SettlementController
                 $settlement->getMethod(),
                 null === $settlement->getReference() ? '' : ' (reference '.$settlement->getReference().')',
             );
-        });
+        }, keepInput: true);
     }
 
     #[Route('/admin/credit/settlements/{settlement_id}/cancel', name: 'admin.credit.settlement.cancel', methods: ['POST'], requirements: ['settlement_id' => '\d+'])]
@@ -132,7 +132,7 @@ final class SettlementController
                 null === $replacement->getReference() ? '' : ' (reference '.$replacement->getReference().')',
                 trim(strip_tags((string) $post->get('reason', ''))),
             );
-        });
+        }, keepInput: true);
     }
 
     private function backUrl(Request $request, int $orderId, ?int $customerId): string

@@ -42,7 +42,7 @@
                 </select>
             </div>
             <div class="col-md-3 d-flex align-items-end">
-                <button class="btn btn-secondary" type="submit">{{ 'Filter'|trans }}</button>
+                <button class="btn btn-outline-primary" type="submit">{{ 'Filter'|trans }}</button>
             </div>
         </form>
 
@@ -51,16 +51,16 @@
             columns: [
                 column('id', 'ID'|trans, 'start', 'id', visibleFrom: 'md'),
                 column('code', 'Code'|trans, 'start', 'code'),
-                column_badge('mode', 'Mode'|trans, { code: 'secondary', automatic: 'info' }, labelKey: 'mode_label', visibleFrom: 'lg'),
-                column('title', 'Title'|trans, 'start', 'title'),
-                column('type', 'Type'|trans, visibleFrom: 'xl'),
-                column('priority', 'Priority'|trans, 'center', 'priority', visibleFrom: 'lg'),
-                column('stacking', 'Stacking'|trans, 'start', visibleFrom: 'lg'),
-                column_badge('enabled_label', 'Status'|trans, { Enabled: 'success', Disabled: 'secondary' }, 'start', null, null, 'is_enabled'),
-                column('start_date', 'Start date'|trans, visibleFrom: 'xl'),
-                column('expiration_date', 'Expiration date'|trans, 'start', 'expiration_date', visibleFrom: 'lg'),
-                column('days_left', 'Days left'|trans, 'center', visibleFrom: 'xl'),
-                column('usages_left', 'Usages left'|trans, 'center', visibleFrom: 'lg'),
+                column('title', 'Title'|trans, 'start', 'title', visibleFrom: 'md', wrap: true),
+                column_badge('state', 'Status'|trans, { enabled: 'success', disabled: 'secondary' }, 'start', 'enabled_label', null, 'is_enabled'),
+                column('expiration_date', 'Expiration date'|trans, 'start', 'expiration_date', visibleFrom: 'md', wrapHead: true),
+                column('days_left', 'Days left'|trans, 'center', visibleFrom: 'xl', wrapHead: true),
+                column('usages_left', 'Usages left'|trans, 'center', visibleFrom: 'xl', wrapHead: true),
+                column_badge('mode', 'Mode'|trans, { code: 'secondary', automatic: 'info' }, labelKey: 'mode_label', visibleFrom: 'xl'),
+                column('start_date', 'Start date'|trans, visibleFrom: 'xxl', wrapHead: true),
+                column('type', 'Type'|trans, visibleFrom: 'xxl', wrap: true),
+                column('priority', 'Priority'|trans, 'center', 'priority', visibleFrom: 'xxl'),
+                column('stacking', 'Stacking'|trans, 'start', visibleFrom: 'xxl', wrap: true),
                 column_actions('_actions', 'Actions'|trans),
             ],
             rows: rows,

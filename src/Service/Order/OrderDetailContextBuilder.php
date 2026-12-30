@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace BackOfficeDefaultTwigBundle\Service\Order;
 
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Thelia\Domain\Credit\Service\CreditAmount;
+use Thelia\Domain\Credit\Service\OutstandingCalculator;
 use Thelia\Domain\Order\Service\OrderTrackingUrlResolver;
 use Thelia\Model\AdminQuery;
 use Thelia\Model\ModuleQuery;
@@ -36,6 +38,7 @@ final readonly class OrderDetailContextBuilder
     public function __construct(
         private UrlGeneratorInterface $urls,
         private ?OrderTrackingUrlResolver $trackingUrlResolver = null,
+        private ?OutstandingCalculator $outstandingCalculator = null,
     ) {
     }
 
@@ -194,7 +197,7 @@ final readonly class OrderDetailContextBuilder
                 'transaction_ref' => (string) $order->getTransactionRef(),
                 'invoice_ref' => (string) $order->getInvoiceRef(),
                 'invoice_date' => $invoiceDateString,
-                'is_paid' => $order->isPaid(false),
+                'is_paid' => $order->isPaid(false) && !$this->isStillOwed($order),
                 'parts' => $this->paymentParts($order, $locale),
             ],
             'delivery' => [
@@ -279,6 +282,16 @@ final readonly class OrderDetailContextBuilder
     }
 
     /**
+     * An order placed on account is shipped before it is paid: its status says nothing of the money.
+     */
+    private function isStillOwed(Order $order): bool
+    {
+        return 1 === (int) $order->getOutstanding()
+            && null !== $this->outstandingCalculator
+            && CreditAmount::compare($this->outstandingCalculator->balanceOfOrder((int) $order->getId()), '0') > 0;
+    }
+
+    /**
      * The payment parts of a split order, in settlement order. An order paid with one
      * method has none. The module titles come from one query for all the parts; a part
      * whose module was deleted keeps the title frozen on the part, then falls back to the
@@ -288,13 +301,6 @@ final readonly class OrderDetailContextBuilder
      */
     private function paymentParts(Order $order, string $locale): array
     {
-        // The table belongs to a core that ships split payments: an older core has none.
-        if (!class_exists(OrderPaymentPartQuery::class)) {
-            return [];
-        }
-
-        // TODO remove once thelia/core 3.3 is required: the class does not exist in the core the CI installs.
-        // @phpstan-ignore class.notFound
         $parts = OrderPaymentPartQuery::create()
             ->filterByOrderId($order->getId())
             ->orderByPosition()

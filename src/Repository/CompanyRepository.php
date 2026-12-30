@@ -17,6 +17,7 @@ namespace BackOfficeDefaultTwigBundle\Repository;
 use BackOfficeDefaultTwigBundle\Service\Order\OrderAccess;
 use BackOfficeDefaultTwigBundle\Service\Sales\PortfolioAccess;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Thelia\Model\Address;
 use Thelia\Model\AddressQuery;
 use Thelia\Model\Company;
 use Thelia\Model\CompanyCustomerQuery;
@@ -288,6 +289,59 @@ final readonly class CompanyRepository
     }
 
     /**
+     * The addresses of the buyers that are not shared with the company yet, the latest first.
+     *
+     * @return list<array{id: int, label: string}>
+     */
+    public function addressesToShare(Company $company): array
+    {
+        $buyerIds = $this->buyerIdsInReach((int) $company->getId());
+        if ([] === $buyerIds) {
+            return [];
+        }
+
+        $rows = AddressQuery::create()
+            ->filterByCustomerId($buyerIds, Criteria::IN)
+            ->filterByCompanyId(null, Criteria::ISNULL)
+            ->orderById(Criteria::DESC)
+            ->limit(self::CHOICE_LIMIT)
+            ->select(['Id', 'Firstname', 'Lastname', 'Address1', 'Zipcode', 'City'])
+            ->find();
+
+        $choices = [];
+        foreach ($rows as $row) {
+            $street = trim($row['Address1'].', '.$row['Zipcode'].' '.$row['City'], ', ');
+            $choices[] = ['id' => (int) $row['Id'], 'label' => trim($row['Firstname'].' '.$row['Lastname']).' - '.$street];
+        }
+
+        return $choices;
+    }
+
+    public function findAddressToShare(Company $company, int $addressId): ?Address
+    {
+        $buyerIds = $this->buyerIdsInReach((int) $company->getId());
+
+        return [] === $buyerIds || $addressId <= 0
+            ? null
+            : AddressQuery::create()
+                ->filterById($addressId)
+                ->filterByCustomerId($buyerIds, Criteria::IN)
+                ->filterByCompanyId(null, Criteria::ISNULL)
+                ->findOne();
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function buyerIdsInReach(int $companyId): array
+    {
+        $query = CompanyCustomerQuery::create()->filterByCompanyId($companyId);
+        $this->portfolio?->restrict($query, CompanyCustomerTableMap::COL_CUSTOMER_ID);
+
+        return array_map('intval', array_values($query->select(['CustomerId'])->find()->getData()));
+    }
+
+    /**
      * @return list<array{id: int, label: string}> the addresses shared with the company, to choose its billing address from
      */
     public function billingAddressChoices(Company $company): array
@@ -295,6 +349,17 @@ final readonly class CompanyRepository
         $choices = [];
         foreach ($this->sharedAddresses($company) as $address) {
             $choices[] = ['id' => $address['id'], 'label' => trim(('' !== $address['label'] ? $address['label'].' - ' : '').$address['address'])];
+        }
+
+        // The one the company has is offered even beyond the first addresses: saved without it,
+        // the sheet would take the billing address away.
+        $billingAddressId = (int) $company->getBillingAddressId();
+        if ($billingAddressId > 0 && !\in_array($billingAddressId, array_column($choices, 'id'), true)) {
+            $billing = AddressQuery::create()->filterById($billingAddressId)->filterByCompanyId((int) $company->getId())->findOne();
+            if (null !== $billing) {
+                $street = trim($billing->getAddress1().', '.$billing->getZipcode().' '.$billing->getCity(), ', ');
+                $choices[] = ['id' => $billingAddressId, 'label' => trim(('' !== (string) $billing->getLabel() ? $billing->getLabel().' - ' : '').$street)];
+            }
         }
 
         return $choices;

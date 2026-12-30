@@ -15,16 +15,19 @@
                             <tr>
                                 <th scope="col">{{ 'Buyer'|trans }}</th>
                                 <th scope="col">{{ 'Role'|trans }}</th>
-                                <th scope="col">{{ 'Limit per order'|trans }}</th>
-                                <th scope="col">{{ 'Limit per period'|trans }}</th>
+                                <th scope="col" class="text-wrap">{{ 'Limit per order'|trans }}</th>
+                                <th scope="col" class="text-wrap">{{ 'Limit per period'|trans }}</th>
                                 <th scope="col">{{ 'Period'|trans }}</th>
-                                <th scope="col">{{ 'Always approve'|trans }}</th>
+                                <th scope="col" class="text-wrap">{{ 'Always approve'|trans }}</th>
                                 <th scope="col"></th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for buyer in buyers %}
                                 {% set form_id = 'buyer-update-' ~ buyer.customerId %}
+                                {% set input = bo_refused_input(path('admin.company.buyer.update', { company_id: company.id, customer_id: buyer.customerId })) %}
+                                {% set role_code = input.role_code ?? buyer.roleCode %}
+                                {% set period = input.period ?? buyer.period %}
                                 <tr data-testid="company-buyer-{{ buyer.customerId }}">
                                     <td>
                                         {% if buyer.url %}<a href="{{ buyer.url }}">{{ buyer.name }}</a>{% else %}{{ buyer.name }}{% endif %}
@@ -32,37 +35,35 @@
                                         {% if not buyer.enabled %}<span class="badge text-bg-warning-subtle text-warning-emphasis">{{ 'Disabled account'|trans }}</span>{% endif %}
                                     </td>
                                     <td>
-                                        <select name="role_code" class="form-select form-select-sm" form="{{ form_id }}" aria-label="{{ 'Role'|trans }}" data-testid="company-buyer-role-{{ buyer.customerId }}"{% if not can_update %} disabled{% endif %}>
+                                        <select name="role_code" class="form-select form-select-sm" style="min-width: 10rem" form="{{ form_id }}" aria-label="{{ 'Role'|trans }}" data-testid="company-buyer-role-{{ buyer.customerId }}"{% if not can_update %} disabled{% endif %}>
                                             {% for role in roles %}
-                                                <option value="{{ role.code }}"{% if role.code == buyer.roleCode %} selected{% endif %}>{{ role.title }}</option>
+                                                <option value="{{ role.code }}"{% if role.code == role_code %} selected{% endif %}>{{ role.title }}</option>
                                             {% endfor %}
                                         </select>
                                     </td>
-                                    <td><input type="text" inputmode="decimal" name="order_limit" value="{{ buyer.orderLimitInput }}" class="form-control form-control-sm" form="{{ form_id }}" aria-label="{{ 'Limit per order'|trans }}"{% if not can_update %} disabled{% endif %}></td>
-                                    <td><input type="text" inputmode="decimal" name="period_limit" value="{{ buyer.periodLimitInput }}" class="form-control form-control-sm" form="{{ form_id }}" aria-label="{{ 'Limit per period'|trans }}"{% if not can_update %} disabled{% endif %}></td>
+                                    <td><input type="text" inputmode="decimal" name="order_limit" value="{{ input.order_limit ?? buyer.orderLimitInput }}" class="form-control form-control-sm" style="min-width: 6rem" form="{{ form_id }}" aria-label="{{ 'Limit per order'|trans }}"{% if not can_update %} disabled{% endif %}></td>
+                                    <td><input type="text" inputmode="decimal" name="period_limit" value="{{ input.period_limit ?? buyer.periodLimitInput }}" class="form-control form-control-sm" style="min-width: 6rem" form="{{ form_id }}" aria-label="{{ 'Limit per period'|trans }}"{% if not can_update %} disabled{% endif %}></td>
                                     <td>
-                                        <select name="period" class="form-select form-select-sm" form="{{ form_id }}" aria-label="{{ 'Period'|trans }}"{% if not can_update %} disabled{% endif %}>
+                                        <select name="period" class="form-select form-select-sm" style="min-width: 6.5rem" form="{{ form_id }}" aria-label="{{ 'Period'|trans }}"{% if not can_update %} disabled{% endif %}>
                                             <option value="">-</option>
-                                            <option value="week"{% if buyer.period == 'week' %} selected{% endif %}>{{ 'Week'|trans }}</option>
-                                            <option value="month"{% if buyer.period == 'month' %} selected{% endif %}>{{ 'Month'|trans }}</option>
-                                            <option value="year"{% if buyer.period == 'year' %} selected{% endif %}>{{ 'Year'|trans }}</option>
+                                            <option value="week"{% if period == 'week' %} selected{% endif %}>{{ 'Week'|trans }}</option>
+                                            <option value="month"{% if period == 'month' %} selected{% endif %}>{{ 'Month'|trans }}</option>
+                                            <option value="year"{% if period == 'year' %} selected{% endif %}>{{ 'Year'|trans }}</option>
                                         </select>
                                     </td>
                                     <td>
                                         <div class="form-check mb-0">
-                                            <input type="checkbox" name="approval_always" value="1" class="form-check-input" form="{{ form_id }}" aria-label="{{ 'Always approve'|trans }}" title="{{ 'Every order of this buyer waits for an approver of the company, whatever its amount.'|trans }}" data-testid="company-buyer-approval-{{ buyer.customerId }}"{% if buyer.approvalAlways %} checked{% endif %}{% if not can_update %} disabled{% endif %}>
+                                            <input type="checkbox" name="approval_always" value="1" class="form-check-input" form="{{ form_id }}" aria-label="{{ 'Always approve'|trans }}" title="{{ 'Every order of this buyer waits for an approver of the company, whatever its amount.'|trans }}" data-testid="company-buyer-approval-{{ buyer.customerId }}"{% if input is null ? buyer.approvalAlways : (input.approval_always ?? false) %} checked{% endif %}{% if not can_update %} disabled{% endif %}>
                                         </div>
                                     </td>
                                     <td class="text-end text-nowrap">
                                         {% if can_update %}
                                             <form id="{{ form_id }}" method="post" action="{{ path('admin.company.buyer.update', { company_id: company.id, customer_id: buyer.customerId }) }}" class="d-inline">
                                                 <input type="hidden" name="_token" value="{{ assignToken() }}">
+                                                <input type="hidden" name="page" value="{{ buyers_page }}">
                                                 <button type="submit" class="btn btn-sm btn-outline-primary" data-testid="company-buyer-save-{{ buyer.customerId }}">{{ 'Save'|trans }}</button>
                                             </form>
-                                            <form method="post" action="{{ path('admin.company.buyer.detach', { company_id: company.id, customer_id: buyer.customerId }) }}" class="d-inline">
-                                                <input type="hidden" name="_token" value="{{ assignToken() }}">
-                                                <button type="submit" class="btn btn-sm btn-outline-danger" data-testid="company-buyer-detach-{{ buyer.customerId }}">{{ 'Detach'|trans }}</button>
-                                            </form>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#company-buyer-detach-modal-{{ buyer.customerId }}" data-testid="company-buyer-detach-{{ buyer.customerId }}">{{ 'Detach'|trans }}</button>
                                         {% endif %}
                                     </td>
                                 </tr>
@@ -94,14 +95,15 @@
                     <div class="card h-100">
                         <div class="card-header"><h2 class="h5 mb-0">{{ 'Attach an existing account'|trans }}</h2></div>
                         <div class="card-body">
+                            {% set input = bo_refused_input(path('admin.company.buyer.attach', { company_id: company.id })) %}
                             <form method="post" action="{{ path('admin.company.buyer.attach', { company_id: company.id }) }}" data-testid="company-buyer-attach-form">
                                 <input type="hidden" name="_token" value="{{ assignToken() }}">
                                 <div class="mb-3">
                                     <label class="form-label" for="company-attach-lookup">{{ 'E-mail address or reference of the customer'|trans }}</label>
-                                    <input type="text" id="company-attach-lookup" name="lookup" class="form-control" required autocomplete="off">
+                                    <input type="text" id="company-attach-lookup" name="lookup" class="form-control" value="{{ input.lookup ?? '' }}" required autocomplete="off">
                                     <div class="form-text">{{ 'The exact e-mail address or the exact reference: a part of a name or of an address finds nothing.'|trans }}</div>
                                 </div>
-                                {{ include('@BackOfficeDefaultTwig/company/_buyer_fields.html.twig', { prefix: 'attach', role_options: role_options }) }}
+                                {{ include('@BackOfficeDefaultTwig/company/_buyer_fields.html.twig', { prefix: 'attach', role_options: role_options, input: input }) }}
                                 <div class="d-flex justify-content-end mt-3">
                                     <button type="submit" class="btn btn-primary" data-testid="company-buyer-attach-submit">{{ 'Attach'|trans }}</button>
                                 </div>
@@ -115,24 +117,25 @@
                     <div class="card h-100">
                         <div class="card-header"><h2 class="h5 mb-0">{{ 'Create a buyer'|trans }}</h2></div>
                         <div class="card-body">
+                            {% set input = bo_refused_input(path('admin.company.buyer.create', { company_id: company.id })) %}
                             <form method="post" action="{{ path('admin.company.buyer.create', { company_id: company.id }) }}" data-testid="company-buyer-create-form">
                                 <input type="hidden" name="_token" value="{{ assignToken() }}">
                                 <div class="row g-3 mb-3">
                                     <div class="col-md-6">
                                         <label class="form-label" for="company-create-firstname">{{ 'First name'|trans }}</label>
-                                        <input type="text" id="company-create-firstname" name="firstname" class="form-control" required maxlength="255">
+                                        <input type="text" id="company-create-firstname" name="firstname" class="form-control" value="{{ input.firstname ?? '' }}" required maxlength="255">
                                     </div>
                                     <div class="col-md-6">
                                         <label class="form-label" for="company-create-lastname">{{ 'Last name'|trans }}</label>
-                                        <input type="text" id="company-create-lastname" name="lastname" class="form-control" required maxlength="255">
+                                        <input type="text" id="company-create-lastname" name="lastname" class="form-control" value="{{ input.lastname ?? '' }}" required maxlength="255">
                                     </div>
                                     <div class="col-12">
                                         <label class="form-label" for="company-create-email">{{ 'E-mail address'|trans }}</label>
-                                        <input type="email" id="company-create-email" name="email" class="form-control" required maxlength="255">
+                                        <input type="email" id="company-create-email" name="email" class="form-control" value="{{ input.email ?? '' }}" required maxlength="255">
                                         <div class="form-text">{{ 'The account is created, then attached. The buyer chooses a password with the lost password link.'|trans }}</div>
                                     </div>
                                 </div>
-                                {{ include('@BackOfficeDefaultTwig/company/_buyer_fields.html.twig', { prefix: 'create', role_options: role_options }) }}
+                                {{ include('@BackOfficeDefaultTwig/company/_buyer_fields.html.twig', { prefix: 'create', role_options: role_options, input: input }) }}
                                 <div class="d-flex justify-content-end mt-3">
                                     <button type="submit" class="btn btn-primary" data-testid="company-buyer-create-submit">{{ 'Create the buyer'|trans }}</button>
                                 </div>
@@ -148,8 +151,9 @@
         <div class="card-header"><h2 class="h5 mb-0">{{ 'Roles of this company'|trans }}</h2></div>
         <div class="card-body">
             <p class="text-muted small">{{ 'The roles every company shares are managed in the configuration. A role made here is given to the buyers of this company only.'|trans }}</p>
+            {% set refused_role = bo_refused_input(path('admin.company.role.save', { company_id: company.id })) %}
             {% for role in own_roles %}
-                <details class="mb-3" data-testid="company-role-{{ role.id }}">
+                <details class="mb-3"{% if refused_role is not null and (refused_role.role_id ?? '') == role.id %} open{% endif %} data-testid="company-role-{{ role.id }}">
                     <summary class="fw-semibold">{{ role.title }} <code class="text-muted">{{ role.code }}</code> <span class="badge text-bg-light border">{{ '%count% buyer(s)'|trans({'%count%': role.buyers}) }}</span></summary>
                     <div class="mt-3">
                         {{ include('@BackOfficeDefaultTwig/company/_role_form.html.twig', {
@@ -163,10 +167,7 @@
                             read_only: not can_update,
                         }) }}
                         {% if can_update %}
-                            <form method="post" action="{{ path('admin.company.role.delete', { company_id: company.id, role_id: role.id }) }}" class="mt-2">
-                                <input type="hidden" name="_token" value="{{ assignToken() }}">
-                                <button type="submit" class="btn btn-sm btn-outline-danger" data-testid="company-role-delete-{{ role.id }}">{{ 'Delete the role'|trans }}</button>
-                            </form>
+                            <button type="button" class="btn btn-sm btn-outline-danger mt-2" data-bs-toggle="modal" data-bs-target="#company-role-delete-modal-{{ role.id }}" data-testid="company-role-delete-{{ role.id }}">{{ 'Delete the role'|trans }}</button>
                         {% endif %}
                     </div>
                 </details>
@@ -175,7 +176,7 @@
             {% endfor %}
 
             {% if can_update %}
-                <details data-testid="company-role-new">
+                <details{% if refused_role is not null and (refused_role.role_id ?? '') == '' %} open{% endif %} data-testid="company-role-new">
                     <summary class="fw-semibold">{{ 'Add a role to this company'|trans }}</summary>
                     <div class="mt-3">
                         {{ include('@BackOfficeDefaultTwig/company/_role_form.html.twig', {
@@ -192,4 +193,27 @@
             {% endif %}
         </div>
     </div>
+
+    {% if can_update %}
+        {% for buyer in buyers %}
+            {{ component('BoConfirmDialog', {
+                id: 'company-buyer-detach-modal-' ~ buyer.customerId,
+                title: 'Detach the buyer',
+                formAction: path('admin.company.buyer.detach', { company_id: company.id, customer_id: buyer.customerId }),
+                message: 'Do you really want to detach %name% from this company?'|trans({'%name%': buyer.name}),
+                confirmLabel: 'Detach',
+                confirmIcon: 'bi-x-lg',
+                testid: 'company-buyer-detach-' ~ buyer.customerId ~ '-dialog',
+            }) }}
+        {% endfor %}
+        {% for role in own_roles %}
+            {{ component('BoConfirmDialog', {
+                id: 'company-role-delete-modal-' ~ role.id,
+                title: 'Delete the role',
+                formAction: path('admin.company.role.delete', { company_id: company.id, role_id: role.id }),
+                message: 'Do you really want to delete %name%?'|trans({'%name%': role.title}),
+                testid: 'company-role-remove-' ~ role.id,
+            }) }}
+        {% endfor %}
+    {% endif %}
 </div>

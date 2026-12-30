@@ -130,7 +130,7 @@ final class ProductPriceFromCostController
         $message = $this->translator->trans('%count% prices set from the cost', ['%count%' => $count]);
 
         if ([] !== $preview->skipped) {
-            $message .= ' · '.$this->translator->trans('%count% combinations without a usable cost, left as they are', ['%count%' => \count($preview->skipped)]);
+            $message .= ' · '.$this->translator->trans('%count% combinations left as they are', ['%count%' => \count($preview->skipped)]);
         }
 
         return $message;

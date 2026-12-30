@@ -14,10 +14,15 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Service\CatalogPriceRule;
 
+use BackOfficeDefaultTwigBundle\Service\Sales\PortfolioAudience;
 use BackOfficeDefaultTwigBundle\Repository\CustomerGroupRepository;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
+use BackOfficeDefaultTwigBundle\Service\Admin\RefusedSubmission;
 use BackOfficeDefaultTwigBundle\Service\Customer\CustomerChoiceProvider;
+use BackOfficeDefaultTwigBundle\Service\CustomerGroup\PostedCustomerGroupIds;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Core\Security\Resource\AdminResources;
 use Thelia\Domain\Pricing\Rule\Overview\CatalogPriceRuleOverviewQuery;
@@ -45,6 +50,10 @@ final readonly class CatalogPriceRuleEditContextBuilder
         private AdminAccessChecker $access,
         private CatalogPriceRuleOverviewQuery $overview,
         private CustomerGroupRepository $customerGroups,
+        private ?RequestStack $requestStack = null,
+        private ?CatalogPriceRuleRequestReader $requestReader = null,
+        private ?PostedCustomerGroupIds $postedGroupIds = null,
+        private ?PortfolioAudience $portfolioAudience = null,
     ) {
     }
 
@@ -53,10 +62,15 @@ final readonly class CatalogPriceRuleEditContextBuilder
      */
     public function build(CatalogPriceRule $rule, string $locale, string $interfaceLocale): array
     {
-        $criteria = $rule->getCriteriaByType();
-        $selectedCustomerIds = $this->customerIds($rule);
-        $selectedGroupIds = $rule->getCustomerGroupIds();
+        $refused = $this->refusedRequest($rule);
         $canTargetCustomers = $this->canTargetCustomers();
+        // The audience of an administrator who may not view customers is not on the form: it stays the stored one.
+        $refusedAudience = $canTargetCustomers ? $refused : null;
+
+        $criteria = null === $refused ? $rule->getCriteriaByType() : $this->requestReader->criteriaFromRequest($refused);
+        $selectedCustomerIds = null === $refusedAudience ? $this->customerIds($rule) : $this->requestReader->customerIdsFromRequest($refusedAudience);
+        $selectedGroupIds = null === $refusedAudience ? $rule->getCustomerGroupIds() : $this->postedGroupIds->fromRequest($refusedAudience, CatalogPriceRuleRequestReader::CUSTOMER_GROUPS_FIELD);
+        $effectValues = null === $refused ? $rule->getEffectValuesByCurrency() : $this->requestReader->effectValuesFromRequest($refused);
         $overview = $this->overview->forRule((int) $rule->getId());
 
         return [
@@ -85,13 +99,14 @@ final readonly class CatalogPriceRuleEditContextBuilder
             ],
             'unknown_criterion_types' => null === $overview ? [] : $overview->unknownCriterionTypes,
             'selected_products' => $this->products($criteria[CatalogPriceRule::CRITERION_PRODUCT] ?? [], $interfaceLocale),
-            'currencies' => $this->currencyValues($rule->getEffectValuesByCurrency()),
+            'currencies' => $this->currencyValues($effectValues),
             'products_url' => $this->urls->generate('admin.catalog-price-rule.products-by-categories'),
             'preview_url' => $this->urls->generate('admin.catalog-price-rule.preview', ['rule_id' => (int) $rule->getId()]),
             'can_target_customers' => $canTargetCustomers,
             'rule_is_reserved' => $rule->isReserved(),
             'customer_choices' => $canTargetCustomers ? $this->customerChoices->choices($selectedCustomerIds) : [],
             'selected_customer_ids' => $selectedCustomerIds,
+            'out_of_reach_customers_count' => $canTargetCustomers ? \count($this->portfolioAudience?->outOfReach($this->customerIds($rule)) ?? []) : 0,
             'customer_group_choices' => $canTargetCustomers ? $this->customerGroups->findChoices($interfaceLocale) : [],
             'selected_customer_group_ids' => $selectedGroupIds,
             'reserved_for_groups' => CatalogPriceRule::AUDIENCE_MODE_CUSTOMER_GROUPS === (int) $rule->getAudienceMode(),
@@ -109,6 +124,22 @@ final readonly class CatalogPriceRuleEditContextBuilder
     public function canTargetCustomers(): bool
     {
         return $this->access->canView(AdminResources::CUSTOMER);
+    }
+
+    /**
+     * The save of this rule that was just refused, when the screen is shown again after it: the
+     * lists posted next to the form are then the ones to show, not the stored ones.
+     */
+    private function refusedRequest(CatalogPriceRule $rule): ?Request
+    {
+        if (null === $this->requestStack || null === $this->requestReader || null === $this->postedGroupIds) {
+            return null;
+        }
+
+        $request = $this->requestStack->getMainRequest();
+        $action = $this->urls->generate('admin.catalog-price-rule.save', ['rule_id' => (int) $rule->getId()]);
+
+        return null === RefusedSubmission::inputOf($request, $action) ? null : $request;
     }
 
     /**

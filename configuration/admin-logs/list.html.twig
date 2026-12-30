@@ -48,12 +48,28 @@
                                 </div>
                             </div>
                         {% endfor %}
+{# Refused sign-ins are written without an administrator: without this box no filter reaches them. #}
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="admins[]" value="{{ no_account_login }}" id="admin-logs-admin-none" data-testid="admin-logs-admin-none"
+                                       {% if not submitted or no_account_login in selected_admins %}checked{% endif %}>
+                                <label class="form-check-label" for="admin-logs-admin-none">{{ 'Without an account'|trans }}</label>
+                            </div>
+                        </div>
                     </div>
 
                     <hr class="my-4">
 
                     <h2 class="h6">{{ 'Resources'|trans }}</h2>
                     <div class="row g-2" data-testid="admin-logs-resources">
+{# Sign-ins and passwords are written under `admin`, which is in neither the resource table nor the modules. #}
+                        <div class="col-md-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="resources[]" value="{{ sign_in_resource }}" id="admin-logs-resource-sign-in" data-testid="admin-logs-resource-sign-in"
+                                       {% if not submitted or sign_in_resource in selected_resources %}checked{% endif %}>
+                                <label class="form-check-label" for="admin-logs-resource-sign-in">{{ 'Sign-ins and passwords'|trans }} <span class="text-muted">({{ sign_in_resource }})</span></label>
+                            </div>
+                        </div>
                         {% for resource in resources %}
                             <div class="col-md-3">
                                 <div class="form-check">

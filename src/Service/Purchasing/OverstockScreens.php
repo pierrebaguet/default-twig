@@ -185,6 +185,7 @@ final readonly class OverstockScreens
             'url' => $this->urls->generate('admin.products.update', ['product_id' => $row->productId]),
             'stock' => $row->stock,
             'expected' => $row->expected,
+            'in_draft' => $row->inDraft,
             'per_day' => $row->perDay,
             'coverage_days' => $row->coverageDays,
             'surplus' => $row->surplus,

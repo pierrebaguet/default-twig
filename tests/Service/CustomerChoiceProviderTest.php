@@ -67,6 +67,31 @@ final class CustomerChoiceProviderTest extends IntegrationTestCase
         self::assertFalse($this->provider(granted: false)->labelsIncludeEmail());
     }
 
+    public function testTheSearchReachesACustomerOlderThanTheListedOnes(): void
+    {
+        $customer = $this->customer();
+        $customer->setFirstname('Aurore')->setCreatedAt('2001-01-01 00:00:00')->save($this->getPropelConnection());
+        for ($i = 0; $i < CustomerChoiceProvider::LATEST_LIMIT; ++$i) {
+            $this->customer();
+        }
+
+        $listed = array_column($this->provider(granted: true)->choices([]), 'id');
+        $found = array_column($this->provider(granted: true)->search('choicelabel auro'), 'id');
+
+        self::assertNotContains((int) $customer->getId(), $listed);
+        self::assertSame([(int) $customer->getId()], $found, 'every word typed has to match');
+        self::assertSame([], $this->provider(granted: true)->search('au'), 'two characters are too few');
+    }
+
+    public function testTheSearchMatchesAnEmailOnlyForWhoMayViewCustomers(): void
+    {
+        $customer = $this->customer();
+        $email = (string) $customer->getEmail();
+
+        self::assertSame([(int) $customer->getId()], array_column($this->provider(granted: true)->search($email), 'id'));
+        self::assertSame([], $this->provider(granted: false)->search($email));
+    }
+
     private function labelOf(Customer $customer, bool $granted): string
     {
         $id = (int) $customer->getId();

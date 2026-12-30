@@ -4,8 +4,8 @@
 {% block body_testid %}customers-list{% endblock %}
 
 {% block breadcrumb %}
-    <nav aria-label="breadcrumb" class="mb-1">
-        <ol class="breadcrumb mb-0">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ path('admin.home') }}">{{ 'Home'|trans }}</a></li>
             <li class="breadcrumb-item active" aria-current="page">{{ 'Customers'|trans }}</li>
         </ol>
@@ -38,17 +38,18 @@
             {% endblock %}
         {% endembed %}
 
-        <form method="get" action="{{ path('admin.customers') }}" class="bo-customer-filters" data-testid="customer-search-form">
+        <form method="get" action="{{ path('admin.customers') }}" class="bo-customer-filters" data-testid="customer-search-form"
+              data-controller="bo-lazy-bounds" data-bo-lazy-bounds-url-value="{{ filters.bounds_url }}">
             <div class="row g-2 align-items-end">
-                <div class="col-md-9">
+                <div class="col-md">
                     <label class="form-label" for="customer-search-q">{{ 'Search'|trans }}</label>
                     <input type="search" id="customer-search-q" name="q" value="{{ filters.search_input }}"
                            class="form-control"
                            placeholder="{{ 'Reference, name, email or phone'|trans }}"
                            data-testid="customer-search-input">
                 </div>
-                <div class="col-md-3 d-flex align-items-end gap-2">
-                    <button type="submit" class="btn btn-primary flex-grow-1" data-testid="customer-search-submit">
+                <div class="col-md-auto d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-outline-primary flex-grow-1" data-testid="customer-search-submit">
                         <i class="bi bi-funnel me-1" aria-hidden="true"></i>{{ 'Apply'|trans }}
                     </button>
                     <a href="{{ filters.clear_all_url }}" class="btn btn-outline-secondary" data-testid="customer-reset">{{ 'Reset'|trans }}</a>
@@ -151,13 +152,14 @@
                         </fieldset>
                     </div>
 
+{% if order_columns %}
                     <div class="col-md-6 col-lg-4">
                         <fieldset>
                             <legend class="form-label">{{ 'Total spent'|trans }}</legend>
                             <div class="bo-range-slider" data-controller="bo-range-slider"
-                                 data-bo-range-slider-min-value="{{ filters.total_slider.min }}"
-                                 data-bo-range-slider-max-value="{{ filters.total_slider.max }}"
-                                 data-bo-range-slider-step-value="{{ filters.total_slider.step }}">
+                                 data-bo-range-slider-min-value="0" data-bo-range-slider-max-value="100"
+                                 data-bo-range-slider-pending-value="true"
+                                 data-bo-lazy-bounds-target="slider" data-bounds="total">
                                 <div class="bo-range-slider__rail">
                                     <div class="bo-range-slider__track">
                                         <div class="bo-range-slider__fill" data-bo-range-slider-target="fill"></div>
@@ -165,16 +167,12 @@
                                     <input type="range" class="bo-range-slider__handle"
                                            data-bo-range-slider-target="minRange"
                                            data-action="input->bo-range-slider#onMinRange"
-                                           min="{{ filters.total_slider.min }}" max="{{ filters.total_slider.max }}"
-                                           step="{{ filters.total_slider.step }}"
-                                           value="{{ filters.total_slider.min }}"
+                                           min="0" max="100" value="0" disabled
                                            aria-label="{{ 'Min'|trans }}">
                                     <input type="range" class="bo-range-slider__handle"
                                            data-bo-range-slider-target="maxRange"
                                            data-action="input->bo-range-slider#onMaxRange"
-                                           min="{{ filters.total_slider.min }}" max="{{ filters.total_slider.max }}"
-                                           step="{{ filters.total_slider.step }}"
-                                           value="{{ filters.total_slider.max }}"
+                                           min="0" max="100" value="100" disabled
                                            aria-label="{{ 'Max'|trans }}">
                                 </div>
                                 <div class="row g-1 mt-1">
@@ -209,9 +207,9 @@
                         <fieldset>
                             <legend class="form-label">{{ 'Number of orders'|trans }}</legend>
                             <div class="bo-range-slider" data-controller="bo-range-slider"
-                                 data-bo-range-slider-min-value="{{ filters.orders_slider.min }}"
-                                 data-bo-range-slider-max-value="{{ filters.orders_slider.max }}"
-                                 data-bo-range-slider-step-value="{{ filters.orders_slider.step }}">
+                                 data-bo-range-slider-min-value="0" data-bo-range-slider-max-value="100"
+                                 data-bo-range-slider-pending-value="true"
+                                 data-bo-lazy-bounds-target="slider" data-bounds="orders">
                                 <div class="bo-range-slider__rail">
                                     <div class="bo-range-slider__track">
                                         <div class="bo-range-slider__fill" data-bo-range-slider-target="fill"></div>
@@ -219,16 +217,12 @@
                                     <input type="range" class="bo-range-slider__handle"
                                            data-bo-range-slider-target="minRange"
                                            data-action="input->bo-range-slider#onMinRange"
-                                           min="{{ filters.orders_slider.min }}" max="{{ filters.orders_slider.max }}"
-                                           step="{{ filters.orders_slider.step }}"
-                                           value="{{ filters.orders_slider.min }}"
+                                           min="0" max="100" value="0" disabled
                                            aria-label="{{ 'Min'|trans }}">
                                     <input type="range" class="bo-range-slider__handle"
                                            data-bo-range-slider-target="maxRange"
                                            data-action="input->bo-range-slider#onMaxRange"
-                                           min="{{ filters.orders_slider.min }}" max="{{ filters.orders_slider.max }}"
-                                           step="{{ filters.orders_slider.step }}"
-                                           value="{{ filters.orders_slider.max }}"
+                                           min="0" max="100" value="100" disabled
                                            aria-label="{{ 'Max'|trans }}">
                                 </div>
                                 <div class="row g-1 mt-1">
@@ -252,6 +246,7 @@
                             </div>
                         </fieldset>
                     </div>
+{% endif %}
 
                     <div class="col-md-6 col-lg-4">
                         <fieldset>
@@ -440,7 +435,7 @@
                            href="{{ chip.remove_url }}"
                            data-testid="customer-active-chip-{{ chip.key }}"
                            title="{{ 'Remove this filter'|trans }}">
-                            <span class="bo-customer-filters__chip-label">{{ chip.label }}:</span>
+                            <span class="bo-customer-filters__chip-label">{{ chip.label }}{{ ':'|trans }}</span>
                             <strong class="bo-customer-filters__chip-value">{{ chip.value }}</strong>
                             <i class="bi bi-x-lg" aria-hidden="true"></i>
                         </a>
@@ -466,15 +461,17 @@
                     column_html('ref_html', 'Reference'|trans, 'start', 'ref', visibleFrom: 'lg'),
                     column_html('name_html', 'Customer'|trans, 'start', 'lastname'),
                     column_html('phone_html', 'Phone'|trans, visibleFrom: 'xl'),
-                    column_html('group_html', 'Group'|trans, 'start', 'group', visibleFrom: 'lg'),
+                    column_html('group_html', 'Group'|trans, 'start', 'group', visibleFrom: 'xl'),
                     ...(company_column ? [column_html('company_html', 'Company'|trans, 'start', visibleFrom: 'xl')] : []),
                     ...(sales_rep_column ? [column_html('sales_rep_html', 'Sales rep'|trans, 'start', visibleFrom: 'xl')] : []),
-                    column_html('orders_html', 'Orders'|trans, 'center', visibleFrom: 'lg'),
-                    column_html('total_spent_html', 'Total spent'|trans, 'end', 'total_spent'),
-                    column_html('last_order_html', 'Last order'|trans, 'start', visibleFrom: 'xl'),
-                    column_html('created_html', 'Registered on'|trans, 'start', 'created_at', visibleFrom: 'lg'),
+                    ...(order_columns ? [
+                        column_html('orders_html', 'Orders'|trans, 'center', visibleFrom: 'lg'),
+                        column_html('total_spent_html', 'Total spent'|trans, 'end', 'total_spent', visibleFrom: 'md'),
+                        column_html('last_order_html', 'Last order'|trans, 'start', visibleFrom: 'xl', wrapHead: true),
+                    ] : []),
+                    column_html('created_html', 'Registered on'|trans, 'start', 'created_at', visibleFrom: 'xl'),
                     column_html('tags_html', 'Tags'|trans, 'start', visibleFrom: 'xxl'),
-                    column_html('guest_html', 'Account'|trans, 'center'),
+                    column_html('guest_html', 'Account'|trans, 'center', visibleFrom: 'md'),
                     column_actions('_actions', 'Actions'|trans),
                 ],
                 rows: rows,

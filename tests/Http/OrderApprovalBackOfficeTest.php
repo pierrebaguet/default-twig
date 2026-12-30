@@ -19,6 +19,7 @@ use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
 use Thelia\Domain\Company\CompanyFacade;
 use Thelia\Domain\Company\DTO\CompanyData;
+use Thelia\Domain\OrderApproval\DTO\OrderApprovalView;
 use Thelia\Domain\OrderApproval\OrderApprovalStatus;
 use Thelia\Model\AdminLogQuery;
 use Thelia\Model\Company;
@@ -135,11 +136,11 @@ final class OrderApprovalBackOfficeTest extends WebIntegrationTestCase
         }
 
         $crawler = $this->client->request('GET', self::LIST_URL.'?company_id='.$company->getId());
-        self::assertCount(20, $crawler->filter('table tbody tr'));
+        self::assertCount(20, $crawler->filter('table tbody tr[data-row-id]'));
         self::assertCount(1, $crawler->filter('[data-testid="order-approvals-pagination"]'));
 
         $crawler = $this->client->request('GET', self::LIST_URL.'?company_id='.$company->getId().'&page=2');
-        self::assertCount(1, $crawler->filter('table tbody tr'), 'The second page holds the last request.');
+        self::assertCount(1, $crawler->filter('table tbody tr[data-row-id]'), 'The second page holds the last request.');
     }
 
     public function testTheMenuCountsTheRequestsWaitingForADecision(): void
@@ -179,6 +180,23 @@ final class OrderApprovalBackOfficeTest extends WebIntegrationTestCase
         self::assertStringContainsString('Product deleted', $crawler->filter('[data-testid="order-approval-line-availability-'.$gone->getId().'"]')->text());
         self::assertCount(1, $crawler->filter('[data-testid="order-approval-unavailable"]'), 'The lines that block the acceptance are named before the decision.');
         self::assertCount(2, $crawler->filter('[data-testid="order-approval-history"] tbody tr'));
+    }
+
+    public function testTheSheetShowsTheDiscountAndTheDeliveryTheBuyerPays(): void
+    {
+        if (!property_exists(OrderApprovalView::class, 'deliveryAmount')) {
+            self::markTestSkipped('This core does not say what the buyer pays of the delivery.');
+        }
+
+        $company = $this->company('Amount Approvals');
+        $request = $this->request($company, $this->buyer($company, 'Amy', 'Amount'));
+        $this->line($request, '100.000000', '100.000000');
+        $request->setDiscount('5.000000')->setPostage('12.000000')->save($this->getPropelConnection());
+
+        $crawler = $this->client->request('GET', self::LIST_URL.'/'.$request->getId());
+
+        self::assertStringContainsString('5.00', $crawler->filter('[data-testid="order-approval-discount"]')->text());
+        self::assertStringContainsString('12.00', $crawler->filter('[data-testid="order-approval-delivery-amount"]')->text());
     }
 
     public function testTheDecisionOfTheMerchantIsWrittenAsTheirsInTheHistoryAndTheJournal(): void

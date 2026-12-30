@@ -1,0 +1,190 @@
+{% extends '@BackOfficeDefaultTwig/base.html.twig' %}
+
+{#
+    Reminders and cancellation of unpaid orders.
+
+    Expects:
+      - form:     the settings form
+      - errors:   refusals of the submitted form
+      - stored:   the stored schedule, as written
+      - overview: { state: active | off | stopped, errors, next_run: { reminded, cancelled }|null }
+      - timeline: list of { hours, cancellation } of the steps in the form
+#}
+
+{% block title %}{{ 'Follow-up of unpaid orders'|trans }}{% endblock %}
+{% block body_testid %}configuration-unpaid-followup{% endblock %}
+
+{% block breadcrumb %}
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('admin.home') }}">{{ 'Home'|trans }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('admin.configuration.index') }}">{{ 'Configuration'|trans }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ 'Follow-up of unpaid orders'|trans }}</li>
+        </ol>
+    </nav>
+{% endblock %}
+
+{% macro step(reminder, number, remove_label) %}
+    {% set label = 'Reminder %number%'|trans({'%number%': number}) %}
+    <div class="row g-2 align-items-end mb-3" role="group" aria-label="{{ label }}" data-testid="unpaid-followup-step" data-bo-unpaid-followup-target="row">
+        <div class="col-12 small fw-semibold" data-row-label>{{ label }}</div>
+        <div class="col-12 col-lg-5"><label class="form-label" for="{{ reminder.message.vars.id }}">{{ reminder.message.vars.label }}</label>{{ form_widget(reminder.message) }}</div>
+        <div class="col-4 col-lg-2"><label class="form-label" for="{{ reminder.delay.vars.id }}">{{ reminder.delay.vars.label }}</label>{{ form_widget(reminder.delay) }}</div>
+        <div class="col-4 col-lg-2"><label class="form-label" for="{{ reminder.unit.vars.id }}">{{ reminder.unit.vars.label }}</label>{{ form_widget(reminder.unit) }}</div>
+        <div class="col-4 col-lg-2 pb-2">{{ 'after the order'|trans }}</div>
+        <div class="col-12 col-lg-1 text-end">
+            <button type="button" class="btn btn-outline-danger" hidden aria-label="{{ remove_label|replace({'%number%': number}) }}" data-testid="unpaid-followup-remove" data-bo-unpaid-followup-target="remove" data-action="bo-unpaid-followup#remove">
+                <i class="bi bi-trash" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+{% endmacro %}
+
+{% block content %}
+    {% set texts = {
+        row: 'Reminder %number%'|trans,
+        remove: 'Remove reminder %number%'|trans,
+        reminder_day: '%count% day: e-mail'|trans,
+        reminder_days: '%count% days: e-mail'|trans,
+        reminder_hour: '%count% hour: e-mail'|trans,
+        reminder_hours: '%count% hours: e-mail'|trans,
+        cancel_day: '%count% day: cancellation'|trans,
+        cancel_days: '%count% days: cancellation'|trans,
+        cancel_hour: '%count% hour: cancellation'|trans,
+        cancel_hours: '%count% hours: cancellation'|trans,
+    } %}
+    {% set states = {
+        active: { variant: 'success', label: 'Follow-up running'|trans },
+        off: { variant: 'secondary', label: 'Follow-up switched off'|trans },
+        stopped: { variant: 'danger', label: 'Follow-up stopped'|trans },
+    } %}
+    {% form_theme form with bo_form_themes only %}
+
+    <div class="container-fluid" data-testid="unpaid-followup-page" data-controller="bo-unpaid-followup"
+         data-bo-unpaid-followup-texts-value="{{ texts|json_encode }}"
+         data-action="input->bo-unpaid-followup#refresh change->bo-unpaid-followup#refresh">
+        <div class="card mb-4">
+            <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h1 class="h5 mb-0">{{ 'Follow-up of unpaid orders'|trans }}</h1>
+                <span class="badge text-bg-{{ states[overview.state].variant }}" data-testid="unpaid-followup-state" data-state="{{ overview.state }}">{{ states[overview.state].label }}</span>
+            </div>
+            <div class="card-body">
+                <ol class="list-unstyled d-flex flex-wrap align-items-center gap-2 mb-0" data-testid="unpaid-followup-timeline" data-bo-unpaid-followup-target="timeline">
+                    <li class="d-flex align-items-center gap-2">
+                        <i class="bi bi-arrow-right d-none" aria-hidden="true" data-arrow></i>
+                        <span class="badge text-bg-light border">{{ 'Order placed'|trans }}</span>
+                    </li>
+                    {% for step in timeline %}
+                        {% set whole_days = step.hours % 24 == 0 %}
+                        {% set count = whole_days ? step.hours // 24 : step.hours %}
+                        {% set key = (step.cancellation ? 'cancel' : 'reminder') ~ '_' ~ (whole_days ? 'day' : 'hour') ~ (count == 1 ? '' : 's') %}
+                        <li class="d-flex align-items-center gap-2">
+                            <i class="bi bi-arrow-right" aria-hidden="true" data-arrow></i>
+                            <span class="badge text-bg-light border">{{ texts[key]|replace({'%count%': count}) }}</span>
+                        </li>
+                    {% endfor %}
+                </ol>
+            </div>
+        </div>
+
+        {% if overview.state == 'stopped' %}
+            <div class="alert alert-danger" role="alert" data-testid="unpaid-followup-unreadable">
+                <p>{{ 'The follow-up is stopped: the stored setting cannot be applied.'|trans }}</p>
+                {% if errors is empty %}
+                    <ul>
+                        {% for reason in overview.errors %}
+                            <li>{{ reason }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+                <p class="mb-1">{{ 'Stored value:'|trans }}</p>
+                <code class="text-break">{{ stored }}</code>
+            </div>
+        {% endif %}
+
+        {% if errors is not empty %}
+            <div class="alert alert-danger" role="alert" data-testid="unpaid-followup-errors">
+                <p>{{ 'Nothing has been saved.'|trans }}</p>
+                <ul class="mb-0">
+                    {% for index, error in errors %}
+                        <li id="unpaid-followup-error-{{ index }}">{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        {{ form_start(form, {
+            action: path('admin.unpaid-followup-settings.save'),
+            method: 'post',
+            attr: { 'data-testid': 'unpaid-followup-form', 'novalidate': 'novalidate' },
+        }) }}
+            {% set next_index = 0 %}
+            {% set spare %}{{ _self.step(form.reminders.vars.prototype, '__number__', texts.remove) }}{% endset %}
+            <div class="card mb-4">
+                <div class="card-header">{{ 'Remind the customer by e-mail'|trans }}</div>
+                <div class="card-body">
+                    <p class="text-muted">{{ 'The customer receives a link to resume the payment.'|trans }}</p>
+                    <div data-bo-unpaid-followup-target="list">
+                        {% for index, reminder in form.reminders %}
+                            {% set next_index = max(next_index, index + 1) %}
+                            {{ _self.step(reminder, loop.index, texts.remove) }}
+                        {% endfor %}
+                    </div>
+                    <noscript>
+                        <p class="text-muted">{{ 'To remove a reminder, clear its e-mail and its delay.'|trans }}</p>
+                        {{ spare|replace({'__name__': next_index, '__number__': form.reminders|length + 1})|raw }}
+                    </noscript>
+                    <template data-bo-unpaid-followup-target="prototype">{{ spare }}</template>
+                    <button type="button" class="btn btn-outline-primary" hidden data-testid="unpaid-followup-add" data-bo-unpaid-followup-target="add" data-action="bo-unpaid-followup#add">
+                        <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>{{ 'Add a reminder'|trans }}
+                    </button>
+                </div>
+            </div>
+            {% do form.reminders.setRendered %}
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="form-check">
+                        {{ form_widget(form.cancel_enabled, { attr: { 'data-bo-unpaid-followup-target': 'cancelEnabled', 'aria-describedby': 'unpaid-followup-cancel-help' } }) }}
+                        {{ form_label(form.cancel_enabled) }}
+                    </div>
+                    <p class="text-muted small" id="unpaid-followup-cancel-help">{{ form.cancel_enabled.vars.help }}</p>
+                    <div class="row g-2 align-items-end" role="group" aria-label="{{ form.cancel_enabled.vars.label }}">
+                        <div class="col-4 col-lg-2"><label class="form-label" for="{{ form.cancel_delay.vars.id }}">{{ form.cancel_delay.vars.label }}</label>{{ form_widget(form.cancel_delay, { attr: form.cancel_delay.vars.attr|merge({ 'data-bo-unpaid-followup-target': 'cancelDelay' }) }) }}</div>
+                        <div class="col-4 col-lg-2"><label class="form-label" for="{{ form.cancel_unit.vars.id }}">{{ form.cancel_unit.vars.label }}</label>{{ form_widget(form.cancel_unit, { attr: form.cancel_unit.vars.attr|merge({ 'data-bo-unpaid-followup-target': 'cancelUnit' }) }) }}</div>
+                        <div class="col-4 col-lg-2 pb-2">{{ 'after the order'|trans }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    {{ form_row(form.excluded_modules) }}
+                </div>
+            </div>
+
+            {% if overview.next_run is not null %}
+                {% set parts = [] %}
+                {% if overview.next_run.reminded > 0 %}
+                    {% set parts = parts|merge([(overview.next_run.reminded == 1 ? '%count% customer reminded'|trans : '%count% customers reminded'|trans)|replace({'%count%': overview.next_run.reminded})]) %}
+                {% endif %}
+                {% if overview.next_run.cancelled > 0 %}
+                    {% set parts = parts|merge([(overview.next_run.cancelled == 1 ? '%count% order cancelled'|trans : '%count% orders cancelled'|trans)|replace({'%count%': overview.next_run.cancelled})]) %}
+                {% endif %}
+                <div class="alert alert-info" data-testid="unpaid-followup-next-run">
+                    {% if parts is empty %}
+                        {{ 'At the next run: no order is concerned.'|trans }}
+                    {% else %}
+                        {{ 'At the next run: %actions%.'|trans({'%actions%': parts|join(' ' ~ 'and'|trans ~ ' ')}) }}
+                    {% endif %}
+                </div>
+            {% endif %}
+            <div class="alert alert-warning" data-testid="unpaid-followup-old-orders">
+                <p class="mb-1">{{ 'Orders already unpaid count too: at the next run, each one gets the last step it has gone past, cancellation included.'|trans }}</p>
+                <p class="mb-0">{{ 'Nothing is sent or cancelled unless the scheduled task order:unpaid-followup runs on your server.'|trans }}</p>
+            </div>
+
+            <button type="submit" class="btn btn-primary" data-testid="unpaid-followup-save">{{ 'Save'|trans }}</button>
+        {{ form_end(form) }}
+    </div>
+{% endblock %}

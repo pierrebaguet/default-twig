@@ -17,8 +17,10 @@ namespace BackOfficeDefaultTwigBundle\Tests\Service\Customer;
 use BackOfficeDefaultTwigBundle\DTO\Customer\CustomerCart;
 use BackOfficeDefaultTwigBundle\Repository\CustomerCartRepository;
 use BackOfficeDefaultTwigBundle\Service\Customer\CustomerCartsProvider;
+use BackOfficeDefaultTwigBundle\Service\Order\OrderAccess;
 use BackOfficeDefaultTwigBundle\Tests\Support\QueryCounter;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Thelia\Domain\SaleUnit\Access\AdminSaleUnitScope;
 use Thelia\Model\Cart;
 use Thelia\Model\CartQuery;
 use Thelia\Model\ConfigQuery;
@@ -51,7 +53,7 @@ final class CustomerCartsProviderTest extends IntegrationTestCase
         $this->factory = $this->createFixtureFactory();
         $urls = $this->createStub(UrlGeneratorInterface::class);
         $urls->method('generate')->willReturnCallback(static fn (string $route, array $parameters): string => '/'.$route.'/'.($parameters['product_id'] ?? ''));
-        $this->provider = new CustomerCartsProvider(new CustomerCartRepository(), $urls);
+        $this->provider = new CustomerCartsProvider(new CustomerCartRepository(new OrderAccess(new AdminSaleUnitScope())), $urls);
         $this->now = new \DateTimeImmutable('now');
         $this->product = $this->factory->product(
             $this->factory->category(),

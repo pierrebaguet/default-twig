@@ -45,6 +45,13 @@ final class BackOfficeDomainTest extends TestCase
         self::assertSame('Société', $translator->trans('Company'));
     }
 
+    public function testTheFrontWordingWinsOnAStorefrontPageWhoseNameStartsWithAdmin(): void
+    {
+        $translator = $this->translatorFor('/administrative-fees.html');
+
+        self::assertSame('Société', $translator->trans('Company'));
+    }
+
     public function testAKeyOnlyTheFrontDefinesStillReadsOnAdminPages(): void
     {
         $translator = $this->translatorFor('/admin/customers');

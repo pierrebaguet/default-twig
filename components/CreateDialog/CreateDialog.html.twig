@@ -22,6 +22,9 @@
     Extra body content can be added through the fields block:
         {% component 'BoCreateDialog' with { ... } %}{% block fields %}…{% endblock %}{% endcomponent %}
 #}
+{% if bo_refused_input(formAction) is not null %}
+    <div hidden data-controller="bo-auto-open-modal" data-bo-auto-open-modal-target-value="#{{ id }}"></div>
+{% endif %}
 <div class="modal fade" id="{{ id }}" tabindex="-1" aria-labelledby="{{ id }}-title" aria-hidden="true">
     <div class="modal-dialog{% if size %} {{ size }}{% endif %} modal-dialog-scrollable">
         <div class="modal-content">

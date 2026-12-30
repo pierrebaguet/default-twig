@@ -59,9 +59,7 @@ export default class extends Controller {
             shown += visible ? 1 : 0;
         });
 
-        if (this.hasShownCountTarget) {
-            this.shownCountTarget.textContent = String(shown);
-        }
+        this.#showCount(shown);
     }
 
     track(event) {
@@ -74,6 +72,7 @@ export default class extends Controller {
 
         if (invalid.length > 0) {
             event.preventDefault();
+            this.#reveal(invalid[0]);
             invalid[0].focus();
 
             return;
@@ -86,6 +85,22 @@ export default class extends Controller {
 
         this.changesTarget.value = JSON.stringify(changes);
         this.submitting = true;
+    }
+
+    // The search or the "missing only" filter may hide the row that blocks the save.
+    #reveal(field) {
+        const row = field.closest('tr');
+
+        if (row.hidden) {
+            row.hidden = false;
+            this.#showCount(this.rowTargets.filter((other) => !other.hidden).length);
+        }
+    }
+
+    #showCount(shown) {
+        if (this.hasShownCountTarget) {
+            this.shownCountTarget.textContent = String(shown);
+        }
     }
 
     #changedFields() {

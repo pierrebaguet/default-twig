@@ -1,6 +1,6 @@
 {#
   Shared customer picker: a search box that hides the non-matching options of a
-  multi-select, client-side. Used by the coupon conditions and by the audience of a
+  multi-select, and searches all the customers when given `search_url`. Used by the coupon conditions and by the audience of a
   reserved sale, so both screens list customers the same way.
 
   Parameters:
@@ -16,9 +16,14 @@
                  the filter hint has to say what is really searchable (default false)
     filter_hint - optional text of the search box, for a list that is not of customers
     help       - optional text under the select (default: the customer list bound)
+    search_url - optional address answering the search of all customers (admin.customers.picker)
 #}
 {% set filter_hint = filter_hint|default(with_email|default(false) ? 'Filter (name, ref, email)…'|trans : 'Filter (name, ref)…'|trans) %}
-<div data-controller="bo-multiselect-search">
+{% set search_url = search_url|default('') %}
+{% set default_help = search_url
+    ? 'The 50 latest customers and those already selected are listed. Type at least 3 characters to search all customers.'|trans
+    : 'Up to the 50 latest customers and already-selected customers are listed. Use the filter to narrow the list.'|trans %}
+<div data-controller="bo-multiselect-search"{% if search_url %} data-bo-multiselect-search-url-value="{{ search_url }}"{% endif %}>
     <input type="search"
            class="form-control mb-2"
            placeholder="{{ filter_hint }}"
@@ -38,5 +43,5 @@
             <option value="{{ choice.id }}" {{ choice.id in selected ? 'selected' : '' }}>{{ choice.label }}</option>
         {% endfor %}
     </select>
-    <span class="form-text small">{{ help|default('Up to the 50 latest customers and already-selected customers are listed. Use the filter to narrow the list.'|trans) }}</span>
+    <span class="form-text small">{{ help|default(default_help) }}</span>
 </div>

@@ -322,6 +322,21 @@ final readonly class CustomerFilters
     }
 
     /**
+     * The same filters without the ranges, the sort and the shortcut computed from the orders:
+     * for an administrator who may not see them, narrowing or ordering the list would tell them.
+     */
+    public function withoutOrderFigures(): self
+    {
+        $filters = $this->withoutFilter(self::KEY_TOTAL_SPENT)->withoutFilter(self::KEY_ORDER_COUNT);
+
+        if (\in_array($filters->sort, [self::KEY_TOTAL_SPENT, self::KEY_ORDER_COUNT], true)) {
+            $filters = $filters->cloneWith(['sort' => self::DEFAULT_SORT]);
+        }
+
+        return self::PERIOD_TOP_SPENDERS === $filters->period ? $filters->cloneWith(['period' => self::PERIOD_ALL]) : $filters;
+    }
+
+    /**
      * Applies the filters on the customer row. The ranges on the total spent and the order
      * count are figures computed from the orders, and the sales representatives come from the
      * portfolio tables: the repository applies them.

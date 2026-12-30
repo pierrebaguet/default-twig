@@ -21,6 +21,7 @@ use BackOfficeDefaultTwigBundle\Service\Admin\SaveConfirmation;
 use BackOfficeDefaultTwigBundle\Service\Bundle\BundleCore;
 use BackOfficeDefaultTwigBundle\Service\File\ProductVideoPresenter;
 use BackOfficeDefaultTwigBundle\Service\I18n\EditLocaleResolver;
+use BackOfficeDefaultTwigBundle\Service\Product\CombinationExchangeRate;
 use BackOfficeDefaultTwigBundle\Service\Product\CombinationIdentifierNotices;
 use BackOfficeDefaultTwigBundle\Service\Product\CombinationPositionMover;
 use BackOfficeDefaultTwigBundle\Service\Product\CombinationsTabContextBuilder;
@@ -46,6 +47,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Thelia\Domain\Catalog\Stock\OutOfStockPolicy;
 use Thelia\Action\Image as ImageAction;
 use Thelia\Core\Event\FeatureProduct\FeatureProductDeleteEvent;
 use Thelia\Core\Event\FeatureProduct\FeatureProductUpdateEvent;
@@ -114,8 +116,6 @@ final class ProductAdvancedController
     private const PSE_THUMBNAIL_WIDTH = 200;
     private const PSE_THUMBNAIL_HEIGHT = 200;
     private const ASSOCIATION_SEARCH_LIMIT = 20;
-    /** The value of OutOfStockPolicy::OrderFromSupplier, written as a number for a core that does not have it yet. */
-    private const ORDER_FROM_SUPPLIER_POLICY = 3;
 
     public function __construct(
         private readonly AdminFormAction $action,
@@ -141,6 +141,7 @@ final class ProductAdvancedController
         private readonly EditLocaleResolver $editLocale,
         private readonly LoggerInterface $logger,
         private readonly SaveConfirmation $saveConfirmation,
+        private readonly CombinationExchangeRate $exchangeRate = new CombinationExchangeRate(),
     ) {
     }
 
@@ -359,7 +360,9 @@ final class ProductAdvancedController
             return new JsonResponse(['error' => 'No tax rule or no default country'], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        $calculator = new \Thelia\Domain\Taxation\TaxEngine\Calculator();
+        // A tax of a fixed amount follows the currency the price is typed in, as in the shop.
+        $calculator = (new \Thelia\Domain\Taxation\TaxEngine\Calculator())
+            ->inCurrency(CurrencyQuery::create()->findPk((int) $request->query->get('currency_id', 0)));
         try {
             $product !== null
                 ? $calculator->loadTaxRule($taxRule, $country, $product)
@@ -395,7 +398,8 @@ final class ProductAdvancedController
 
         $untaxed = $price;
         if ($taxRule !== null && $country !== null) {
-            $calculator = new \Thelia\Domain\Taxation\TaxEngine\Calculator();
+            $calculator = (new \Thelia\Domain\Taxation\TaxEngine\Calculator())
+                ->inCurrency(CurrencyQuery::create()->findPk((int) $request->query->get('currency_id', 0)));
             try {
                 $calculator->loadTaxRuleWithoutProduct($taxRule, $country);
                 $untaxed = $calculator->getUntaxedPrice($price);
@@ -446,15 +450,16 @@ final class ProductAdvancedController
         $price = (float) $query->get('price', 0);
         // A tax whose amount is a feature of the product needs it; the rule is the one sent, not the stored one.
         $product = ProductQuery::create()->findPk((int) $query->get('product_id', 0));
+        $currency = CurrencyQuery::create()->findPk((int) $query->get('currency_id', 0));
         $referencePrice = $rule !== null && $price > 0
-            ? $this->referenceUnitPrices->compute($this->taxedPrice($price, (int) $query->get('tax_rule_id', 0), $product), $rule)
+            ? $this->referenceUnitPrices->compute($this->taxedPrice($price, (int) $query->get('tax_rule_id', 0), $product, $currency), $rule)
             : null;
 
         if ($referencePrice === null) {
             return new JsonResponse(['result' => null, 'formatted' => null, 'line' => null]);
         }
 
-        $currencyCode = CurrencyQuery::create()->findPk((int) $query->get('currency_id', 0))?->getCode();
+        $currencyCode = $currency?->getCode();
 
         return new JsonResponse([
             'result' => $referencePrice->price,
@@ -471,8 +476,9 @@ final class ProductAdvancedController
      *
      * @return list<array<string, mixed>>
      */
-    private function withReferenceLines(Product $product, array $rows, string $locale, ?string $currencyCode): array
+    private function withReferenceLines(Product $product, array $rows, string $locale, int $currencyId): array
     {
+        $currency = CurrencyQuery::create()->findPk($currencyId);
         $ids = array_map(static fn (array $row): int => (int) $row['id'], $rows);
         $saleElements = [];
         foreach ([] === $ids ? [] : ProductSaleElementsQuery::create()->filterById($ids, Criteria::IN)->find() as $saleElement) {
@@ -493,9 +499,9 @@ final class ProductAdvancedController
                 continue;
             }
 
-            $referencePrice = $this->referenceUnitPrices->compute($this->taxedPrice($price, (int) $product->getTaxRuleId(), $product), $rule);
+            $referencePrice = $this->referenceUnitPrices->compute($this->taxedPrice($price, (int) $product->getTaxRuleId(), $product, $currency), $rule);
             if (null !== $referencePrice) {
-                $rows[$index]['reference_line'] = $this->referencePriceLines->write($rule, $referencePrice, $locale, $currencyCode, $onSale);
+                $rows[$index]['reference_line'] = $this->referencePriceLines->write($rule, $referencePrice, $locale, $currency?->getCode(), $onSale);
             }
         }
 
@@ -506,7 +512,7 @@ final class ProductAdvancedController
      * The price as the shop shows it, taxed in the default country with the features of the
      * product, as the price with taxes of the grid; untaxed when the rule cannot be applied.
      */
-    private function taxedPrice(float $price, int $taxRuleId, ?Product $product): float
+    private function taxedPrice(float $price, int $taxRuleId, ?Product $product, ?\Thelia\Model\Currency $currency): float
     {
         $taxRule = \Thelia\Model\TaxRuleQuery::create()->findPk($taxRuleId);
         $country = \Thelia\Model\CountryQuery::create()->findOneByByDefault(1);
@@ -514,7 +520,7 @@ final class ProductAdvancedController
             return $price;
         }
 
-        $calculator = new \Thelia\Domain\Taxation\TaxEngine\Calculator();
+        $calculator = (new \Thelia\Domain\Taxation\TaxEngine\Calculator())->inCurrency($currency);
         try {
             $product !== null
                 ? $calculator->loadTaxRule($taxRule, $country, $product)
@@ -783,6 +789,80 @@ final class ProductAdvancedController
     }
 
     /**
+     * @deprecated since 2.0, post the fields of the grid to admin.product.combination.update
+     */
+    #[Route('/admin/product/default-price/update', name: 'admin.product.combination.defaut-price.update', methods: ['POST'])]
+    public function combinationDefaultPriceUpdate(Request $request, EventDispatcherInterface $events): Response
+    {
+        if ($denied = $this->denyGridWrite($request)) {
+            return $denied;
+        }
+
+        $form = $request->request;
+        $product = ProductQuery::create()->findPk((int) $form->get('product_id', 0));
+        if ($product === null) {
+            return new RedirectResponse($this->urls->generate('admin.products.default'));
+        }
+
+        $pseId = (int) $form->get('product_sale_element_id', 0);
+        if ($pseId <= 0) {
+            return new RedirectResponse($this->urls->generate(self::EDIT_ROUTE, ['product_id' => $product->getId(), 'current_tab' => 'pse']));
+        }
+
+        // The flat fields of the former form become the one line of the grid, then saved like it.
+        $posted = $form->all();
+        $line = [
+            '_token' => $posted['_token'],
+            'currency' => $posted['currency'] ?? $this->defaultCurrencyId(),
+            'tax_rule' => $posted['tax_rule'] ?? $product->getTaxRuleId(),
+            'use_exchange_rate' => $posted['use_exchange_rate'] ?? 0,
+            'default_pse' => $pseId,
+            'product_sale_element_id' => [$pseId],
+        ];
+        foreach (['reference', 'price', 'sale_price', 'weight', 'quantity', 'ean_code', 'mpn', 'manufacturer_brand_id', 'onsale', 'isnew', 'out_of_stock_policy', 'preorder_limit', 'restock_date', 'low_stock_threshold', 'min_quantity', 'quantity_step', 'quantity_decimals', 'unit_quantity', 'reference_unit_quantity', 'unit_code'] as $field) {
+            if (\array_key_exists($field, $posted)) {
+                $line[$field] = [$pseId => $posted[$field]];
+            }
+        }
+
+        return $this->saveGrid($request->duplicate(request: $line), $events, $product);
+    }
+
+    /**
+     * @deprecated since 2.0, the bulk edit of the grid fills the quantities of the ticked combinations
+     */
+    #[Route('/admin/product/combinations/quantity-rules/add-to-all', name: 'admin.product.combination.quantity-rules.add-to-all', methods: ['POST'])]
+    public function applyQuantityRulesToAll(Request $request, EventDispatcherInterface $events): Response
+    {
+        if ($denied = $this->denyGridWrite($request)) {
+            return $denied;
+        }
+
+        $form = $request->request;
+        $product = ProductQuery::create()->findPk((int) $form->get('product_id', 0));
+        if ($product === null) {
+            return new RedirectResponse($this->urls->generate('admin.products.default'));
+        }
+
+        $sourceId = (int) $form->get('quantity_rules_source', 0);
+        $source = ProductSaleElementsQuery::create()->filterByProductId((int) $product->getId())->filterById($sourceId)->findOne();
+        if ($source === null) {
+            return new RedirectResponse($this->urls->generate(self::EDIT_ROUTE, ['product_id' => $product->getId(), 'current_tab' => 'pse']));
+        }
+
+        try {
+            $rule = $this->quantityRules->fromGrid($form, $sourceId) ?? QuantityRule::fromProductSaleElements($source);
+        } catch (InvalidQuantityRuleException|UnreadableQuantityException|UnknownUnitCodeException $refusal) {
+            // Nothing is saved: the rules to spread are the very ones refused.
+            $this->identifierNotices->refusedRow((string) $source->getRef(), $refusal);
+
+            return new RedirectResponse($this->urls->generate(self::EDIT_ROUTE, ['product_id' => $product->getId(), 'current_tab' => 'pse']));
+        }
+
+        return $this->saveGrid($request, $events, $product, $rule);
+    }
+
+    /**
      * The grid writes what holds for every sale unit, with the right to update products,
      * and only with the token of the page, read from the body.
      */
@@ -814,7 +894,7 @@ final class ProductAdvancedController
         return $ids;
     }
 
-    private function saveGrid(Request $request, EventDispatcherInterface $events, Product $product): Response
+    private function saveGrid(Request $request, EventDispatcherInterface $events, Product $product, ?QuantityRule $ruleForEveryRow = null): Response
     {
         $form = $request->request;
         $productId = (int) $product->getId();
@@ -869,6 +949,11 @@ final class ProductAdvancedController
         $purchasePrices = $this->access->canUpdate(MarginScreens::RESOURCE) ? $form->all('purchase_price') : [];
         $combinationIds = $this->combinationIdsOf($product);
         $saved = [];
+        // The box is ticked when the page was drawn with every combination following the rate. Left as
+        // it was, each combination keeps its own setting: a price typed there detaches that one only.
+        $rateCurrency = $currency === $this->defaultCurrencyId() ? null : CurrencyQuery::create()->findPk($currency);
+        $rateBoxUntouched = null !== $rateCurrency
+            && (bool) $useExchangeRate === $this->exchangeRate->allFollow(array_keys($combinationIds), $currency);
 
         $unpriced = [];
         $invalidStockSettings = [];
@@ -909,7 +994,7 @@ final class ProductAdvancedController
 
             // Rules the core cannot accept cost their own row only, like a refused code.
             try {
-                $quantityRule = $this->quantityRules->fromGrid($form, $pseId);
+                $quantityRule = $ruleForEveryRow ?? $this->quantityRules->fromGrid($form, $pseId);
             } catch (InvalidQuantityRuleException|UnreadableQuantityException|UnknownUnitCodeException $refusal) {
                 $this->identifierNotices->refusedRow($this->referenceOf($reference, $pseId), $refusal);
                 continue;
@@ -934,7 +1019,9 @@ final class ProductAdvancedController
                 ->setManufacturerBrandId($manufacturerBrand !== null ? (int) $manufacturerBrand : null)
                 ->setQuantityRule($quantityRule)
                 ->setTaxRuleId($taxRule)
-                ->setFromDefaultCurrency($useExchangeRate);
+                ->setFromDefaultCurrency($rateBoxUntouched
+                    ? (int) $this->exchangeRate->kept(ProductSaleElementsQuery::create()->findPk($pseId), $rateCurrency, $prices[$pseId] ?? null, $salePrices[$pseId] ?? null)
+                    : $useExchangeRate);
             $stockSettings->applyTo($event);
 
             // A refused code costs its own row only: the other combinations of the grid
@@ -996,9 +1083,9 @@ final class ProductAdvancedController
 
         $currencyId = (int) ($request->attributes->get('currency_id') ?? $request->query->get('currency_id', 0));
         $context = $this->combinationsTabContextBuilder->build($product, $currencyId > 0 ? $currencyId : null, $request->getLocale());
-        $context['pse_rows'] = $this->withReferenceLines($product, $context['pse_rows'], $request->getLocale(), $context['currency']['code']);
+        $context['pse_rows'] = $this->withReferenceLines($product, $context['pse_rows'], $request->getLocale(), $context['currency']['id']);
         if (null !== $context['default_pse']) {
-            $context['default_pse'] = $this->withReferenceLines($product, [$context['default_pse']], $request->getLocale(), $context['currency']['code'])[0];
+            $context['default_pse'] = $this->withReferenceLines($product, [$context['default_pse']], $request->getLocale(), $context['currency']['id'])[0];
         }
 
         // The tab is a sub-request: the sale unit picked on the product sheet is in the
@@ -1565,13 +1652,13 @@ final class ProductAdvancedController
      */
     private static function mayBeOrderedFromSupplier(mixed $askedPolicy, int $pseId): bool
     {
-        if (!\is_scalar($askedPolicy) || self::ORDER_FROM_SUPPLIER_POLICY !== (int) $askedPolicy) {
+        if (!\is_scalar($askedPolicy) || OutOfStockPolicy::OrderFromSupplier->value !== (int) $askedPolicy) {
             return true;
         }
 
         $stored = ProductSaleElementsQuery::create()->filterById($pseId)->select('OutOfStockPolicy')->findOne();
 
-        return self::ORDER_FROM_SUPPLIER_POLICY === (int) $stored
+        return OutOfStockPolicy::OrderFromSupplier->value === (int) $stored
             || null !== (new OrderingSupplierResolver())->forSaleElement($pseId);
     }
 

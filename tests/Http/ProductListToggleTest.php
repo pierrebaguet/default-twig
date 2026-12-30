@@ -82,7 +82,7 @@ final class ProductListToggleTest extends WebIntegrationTestCase
         $toggle = $crawler->filter('a.bo-toggle[href*="/admin/products/toggle-online"]')->first();
         self::assertCount(1, $toggle, 'The second page of the list renders an online toggle.');
         self::assertNull($toggle->attr('aria-pressed'), 'aria-pressed is not allowed on a link.');
-        self::assertMatchesRegularExpression('/ : (Yes|No)$/', (string) $toggle->attr('aria-label'), 'The name of the toggle says its state.');
+        self::assertMatchesRegularExpression('/: (Yes|No)$/', (string) $toggle->attr('aria-label'), 'The name of the toggle says its state.');
         $href = (string) $toggle->attr('href');
         parse_str((string) parse_url($href, \PHP_URL_QUERY), $toggleQuery);
         $productId = (int) ($toggleQuery['product_id'] ?? 0);

@@ -20,6 +20,7 @@ use BackOfficeDefaultTwigBundle\Service\Purchasing\SupplierWriteGate;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Thelia\Core\HttpFoundation\RequestPath;
 use Thelia\Core\Security\AccessManager;
 
 /**
@@ -31,8 +32,6 @@ use Thelia\Core\Security\AccessManager;
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 0)]
 final readonly class SupplierFilterGuardListener
 {
-    private const ADMIN_PATH_PREFIX = '/admin';
-
     public function __construct(private AdminAccessChecker $access)
     {
     }
@@ -41,7 +40,7 @@ final readonly class SupplierFilterGuardListener
     {
         $request = $event->getRequest();
 
-        if (!$request->query->has(ProductFilters::KEY_SUPPLIER) || !str_starts_with($request->getPathInfo(), self::ADMIN_PATH_PREFIX)) {
+        if (!$request->query->has(ProductFilters::KEY_SUPPLIER) || !RequestPath::isBackOffice($request)) {
             return;
         }
 

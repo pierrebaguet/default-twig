@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Service\Sale;
 
+use BackOfficeDefaultTwigBundle\Service\Sales\PortfolioAudience;
 use BackOfficeDefaultTwigBundle\Repository\SaleRepository;
 use BackOfficeDefaultTwigBundle\Service\CustomerGroup\PostedCustomerGroupIds;
 use Symfony\Component\HttpFoundation\Request;
@@ -28,6 +29,7 @@ final readonly class SaleEventFactory
         private SaleRepository $sales,
         private SaleCustomerIdsReader $customerIds,
         private PostedCustomerGroupIds $postedGroupIds,
+        private ?PortfolioAudience $portfolioAudience = null,
     ) {
     }
 
@@ -105,13 +107,24 @@ final readonly class SaleEventFactory
             ->setAudienceMode($audienceMode)
             ->setHideProducts((bool) ($formData['hide_products'] ?? false))
             ->setCustomerIds(
-                $audienceMode === Sale::AUDIENCE_MODE_CUSTOMERS ? $this->customerIds->fromRequest($request) : [],
+                $audienceMode === Sale::AUDIENCE_MODE_CUSTOMERS ? $this->targetedCustomerIds($request, $saleId) : [],
             )
             ->setCustomerGroupIds(
                 $audienceMode === Sale::AUDIENCE_MODE_CUSTOMER_GROUPS
                     ? $this->postedGroupIds->fromRequest($request, SaleCustomerIdsReader::GROUP_FIELD)
                     : [],
             );
+    }
+
+    /**
+     * @return list<int>
+     */
+    private function targetedCustomerIds(Request $request, int $saleId): array
+    {
+        $posted = $this->customerIds->fromRequest($request);
+        $sale = $this->sales->findById($saleId);
+
+        return $this->portfolioAudience?->written($posted, null === $sale ? [] : $this->storedCustomerIds($sale)) ?? $posted;
     }
 
     /**

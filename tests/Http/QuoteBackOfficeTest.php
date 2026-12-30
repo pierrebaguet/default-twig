@@ -42,6 +42,7 @@ use Thelia\Model\OrderStatus;
 use Thelia\Model\OrderStatusQuery;
 use Thelia\Model\Product;
 use Thelia\Model\Quote;
+use Thelia\Model\QuoteItem;
 use Thelia\Model\QuoteItemQuery;
 use Thelia\Model\QuoteQuery;
 use Thelia\Model\QuoteRevision;
@@ -209,6 +210,43 @@ final class QuoteBackOfficeTest extends WebIntegrationTestCase
         self::assertStringContainsString($this->money((float) $totals->totalTaxed), $crawler->filter('[data-testid="quote-total-taxed"]')->text(), 'The totals are the ones of the quote facade.');
         self::assertStringNotContainsString($this->money(1300.0), $crawler->filter('[data-testid="quote-totals"]')->text(), 'Not the figure frozen on the revision, which the lines no longer add up to.');
         self::assertStringContainsString($this->money(1260.0), $crawler->filter('[data-testid="quote-total-items"]')->text(), '12 at 90 and 4 at 45.');
+    }
+
+    public function testALineNegotiatedBelowTheCentAddsUpToTheTotalOfTheQuoteInBothRoundings(): void
+    {
+        $quote = $this->aQuote($this->customer('Cent', 'Buyer'), ['state' => 'quoted']);
+        $revision = $this->aRevisionOf($quote, 1);
+        $line = $this->aLine($revision, 'Product A', 100.0, '189', '80.125');
+
+        foreach ([ConfigQuery::ROUNDING_MODE_SUM_OF_ROUNDINGS => 8013.0, ConfigQuery::ROUNDING_MODE_ROUNDING_OF_SUMS => 8012.5] as $mode => $total) {
+            ConfigQuery::write('order_rounding_mode', (string) $mode, false);
+            ConfigQuery::resetCache();
+
+            $crawler = $this->client->request('GET', self::LIST_URL.'/'.$quote->getId());
+            $row = $crawler->filter('[data-testid="quote-line-'.$line->getId().'"]');
+            self::assertStringContainsString($this->money($total), $crawler->filter('[data-testid="quote-total-items"]')->text());
+            self::assertStringContainsString($this->money($total), $row->filter('[data-testid="quote-line-total"]')->text());
+            self::assertStringContainsString($this->money(80.13), $row->filter('[data-testid="quote-line-price"]')->text());
+        }
+    }
+
+    public function testAQuantityIsWrittenInTheLanguageOfTheAdministratorWithTheUnitOfTheArticle(): void
+    {
+        $product = $this->product('Sold by weight');
+        $byWeight = $product->getDefaultSaleElements();
+        $byWeight->setQuantityDecimals(2)->setUnitCode('kg')->save($this->getPropelConnection());
+        $quote = $this->aQuote($this->customer('Weight', 'Buyer'), ['state' => 'countered']);
+        $revision = $this->aRevisionOf($quote, 1);
+        $line = $this->aLine($revision, 'Sold by weight', 1.25, '9.90', '8.12', (int) $byWeight->getId());
+        $this->aCounterOffer($line, 2.5, null);
+        $piece = $this->aLine($revision, 'Gone', 1200.0, '1', '1', null, 2);
+
+        $text = fn (string $lang, QuoteItem $of, string $cell): string => trim((string) preg_replace('/\s+/u', ' ', $this->client->request('GET', self::LIST_URL.'/'.$quote->getId().'?lang='.$lang)->filter('[data-testid="quote-line-'.$of->getId().'"] [data-testid="quote-line-'.$cell.'"]')->text()));
+
+        self::assertSame('1,25 kg', $text('fr_FR', $line, 'quantity'));
+        self::assertStringContainsString('2,50 kg', $text('fr_FR', $line, 'request'));
+        self::assertSame('1 200', $text('fr_FR', $piece, 'quantity'));
+        self::assertSame('1.25 kg', $text('en_US', $line, 'quantity'));
     }
 
     public function testTheTextsTheBuyerAndTheShopWroteAreEscaped(): void
@@ -528,7 +566,7 @@ final class QuoteBackOfficeTest extends WebIntegrationTestCase
         $quote = $this->aQuote($this->customer('Extend', 'Refused'), ['state' => 'quoted', 'validUntil' => $this->inDays(3)]);
         $token = $this->sessionToken();
 
-        foreach (['2020-01-01' => 'already past', 'next week' => 'not a valid date', '' => 'not a valid date'] as $day => $message) {
+        foreach (['2020-01-01' => 'already past', 'next week' => 'not a valid date', '2031-02-31' => 'not a valid date', '' => 'not a valid date'] as $day => $message) {
             $this->client->request('POST', self::LIST_URL.'/'.$quote->getId().'/extend', ['_token' => $token, 'valid_until' => (string) $day]);
 
             self::assertSame(302, $this->client->getResponse()->getStatusCode(), $day);

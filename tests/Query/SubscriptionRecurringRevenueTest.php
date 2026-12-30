@@ -93,6 +93,21 @@ final class SubscriptionRecurringRevenueTest extends IntegrationTestCase
         self::assertEqualsWithDelta($before + $expected, $this->subscriptions->monthlyRecurringRevenue(), 0.011);
     }
 
+    /**
+     * The rate is a FLOAT: divided as stored, 35.1 at 0.0000351 is worth 1 000 000.03.
+     */
+    public function testASubscriptionInAWeakCurrencyIsBroughtBackAtItsWholeRate(): void
+    {
+        $before = $this->subscriptions->monthlyRecurringRevenue();
+        [$product, $plan] = $this->aProductWithAPlan();
+        $customer = $this->factory->customer($this->factory->customerTitle());
+        $weak = $this->factory->currency(['code' => 'XTS', 'rate' => 0.0000351]);
+
+        $this->aSubscriptionRow($customer, $product, $plan, ['CurrencyId' => $weak->getId(), 'UnitPrice' => '35.100000']);
+
+        self::assertEqualsWithDelta($before + 1000000.0, $this->subscriptions->monthlyRecurringRevenue(), 0.011);
+    }
+
     public function testTheStatesThatBringNothingAreLeftOut(): void
     {
         $before = $this->subscriptions->monthlyRecurringRevenue();

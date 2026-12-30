@@ -23,6 +23,7 @@ export default class extends Controller {
         priceSelector: String,
         salePriceSelector: String,
         onsaleSelector: String,
+        marginLabel: String,
         markupLabel: String,
         coefficientLabel: String,
         markupRateError: String,
@@ -133,7 +134,8 @@ export default class extends Controller {
 
         const margin = price - cost;
         const locale = document.documentElement.lang || undefined;
-        const parts = [new Intl.NumberFormat(locale, { style: 'currency', currency: this.currencyValue }).format(Number(margin) / 1e6)];
+        const amount = new Intl.NumberFormat(locale, { style: 'currency', currency: this.currencyValue }).format(Number(margin) / 1e6);
+        const parts = [`${this.marginLabelValue} ${amount}`.trim()];
         const decimal = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
         if (price !== 0n) {

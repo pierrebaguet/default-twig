@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Controller\Configuration;
 
+use BackOfficeDefaultTwigBundle\Service\Configuration\MailDeliveryState;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFailureMessage;
 use BackOfficeDefaultTwigBundle\Service\Admin\CurrentAdministrator;
@@ -66,6 +67,7 @@ final class MessagePreviewController
         private readonly LoggerInterface $logger,
         #[Autowire(service: 'limiter.admin_test_mail')]
         private readonly RateLimiterFactoryInterface $testMailLimiter,
+        private readonly MailDeliveryState $delivery,
     ) {
     }
 
@@ -116,6 +118,10 @@ final class MessagePreviewController
 
         try {
             $this->mailer->sendTestMessage($message->getName(), $recipient, $parameters, $this->resolveLocale($request));
+
+            if ($this->delivery->isSwitchedOff()) {
+                return $this->plain($this->translator->trans('No mail left the shop: sending is switched off (MAILER_DSN=null://null in its environment).'), Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
 
             return $this->plain($this->translator->trans('The message has been successfully sent to %recipient.', ['%recipient' => $recipient]));
         } catch (StoreEmailMissingException) {

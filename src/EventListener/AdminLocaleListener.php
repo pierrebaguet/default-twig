@@ -16,6 +16,7 @@ namespace BackOfficeDefaultTwigBundle\EventListener;
 
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Thelia\Core\HttpFoundation\RequestPath;
 use Thelia\Core\HttpFoundation\Session\Session as TheliaSession;
 use Thelia\Model\Lang;
 use Thelia\Model\LangQuery;
@@ -30,9 +31,8 @@ final readonly class AdminLocaleListener
         }
 
         $request = $event->getRequest();
-        $path = $request->getPathInfo();
 
-        if (!str_starts_with($path, '/admin') || str_starts_with($path, '/admin/login')) {
+        if (!RequestPath::isBackOffice($request) || str_starts_with(RequestPath::decoded($request), '/admin/login')) {
             return;
         }
 

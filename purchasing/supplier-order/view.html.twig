@@ -19,12 +19,13 @@
 {% block content %}
     {% import _self as ui %}
     {% set editable = can_update and is_open %}
-    {% set state_variants = { draft: 'secondary', sent: 'primary', partially_received: 'info', received: 'success', closed: 'dark', cancelled: 'secondary' } %}
+    {% set state_variants = { draft: 'secondary', sent: 'info', partially_received: 'warning', received: 'success', closed: 'dark', cancelled: 'secondary' } %}
 
     <div class="container-fluid" data-testid="supplier-order-page"
          data-controller="bo-supplier-order"
          data-bo-supplier-order-search-url-value="{{ path('admin.supplier_order.search', { id: order_id }) }}"
          data-bo-supplier-order-add-url-value="{{ path('admin.supplier_order.line.add', { id: order_id }) }}"
+         data-bo-supplier-order-sheet-url-value="{{ path('admin.supplier_order.view', { id: order_id }) }}"
          data-bo-supplier-order-token-value="{{ assignToken() }}"
          data-bo-supplier-order-currency-value="{{ currency_code }}"
          data-bo-supplier-order-locale-value="{{ locale }}"
@@ -51,7 +52,9 @@
                 </div>
             </div>
             <div class="d-flex flex-wrap gap-2" data-testid="supplier-order-actions">
-                <a class="btn btn-outline-secondary" href="{{ path('admin.supplier_order.pdf', { id: order_id }) }}" target="_blank" rel="noopener" data-testid="supplier-order-pdf"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> {{ 'Purchase order (PDF)'|trans }}</a>
+                {% if show_prices %}
+                    <a class="btn btn-outline-secondary" href="{{ path('admin.supplier_order.pdf', { id: order_id }) }}" target="_blank" rel="noopener" data-testid="supplier-order-pdf"><i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> {{ 'Purchase order (PDF)'|trans }}</a>
+                {% endif %}
                 {% if can_update and (is_draft or resend_needed) %}
                     <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#supplier-order-send-modal" data-testid="supplier-order-send-button"><i class="bi bi-send" aria-hidden="true"></i> {{ is_draft ? 'Send'|trans : 'Resend'|trans }}</button>
                     <form method="post" action="{{ path('admin.supplier_order.mark-sent', { id: order_id }) }}" class="d-inline">
@@ -85,10 +88,13 @@
             <div class="alert alert-warning" role="alert" data-testid="supplier-order-alert">{{ 'The supplier of this order is inactive.'|trans }}</div>
         {% elseif alert == 'source_order_cancelled' %}
             <div class="alert alert-warning" role="alert" data-testid="supplier-order-alert">{{ 'The customer order of this supplier order was cancelled after it was sent: tell the supplier, then cancel or close this order.'|trans }}</div>
+        {% elseif alert == 'source_order_reduced' %}
+            <div class="alert alert-warning" role="alert" data-testid="supplier-order-alert">{{ 'The customer order of this supplier order was lowered after it was sent: tell the supplier.'|trans }}</div>
         {% endif %}
 
         <div class="card mb-3" data-testid="supplier-order-header">
             <div class="card-body">
+                {% set input = bo_refused_input(path('admin.supplier_order.settings', { id: order_id })) %}
                 <form method="post" action="{{ path('admin.supplier_order.settings', { id: order_id }) }}" class="row g-3 align-items-end">
                     {{ ui.token() }}
                     <div class="col-md-3">
@@ -97,16 +103,16 @@
                     </div>
                     <div class="col-md-3">
                         <label class="form-label" for="supplier-order-expected-on">{{ 'Expected on'|trans }}</label>
-                        <input type="date" class="form-control" id="supplier-order-expected-on" name="expected_on" value="{{ expected_on }}" data-testid="supplier-order-expected-on"{% if not editable %} disabled{% endif %}>
+                        <input type="date" class="form-control" id="supplier-order-expected-on" name="expected_on" value="{{ input.expected_on ?? expected_on }}" data-testid="supplier-order-expected-on"{% if not editable %} disabled{% endif %}>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md">
                         <input type="hidden" name="updates_restock_date" value="0">
                         <div class="form-check">
-                            <input type="checkbox" class="form-check-input" id="supplier-order-updates-restock" name="updates_restock_date" value="1"{% if updates_restock_date %} checked{% endif %}{% if not can_update %} disabled{% endif %} data-testid="supplier-order-updates-restock">
+                            <input type="checkbox" class="form-check-input" id="supplier-order-updates-restock" name="updates_restock_date" value="1"{% if input.updates_restock_date is defined ? input.updates_restock_date == '1' : updates_restock_date %} checked{% endif %}{% if not can_update %} disabled{% endif %} data-testid="supplier-order-updates-restock">
                             <label class="form-check-label" for="supplier-order-updates-restock">{{ 'Update the restock date of the preorder articles'|trans }}</label>
                         </div>
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-md-auto">
                         {% if can_update %}<button type="submit" class="btn btn-outline-primary w-100" data-testid="supplier-order-settings-save">{{ 'Save'|trans }}</button>{% endif %}
                     </div>
                 </form>
@@ -179,16 +185,16 @@
                                             <form method="post" id="so-line-form-{{ line.id }}" action="{{ path('admin.supplier_order.line.save', { id: order_id, lineId: line.id }) }}" data-bo-supplier-order-target="lineForm">{{ ui.token() }}</form>
                                             <input type="number" form="so-line-form-{{ line.id }}" name="quantity" min="0" step="any" class="form-control form-control-sm text-end ms-auto" style="max-width: 7rem;" value="{{ line.quantity_label }}" data-so-qty data-action="input->bo-supplier-order#recompute change->bo-supplier-order#saveLine" data-testid="line-quantity" aria-label="{{ 'Quantity'|trans }}">
                                         {% else %}
-                                            <span data-so-qty-text data-testid="line-quantity-text">{{ line.quantity_label }}</span>
+                                            <span data-so-qty-text data-testid="line-quantity-text">{{ line.quantity|format_number({max_fraction_digit: 6}) }}</span>
                                         {% endif %}
                                         {% if line.confirmed_quantity is not null and line.gap %}
-                                            <div><span class="badge text-bg-warning" data-testid="line-gap">{{ 'Confirmed: %quantity%'|trans({ '%quantity%': line.confirmed_quantity_label }) }}</span></div>
+                                            <div><span class="badge text-bg-warning" data-testid="line-gap">{{ 'Confirmed: %quantity%'|trans({ '%quantity%': line.confirmed_quantity|format_number({max_fraction_digit: 6}) }) }}</span></div>
                                         {% endif %}
                                     </td>
                                     {% if show_prices %}
                                         <td class="text-end">
                                             {% if editable and can_edit_prices %}
-                                                <input type="text" inputmode="decimal" form="so-line-form-{{ line.id }}" name="unit_price" class="form-control form-control-sm text-end ms-auto" style="max-width: 8rem;" value="{{ line.unit_price }}" data-so-price data-action="input->bo-supplier-order#recompute change->bo-supplier-order#saveLine" data-testid="line-price" aria-label="{{ 'Unit price excl. tax'|trans }}">
+                                                <input type="text" inputmode="decimal" form="so-line-form-{{ line.id }}" name="unit_price" class="form-control form-control-sm text-end ms-auto" style="max-width: 8rem;" value="{{ line.unit_price|decimal_field }}" data-so-price data-action="input->bo-supplier-order#recompute change->bo-supplier-order#saveLine" data-testid="line-price" aria-label="{{ 'Unit price excl. tax'|trans }}">
                                             {% else %}
                                                 <span dir="ltr" data-so-fixed-price="{{ line.unit_price }}">{{ line.unit_price_label }}</span>
                                             {% endif %}
@@ -203,10 +209,7 @@
                                     {% if editable %}
                                         <td class="text-end">
                                             {% if line.received == 0 %}
-                                                <form method="post" action="{{ path('admin.supplier_order.line.delete', { id: order_id, lineId: line.id }) }}" class="d-inline">
-                                                    {{ ui.token() }}
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="{{ 'Remove the line'|trans }}" data-testid="line-delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
-                                                </form>
+                                                <button type="button" class="btn btn-sm btn-outline-danger" aria-label="{{ 'Remove the line'|trans }}" data-bs-toggle="modal" data-bs-target="#supplier-order-line-delete-modal-{{ line.id }}" data-testid="line-delete"><i class="bi bi-trash" aria-hidden="true"></i></button>
                                             {% endif %}
                                         </td>
                                     {% endif %}
@@ -218,6 +221,20 @@
                     </table>
                 </div>
             </div>
+
+            {# In the region: adding an article draws the lines again, with their dialogs. #}
+            {% if editable %}
+                {% for line in lines|filter(line => line.received == 0) %}
+                    {{ component('BoConfirmDialog', {
+                        id: 'supplier-order-line-delete-modal-' ~ line.id,
+                        title: 'Remove the line',
+                        formAction: path('admin.supplier_order.line.delete', { id: order_id, lineId: line.id }),
+                        message: 'Do you really want to remove %name%?'|trans({'%name%': (line.ref ~ ' ' ~ line.title)|trim}),
+                        confirmLabel: 'Remove',
+                        testid: 'supplier-order-line-remove-' ~ line.id,
+                    }) }}
+                {% endfor %}
+            {% endif %}
 
             {% if show_prices %}
                 <div class="row justify-content-end mb-3" data-testid="supplier-order-totals">
@@ -250,17 +267,18 @@
                     </h2>
                     <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#supplier-order-confirmation" aria-expanded="false" aria-controls="supplier-order-confirmation" data-testid="supplier-order-confirmation-toggle">{{ 'Show'|trans }}</button>
                 </div>
-                <div class="collapse" id="supplier-order-confirmation" data-testid="supplier-order-confirmation">
+                {% set input = bo_refused_input(path('admin.supplier_order.confirm', { id: order_id })) %}
+                <div class="collapse{{ input is not null ? ' show' : '' }}" id="supplier-order-confirmation" data-testid="supplier-order-confirmation">
                     <form method="post" action="{{ path('admin.supplier_order.confirm', { id: order_id }) }}" class="card-body">
                         {{ ui.token() }}
                         <div class="row g-3 mb-3">
                             <div class="col-md-3">
                                 <label class="form-label" for="supplier-order-ack-date">{{ 'Date of the acknowledgement'|trans }}</label>
-                                <input type="date" class="form-control" id="supplier-order-ack-date" name="acknowledged_on" value="{{ acknowledged_on }}" data-testid="ack-date"{% if not awaits_goods or not can_update %} disabled{% endif %}>
+                                <input type="date" class="form-control" id="supplier-order-ack-date" name="acknowledged_on" value="{{ input.acknowledged_on ?? acknowledged_on }}" data-testid="ack-date"{% if not awaits_goods or not can_update %} disabled{% endif %}>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label" for="supplier-order-ack-ref">{{ 'Reference of the acknowledgement'|trans }}</label>
-                                <input type="text" class="form-control" id="supplier-order-ack-ref" name="acknowledgement_ref" maxlength="255" value="{{ acknowledgement_ref }}" data-testid="ack-ref"{% if not awaits_goods or not can_update %} disabled{% endif %}>
+                                <input type="text" class="form-control" id="supplier-order-ack-ref" name="acknowledgement_ref" maxlength="255" value="{{ input.acknowledgement_ref ?? acknowledgement_ref }}" data-testid="ack-ref"{% if not awaits_goods or not can_update %} disabled{% endif %}>
                             </div>
                         </div>
                         <div class="table-responsive">
@@ -278,10 +296,10 @@
                                     {% for line in lines %}
                                         <tr data-testid="confirm-line-{{ line.id }}">
                                             <td>{{ line.ref }}</td>
-                                            <td class="text-end">{{ line.quantity_label }}</td>
-                                            <td class="text-end"><input type="number" min="0" step="any" class="form-control form-control-sm text-end ms-auto" style="max-width: 7rem;" name="lines[{{ line.id }}][quantity]" value="{{ line.confirmed_quantity_label }}" data-testid="confirm-quantity"{% if not awaits_goods or not can_update %} disabled{% endif %}></td>
+                                            <td class="text-end">{{ line.quantity|format_number({max_fraction_digit: 6}) }}</td>
+                                            <td class="text-end"><input type="number" min="0" step="any" class="form-control form-control-sm text-end ms-auto" style="max-width: 7rem;" name="lines[{{ line.id }}][quantity]" value="{{ input.lines[line.id].quantity ?? line.confirmed_quantity_label }}" data-testid="confirm-quantity"{% if not awaits_goods or not can_update %} disabled{% endif %}></td>
                                             <td>{{ line.planned_on_label }}</td>
-                                            <td><input type="date" class="form-control form-control-sm" style="max-width: 11rem;" name="lines[{{ line.id }}][date]" value="{{ line.confirmed_on }}" data-testid="confirm-date"{% if not awaits_goods or not can_update %} disabled{% endif %}></td>
+                                            <td><input type="date" class="form-control form-control-sm" style="max-width: 11rem;" name="lines[{{ line.id }}][date]" value="{{ input.lines[line.id].date ?? line.confirmed_on }}" data-testid="confirm-date"{% if not awaits_goods or not can_update %} disabled{% endif %}></td>
                                         </tr>
                                     {% endfor %}
                                 </tbody>
@@ -296,6 +314,7 @@
         {% endif %}
 
         {% if awaits_goods and can_update %}
+            {% set input = bo_refused_input(path('admin.supplier_order.receive', { id: order_id })) %}
             <form method="post" action="{{ path('admin.supplier_order.receive', { id: order_id }) }}" class="card mb-3" data-testid="supplier-order-receive" data-controller="bo-submit-once" data-action="submit->bo-submit-once#lock pageshow@window->bo-submit-once#unlock">
                 {{ ui.token() }}
                 <div class="card-header"><h2 class="h6 mb-0">{{ 'Reception'|trans }}</h2></div>
@@ -322,14 +341,14 @@
                                     <tr data-testid="receive-line-{{ line.id }}">
                                         <td>{{ line.ref }}</td>
                                         <td>{{ line.title }}</td>
-                                        <td class="text-end">{{ line.confirmed_quantity_label ?: line.quantity_label }}</td>
-                                        <td class="text-end">{{ line.received_label }}</td>
-                                        <td class="text-end">{{ line.still_expected_label }}</td>
+                                        <td class="text-end">{{ (line.confirmed_quantity ?? line.quantity)|format_number({max_fraction_digit: 6}) }}</td>
+                                        <td class="text-end">{{ line.received|format_number({max_fraction_digit: 6}) }}</td>
+                                        <td class="text-end">{{ line.still_expected|format_number({max_fraction_digit: 6}) }}</td>
                                         <td class="text-end">
                                             {% if line.deleted %}
                                                 <span class="text-muted small" data-testid="receive-deleted">{{ 'Article deleted: close the order to give it up.'|trans }}</span>
                                             {% else %}
-                                                <input type="number" min="0" step="any" class="form-control form-control-sm text-end ms-auto" style="max-width: 7rem;" name="received[{{ line.id }}]" value="" data-so-received data-line-id="{{ line.id }}" data-expected="{{ line.still_expected }}" data-action="input->bo-supplier-order#checkSurplus" data-testid="receive-quantity" aria-label="{{ 'Received now'|trans }}">
+                                                <input type="number" min="0" step="any" class="form-control form-control-sm text-end ms-auto" style="max-width: 7rem;" name="received[{{ line.id }}]" value="{{ input.received[line.id] ?? '' }}" data-so-received data-line-id="{{ line.id }}" data-expected="{{ line.still_expected }}" data-action="input->bo-supplier-order#checkSurplus" data-testid="receive-quantity" aria-label="{{ 'Received now'|trans }}">
                                                 <input type="hidden" name="received_seen[{{ line.id }}]" value="{{ line.received }}" data-testid="receive-seen">
                                                 <div class="text-warning small d-none" data-so-surplus data-testid="receive-surplus"></div>
                                             {% endif %}
@@ -342,7 +361,7 @@
                     {% if can_update_purchase_price %}
                         <input type="hidden" name="update_purchase_price" value="0">
                         <div class="form-check mb-3">
-                            <input type="checkbox" class="form-check-input" id="supplier-order-update-price" name="update_purchase_price" value="1" checked aria-describedby="supplier-order-update-price-help" data-testid="receive-update-price">
+                            <input type="checkbox" class="form-check-input" id="supplier-order-update-price" name="update_purchase_price" value="1"{% if input is null or (input.update_purchase_price ?? '0') == '1' %} checked{% endif %} aria-describedby="supplier-order-update-price-help" data-testid="receive-update-price">
                             <label class="form-check-label" for="supplier-order-update-price">{{ 'Recalculate the average cost'|trans }}</label>
                             <div class="form-text" id="supplier-order-update-price-help" data-testid="receive-update-price-help">{{ 'The cost of each article becomes the average of its stock and of what arrives, weighted by the quantities.'|trans }}</div>
                         </div>
@@ -383,6 +402,10 @@
     </div>
 
     {% if can_update and (is_draft or resend_needed) %}
+        {% set input = bo_refused_input(path('admin.supplier_order.send', { id: order_id })) %}
+        {% if input is not null %}
+            <div hidden data-controller="bo-auto-open-modal" data-bo-auto-open-modal-target-value="#supplier-order-send-modal"></div>
+        {% endif %}
         <div class="modal fade" id="supplier-order-send-modal" tabindex="-1" aria-labelledby="supplier-order-send-title" aria-hidden="true" data-testid="supplier-order-send-modal">
             <div class="modal-dialog">
                 <form method="post" action="{{ path('admin.supplier_order.send', { id: order_id }) }}" class="modal-content" data-controller="bo-submit-once" data-action="submit->bo-submit-once#lock pageshow@window->bo-submit-once#unlock">
@@ -394,10 +417,10 @@
                     <div class="modal-body">
                         <p class="text-muted small">{{ 'The purchase order goes in PDF to the order e-mail address of the supplier.'|trans }}</p>
                         <label class="form-label" for="supplier-order-message">{{ 'Message'|trans }}</label>
-                        <textarea class="form-control mb-3" id="supplier-order-message" name="message" rows="5" placeholder="{{ 'Optional. The e-mail already carries the greeting and the sentence announcing the purchase order; add only what is specific to this order.'|trans }}" data-testid="supplier-order-message"></textarea>
+                        <textarea class="form-control mb-3" id="supplier-order-message" name="message" rows="5" placeholder="{{ 'Optional. The e-mail already carries the greeting and the sentence announcing the purchase order; add only what is specific to this order.'|trans }}" data-testid="supplier-order-message">{{ input.message ?? '' }}</textarea>
                         {% if store_email %}
                             <div class="form-check">
-                                <input type="checkbox" class="form-check-input" id="supplier-order-copy" name="copy_to_store" value="1" checked data-testid="supplier-order-copy">
+                                <input type="checkbox" class="form-check-input" id="supplier-order-copy" name="copy_to_store" value="1"{% if input is null or input.copy_to_store is defined %} checked{% endif %} data-testid="supplier-order-copy">
                                 <label class="form-check-label" for="supplier-order-copy">{{ 'Send a copy to the shop (%email%)'|trans({ '%email%': store_email }) }}</label>
                             </div>
                         {% endif %}
@@ -428,7 +451,7 @@
                                 {{ 'Part of it was sold since: the stock of these articles will go below what the reception brought in.'|trans }}
                                 <ul class="mb-0 mt-2">
                                     {% for warning in last_reception_warnings %}
-                                        <li>{{ warning.title }}: {{ 'in stock %stock%, received %received%'|trans({ '%stock%': warning.stock, '%received%': warning.received }) }}</li>
+                                        <li>{{ warning.title }}{{ ':'|trans }} {{ 'in stock %stock%, received %received%'|trans({ '%stock%': warning.stock|format_number({max_fraction_digit: 6}), '%received%': warning.received|format_number({max_fraction_digit: 6}) }) }}</li>
                                     {% endfor %}
                                 </ul>
                             </div>

@@ -135,25 +135,46 @@ final readonly class CustomerRepository
         if (\array_key_exists($filters->sort, self::COMPUTED_SORT_FIELDS)) {
             $alias = self::COMPUTED_SORT_FIELDS[$filters->sort];
             $expression = $filters->sort === 'total_spent'
-                ? self::totalSpentSqlExpression('customer.id', $revenueStatuses)
-                : self::orderCountSqlExpression('customer.id', $revenueStatuses);
+                ? $this->totalSpentSqlExpression('customer.id', $revenueStatuses)
+                : $this->orderCountSqlExpression('customer.id', $revenueStatuses);
             $rowsQuery->withColumn($expression, $alias);
             $rowsQuery->orderBy($alias, $direction);
+            $rowsQuery->orderBy('customer.id', $direction);
+            $selected = ['Id', $alias];
         } elseif ($filters->sort === self::GROUP_SORT) {
             // The column shows the title of the group: that is what it sorts on.
             $rowsQuery->withColumn(self::groupTitleSqlExpression($locale), 'group_title_sort');
             $rowsQuery->orderBy('group_title_sort', $direction);
             $rowsQuery->orderBy('customer.id', $direction);
+            $selected = ['Id', 'group_title_sort'];
         } else {
             $column = self::SORT_FIELDS[$filters->sort] ?? self::SORT_FIELDS[CustomerFilters::DEFAULT_SORT];
             $rowsQuery->orderBy('customer.'.$column, $direction);
+            $rowsQuery->orderBy('customer.id', $direction);
+            // A second column, so that select() gives rows here too, not a flat list of ids.
+            $selected = ['Id', 'CreatedAt'];
+        }
+
+        // The page is chosen on the ids alone, then read whole: sorting every customer with all
+        // their columns is what the last pages of a large shop paid for.
+        $ids = array_map(
+            static fn (array $row): int => (int) $row['Id'],
+            $rowsQuery
+                ->offset(($page - 1) * $perPage)
+                ->limit($perPage)
+                ->select($selected)
+                ->find()
+                ->getData(),
+        );
+
+        $pageQuery = CustomerQuery::create()->filterById($ids, Criteria::IN);
+        if ($ids !== []) {
+            // The order of the page, whatever it was sorted on.
+            $pageQuery->addAscendingOrderByColumn('FIELD('.CustomerTableMap::COL_ID.', '.implode(', ', $ids).')');
         }
 
         /** @var ObjectCollection<int, Customer> $rows */
-        $rows = $rowsQuery
-            ->offset(($page - 1) * $perPage)
-            ->limit($perPage)
-            ->find();
+        $rows = $pageQuery->find();
 
         return ['rows' => $rows, 'total' => $total, 'lastPage' => $lastPage];
     }
@@ -179,7 +200,7 @@ final readonly class CustomerRepository
                 SELECT customer_id, '.OrderFilters::totalAmountSqlExpression().' AS computed
                 FROM `order`
                 WHERE customer_id IN ('.$placeholders.')
-                  AND status_id IN ('.$this->orders->revenueStatusIdListSql().')
+                  AND status_id IN ('.$this->orders->revenueStatusIdListSql().')'.$this->orderAccess->sqlCondition().'
             ) AS sub
             GROUP BY customer_id';
 
@@ -391,7 +412,7 @@ final readonly class CustomerRepository
             FROM (
                 SELECT customer_id, '.OrderFilters::totalAmountSqlExpression().' AS computed
                 FROM `order`
-                WHERE status_id IN ('.$this->orders->revenueStatusIdListSql().')'.$this->portfolioCondition('customer_id').'
+                WHERE status_id IN ('.$this->orders->revenueStatusIdListSql().')'.$this->orderAccess->sqlCondition().'
             ) AS per_order
             GROUP BY customer_id
         ) AS sub';
@@ -411,7 +432,7 @@ final readonly class CustomerRepository
     {
         $sql = 'SELECT MAX(cnt) AS max_val FROM (
             SELECT COUNT(*) AS cnt FROM `order`
-            WHERE status_id IN ('.$this->orders->revenueStatusIdListSql().')'.$this->portfolioCondition('customer_id').'
+            WHERE status_id IN ('.$this->orders->revenueStatusIdListSql().')'.$this->orderAccess->sqlCondition().'
             GROUP BY customer_id
         ) AS sub';
 
@@ -468,7 +489,7 @@ final readonly class CustomerRepository
         $this->applySalesReps($query, $filters->salesRepIds);
 
         if ($filters->minTotalSpent !== null || $filters->maxTotalSpent !== null) {
-            $totalSpent = self::totalSpentSqlExpression(CustomerTableMap::COL_ID, $revenueStatuses);
+            $totalSpent = $this->totalSpentSqlExpression(CustomerTableMap::COL_ID, $revenueStatuses);
             if ($filters->minTotalSpent !== null) {
                 $query->where($totalSpent.' >= ?', $filters->minTotalSpent, \PDO::PARAM_STR);
             }
@@ -478,7 +499,7 @@ final readonly class CustomerRepository
         }
 
         if ($filters->minOrderCount !== null || $filters->maxOrderCount !== null) {
-            $orderCount = self::orderCountSqlExpression(CustomerTableMap::COL_ID, $revenueStatuses);
+            $orderCount = $this->orderCountSqlExpression(CustomerTableMap::COL_ID, $revenueStatuses);
             if ($filters->minOrderCount !== null) {
                 $query->where($orderCount.' >= ?', $filters->minOrderCount, \PDO::PARAM_INT);
             }
@@ -567,17 +588,17 @@ final readonly class CustomerRepository
 
     /**
      * The money a customer spent, as a SQL expression correlated on $customerIdColumn. Only
-     * the orders in a revenue status count, so that the list column, its sort, its range
-     * filter and the dashboard revenue add up the same orders.
+     * the orders in a revenue status that the administrator reaches count, so that the list
+     * column, its sort, its range filter and the dashboard revenue add up the same orders.
      *
      * A flat correlated sub-query on purpose: nesting a derived table around it shadows the
      * outer customer id, and MariaDB answers "Unknown column".
      */
-    private static function totalSpentSqlExpression(string $customerIdColumn, string $revenueStatuses): string
+    private function totalSpentSqlExpression(string $customerIdColumn, string $revenueStatuses): string
     {
         return '(SELECT COALESCE(SUM('.OrderFilters::totalAmountSqlExpression().'), 0) FROM `order`'
             .' WHERE `order`.customer_id = '.$customerIdColumn
-            .' AND `order`.status_id IN ('.$revenueStatuses.'))';
+            .' AND `order`.status_id IN ('.$revenueStatuses.')'.$this->orderAccess->sqlCondition().')';
     }
 
     /**
@@ -586,10 +607,10 @@ final readonly class CustomerRepository
      * adds up, so that the order count and the total spent of the list, and the figures of
      * the customer sheet, agree.
      */
-    private static function orderCountSqlExpression(string $customerIdColumn, string $revenueStatuses): string
+    private function orderCountSqlExpression(string $customerIdColumn, string $revenueStatuses): string
     {
         return '(SELECT COUNT(*) FROM `order` WHERE `order`.customer_id = '.$customerIdColumn
-            .' AND `order`.status_id IN ('.$revenueStatuses.'))';
+            .' AND `order`.status_id IN ('.$revenueStatuses.')'.$this->orderAccess->sqlCondition().')';
     }
 
     /**
@@ -668,6 +689,42 @@ final readonly class CustomerRepository
         /** @var ObjectCollection<int, Customer> $rows */
         $rows = $query
             ->orderByCreatedAt(Criteria::DESC)
+            ->limit($limit)
+            ->find();
+
+        return $rows;
+    }
+
+    /**
+     * The customers holding every word of the term in their name or reference, and in their
+     * e-mail address when it may be searched.
+     *
+     * @return ObjectCollection<int, Customer>
+     */
+    public function findForPicker(string $term, bool $searchEmail, int $limit): ObjectCollection
+    {
+        $columns = [CustomerTableMap::COL_FIRSTNAME, CustomerTableMap::COL_LASTNAME, CustomerTableMap::COL_REF];
+        if ($searchEmail) {
+            $columns[] = CustomerTableMap::COL_EMAIL;
+        }
+
+        $query = CustomerQuery::create();
+        $this->portfolio->restrict($query, CustomerTableMap::COL_ID);
+
+        foreach (preg_split('/\s+/', $term, -1, \PREG_SPLIT_NO_EMPTY) ?: [] as $position => $word) {
+            $conditions = [];
+            foreach ($columns as $index => $column) {
+                $conditions[] = $name = \sprintf('picker_%d_%d', $position, $index);
+                $query->condition($name, $column.' LIKE ?', '%'.addcslashes($word, '%_\\').'%');
+            }
+            $query->where($conditions, Criteria::LOGICAL_OR);
+        }
+
+        /** @var ObjectCollection<int, Customer> $rows */
+        $rows = $query
+            ->orderByLastname()
+            ->orderByFirstname()
+            ->orderById()
             ->limit($limit)
             ->find();
 

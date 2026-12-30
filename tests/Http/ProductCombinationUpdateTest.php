@@ -500,6 +500,52 @@ final class ProductCombinationUpdateTest extends WebIntegrationTestCase
         self::assertStringContainsString('Save each tab first', $several->text());
     }
 
+    public function testAGridFollowingTheRateSavedUntouchedStillFollowsIt(): void
+    {
+        $this->loginFullAdmin();
+        [$product, $pse] = $this->productWithACombination();
+        $other = $this->factory->currency(['code' => 'ZZD', 'symbol' => 'Z', 'rate' => 2.0, 'byDefault' => 0]);
+
+        $form = $this->gridFormOf($product, $other);
+        self::assertTrue($form->has('use_exchange_rate') && $form->get('use_exchange_rate')->hasValue(), 'The box says the prices follow the rate.');
+        $this->client->submit($form);
+
+        self::assertSame(1, (int) $this->priceIn($pse, $other)?->getFromDefaultCurrency());
+    }
+
+    public function testAPriceTypedInAGridFollowingTheRateIsSaved(): void
+    {
+        $this->loginFullAdmin();
+        [$product, $pse] = $this->productWithACombination();
+        $other = $this->factory->currency(['code' => 'ZZD', 'symbol' => 'Z', 'rate' => 2.0, 'byDefault' => 0]);
+
+        $form = $this->gridFormOf($product, $other);
+        $form['price['.$pse->getId().']'] = '99';
+        $this->client->submit($form);
+
+        $price = $this->priceIn($pse, $other);
+        self::assertSame(0, (int) $price?->getFromDefaultCurrency());
+        self::assertSame(99.0, (float) $price->getPrice());
+    }
+
+    public function testAGridMixingFixedAndConvertedPricesKeepsEachOneAsItWas(): void
+    {
+        $this->loginFullAdmin();
+        [$product, $pse] = $this->productWithACombination();
+        $other = $this->factory->currency(['code' => 'ZZD', 'symbol' => 'Z', 'rate' => 2.0, 'byDefault' => 0]);
+        $converted = $this->unpricedCombinationOf($product);
+        $this->factory->productPrice($converted, $this->defaultCurrency(), ['price' => '10']);
+        $this->factory->productPrice($pse, $other, ['price' => '70']);
+
+        $form = $this->gridFormOf($product, $other);
+        self::assertFalse($form->get('use_exchange_rate')->hasValue(), 'The box is not ticked: a price is fixed.');
+        $this->client->submit($form);
+
+        self::assertSame(0, (int) $this->priceIn($pse, $other)?->getFromDefaultCurrency());
+        self::assertSame(70.0, (float) $this->priceIn($pse, $other)?->getPrice());
+        self::assertSame(1, (int) $this->priceIn($converted, $other)?->getFromDefaultCurrency());
+    }
+
     public function testTheExchangeRateBoxSitsNextToTheCurrencyAndIsSentWithTheGrid(): void
     {
         $this->loginFullAdmin();
@@ -612,7 +658,7 @@ final class ProductCombinationUpdateTest extends WebIntegrationTestCase
         self::assertCount(0, $one->filter('[data-testid="combinations-folds-toggle"]'), 'A product without combination has one fold: nothing to open in bulk.');
     }
 
-    public function testTheFormerAddressOfTheDefaultPriceIsGone(): void
+    public function testTheDeprecatedAddressOfTheDefaultPriceStillSavesItsFields(): void
     {
         $this->loginFullAdmin();
         [$product, $pse] = $this->productWithoutCombination();
@@ -621,11 +667,39 @@ final class ProductCombinationUpdateTest extends WebIntegrationTestCase
             '_token' => $this->tokenOf($product, 'combinations-form'),
             'product_id' => $product->getId(),
             'product_sale_element_id' => $pse->getId(),
+            'reference' => $pse->getRef(),
+            'tax_rule' => $product->getTaxRuleId(),
+            'quantity' => 43,
+            'weight' => 1.5,
+            'price' => 31,
+            'ean_code' => '',
+            'onsale' => '1',
+        ]);
+
+        self::assertSame(302, $this->client->getResponse()->getStatusCode());
+        $fresh = $this->freshSaleElement($pse);
+        self::assertSame(43.0, (float) $fresh->getQuantity());
+        self::assertSame(1.5, (float) $fresh->getWeight());
+        self::assertTrue((bool) $fresh->getIsDefault());
+        self::assertSame(1, (int) $fresh->getPromo());
+        $price = $this->storedPrice($pse);
+        self::assertSame(31.0, (float) $price->getPrice());
+        self::assertSame(20.0, (float) $price->getPromoPrice(), 'A sale price the form did not send keeps its stored value.');
+    }
+
+    public function testTheDeprecatedAddressOfTheDefaultPriceWantsTheToken(): void
+    {
+        $this->loginFullAdmin();
+        [$product, $pse] = $this->productWithoutCombination();
+
+        $this->client->request('POST', self::FORMER_DEFAULT_PRICE_URL, [
+            'product_id' => $product->getId(),
+            'product_sale_element_id' => $pse->getId(),
             'quantity' => 43,
             'price' => 0.01,
         ]);
 
-        self::assertSame(404, $this->client->getResponse()->getStatusCode());
+        self::assertSame(403, $this->client->getResponse()->getStatusCode());
         $this->assertCombinationUntouched($pse);
     }
 
@@ -828,6 +902,23 @@ final class ProductCombinationUpdateTest extends WebIntegrationTestCase
         self::assertNull($this->priceOf($pse));
 
         return $pse;
+    }
+
+    private function gridFormOf(Product $product, Currency $currency): \Symfony\Component\DomCrawler\Form
+    {
+        $crawler = $this->client->request('GET', '/admin/products/combinations/tab?product_id='.$product->getId().'&currency_id='.$currency->getId());
+
+        return $crawler->filter('form[data-testid="combinations-form"]')->form();
+    }
+
+    private function priceIn(ProductSaleElements $pse, Currency $currency): ?ProductPrice
+    {
+        ProductPriceTableMap::clearInstancePool();
+
+        return ProductPriceQuery::create()
+            ->filterByProductSaleElementsId($pse->getId())
+            ->filterByCurrencyId($currency->getId())
+            ->findOne($this->getPropelConnection());
     }
 
     private function defaultCurrency(): Currency

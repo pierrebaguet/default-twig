@@ -300,6 +300,7 @@ final class MessageController
             'name' => (string) $message->getName(),
             'title' => (string) $message->getTitle(),
             'secured' => (bool) $message->getSecured(),
+            'origin' => $message->getSecured() ? 'system' : 'user',
             'secured_label' => $message->getSecured() ? $this->translator->trans('System') : $this->translator->trans('User'),
             '_actions' => $actions,
         ];

@@ -55,6 +55,14 @@ final class QuantityExtensionTest extends TestCase
         self::assertSame('2,5', $this->render('fr_FR', '{{ 2.5|format_quantity(1, "oz") }}'));
     }
 
+    public function testTheExactFilterKeepsTheDecimalsOfTheQuantityAndTheUnitOfTheArticle(): void
+    {
+        self::assertSame('2,5', $this->render('fr_FR', '{{ 2.5|format_exact_quantity(0, "kg") }}'));
+        self::assertSame('3', $this->render('fr_FR', '{{ 3.0|format_exact_quantity(0, null) }}'));
+        self::assertSame('2.50 kg', $this->render('en_US', '{{ 2.5|format_exact_quantity(2, "kg") }}'));
+        self::assertSame('1.125 kg', $this->render('en_US', '{{ 1.125|format_exact_quantity(2, "kg") }}'));
+    }
+
     private function render(string $locale, string $template): string
     {
         $request = new Request();

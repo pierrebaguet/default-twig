@@ -37,7 +37,7 @@
 
                 {% if encryption_key_missing %}
                     <div class="alert alert-danger mb-3" data-testid="mailing-system-encryption-key-missing">
-                        {{ 'THELIA_ENCRYPTION_KEY is not set: the SMTP password cannot be saved. Generate a key with "php Thelia thelia:secrets:generate-key" and declare it in the environment.'|trans }}
+                        {{ 'THELIA_ENCRYPTION_KEY is missing or is not a valid key: the SMTP password cannot be saved. Generate a key with "php Thelia thelia:secrets:generate-key" and declare it in the environment.'|trans }}
                     </div>
                 {% endif %}
 

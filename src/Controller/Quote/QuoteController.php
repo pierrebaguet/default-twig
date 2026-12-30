@@ -147,8 +147,10 @@ final class QuoteController
 
         return $this->gate->run($request, AccessManager::UPDATE, self::EXTENSION_LABEL, $redirect, $id, 'Quote extended.', function () use ($id, $request): string {
             $quote = $this->require($id);
-            $day = \DateTimeImmutable::createFromFormat('!Y-m-d', trim((string) $request->request->get('valid_until', '')));
-            if (false === $day) {
+            $typed = trim((string) $request->request->get('valid_until', ''));
+            $day = \DateTimeImmutable::createFromFormat('!Y-m-d', $typed);
+            // A day that is not on the calendar (31 February) is read as one of the next month: refuse it.
+            if (false === $day || $day->format('Y-m-d') !== $typed) {
                 throw new QuoteRefusedException($this->translator->trans('The last valid day is not a valid date.'));
             }
 

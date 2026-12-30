@@ -20,6 +20,7 @@ export default class extends Controller {
     static values = {
         calcUrl: String,
         productId: { type: Number, default: 0 },
+        currencyId: { type: Number, default: 0 },
     };
 
     connect() {
@@ -167,6 +168,9 @@ export default class extends Controller {
         url.searchParams.set('action', action);
         if (this.productIdValue > 0) {
             url.searchParams.set('product_id', this.productIdValue);
+        }
+        if (this.currencyIdValue > 0) {
+            url.searchParams.set('currency_id', this.currencyIdValue);
         }
 
         try {

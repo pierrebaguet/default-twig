@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace BackOfficeDefaultTwigBundle\Service\Purchasing;
 
 use BackOfficeDefaultTwigBundle\Repository\SupplierRepository;
+use BackOfficeDefaultTwigBundle\Service\Listing\LinkCell;
 use BackOfficeDefaultTwigBundle\UiComponents\DataTable\RowAction;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -56,6 +57,7 @@ final readonly class SupplierPresenter
             $rows[] = [
                 'id' => $id,
                 'name' => (string) $supplier['name'],
+                'name_html' => LinkCell::html($this->urls->generate('admin.supplier.view', ['id' => $id]), (string) $supplier['name']),
                 'city' => '' === $supplier['city'] ? '-' : (string) $supplier['city'],
                 'currency' => (string) $supplier['currency'],
                 'lead_time_days' => null === $supplier['lead_time_days']
@@ -126,7 +128,8 @@ final readonly class SupplierPresenter
     {
         $countries = [];
 
-        foreach (CountryQuery::create()->filterByVisible(1)->joinWithI18n($locale)->useI18nQuery($locale)->orderByTitle()->endUse()->find() as $country) {
+        // A supplier is where it is: a country the shop hides from its buyers is still an address.
+        foreach (CountryQuery::create()->joinWithI18n($locale)->useI18nQuery($locale)->orderByTitle()->endUse()->find() as $country) {
             $countries[] = ['id' => (int) $country->getId(), 'title' => (string) $country->setLocale($locale)->getTitle()];
         }
 

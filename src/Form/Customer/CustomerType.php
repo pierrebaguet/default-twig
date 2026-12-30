@@ -33,6 +33,8 @@ use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Component\Validator\Constraints\Range;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Thelia\Domain\Customer\Service\CustomerPasswordRule;
+use Thelia\Domain\Customer\Validator\CustomerPassword;
 
 final class CustomerType extends AbstractType
 {
@@ -46,6 +48,7 @@ final class CustomerType extends AbstractType
 
     public function __construct(
         private readonly TranslatorInterface $translator,
+        private readonly CustomerPasswordRule $passwordRule,
     ) {
     }
 
@@ -214,14 +217,24 @@ final class CustomerType extends AbstractType
         if ($options['include_password']) {
             $builder
                 ->add('password', PasswordType::class, [
-                    'constraints' => $options['password_required'] ? [new NotBlank()] : [],
+                    'constraints' => $options['password_required'] ? [new NotBlank(), new CustomerPassword()] : [new CustomerPassword()],
                     'required' => $options['password_required'],
                     'label' => $tr->trans('Password'),
+                    'help' => $tr->trans('At least %length% characters, with a lowercase letter, an uppercase letter, a digit and a special character.', ['%length%' => $this->passwordRule->minimumLength()]),
+                    'attr' => ['autocomplete' => 'new-password'],
                 ])
                 ->add('password_confirm', PasswordType::class, [
                     'required' => $options['password_required'],
                     'label' => $tr->trans('Confirm password'),
+                    'attr' => ['autocomplete' => 'new-password'],
                 ]);
+
+            $builder->addEventListener(FormEvents::POST_SUBMIT, static function (FormEvent $event) use ($tr): void {
+                $form = $event->getForm();
+                if ((string) $form->get('password')->getData() !== (string) $form->get('password_confirm')->getData()) {
+                    $form->get('password_confirm')->addError(new FormError($tr->trans('The two passwords do not match.')));
+                }
+            });
         }
 
         if ($options['require_email_confirm']) {

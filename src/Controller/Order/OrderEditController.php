@@ -379,6 +379,7 @@ final class OrderEditController
             OrderEditRefusal::InvalidPostage => $this->translator->trans('The postage must be a positive amount, without tax.'),
             OrderEditRefusal::PostageTaxUnknown => $this->translator->trans('The delivery module of this order cannot tell the tax of its postage: the postage cannot be changed.'),
             OrderEditRefusal::StaleState => $this->translator->trans('The order changed since you opened it. Check it and edit it again.'),
+            OrderEditRefusal::BelowInstantPayments => $this->translator->trans('A gift card or a credit note pays part of this order: its total must stay above that part.'),
         };
     }
 }

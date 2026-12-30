@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Tests\Service\Order;
 
+use BackOfficeDefaultTwigBundle\Service\Order\OrderListNumber;
 use BackOfficeDefaultTwigBundle\Service\Order\OrderListRowPresenter;
 use BackOfficeDefaultTwigBundle\Tests\Support\QueryCounter;
 use Propel\Runtime\Connection\ConnectionWrapper;
@@ -23,11 +24,14 @@ use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
 use Thelia\Core\Security\SecurityContext;
 use Thelia\Domain\Order\Service\PickingSlipPdfService;
+use Thelia\Domain\Order\UnpaidFollowup\UnpaidFollowupSettings;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\CountryQuery;
+use Thelia\Model\Order;
 use Thelia\Model\OrderProduct;
 use Thelia\Model\OrderProductAttributeCombination;
 use Thelia\Model\OrderStatus;
+use Thelia\Model\OrderStatusQuery;
 use Thelia\Test\FixtureFactory;
 use Thelia\Test\IntegrationTestCase;
 
@@ -150,6 +154,24 @@ final class OrderListRowPresenterTest extends IntegrationTestCase
         self::assertStringNotContainsString('<b>', $html);
     }
 
+    public function testAModuleThatNumbersItsOrdersItsOwnWayIsListedUnderItsNumber(): void
+    {
+        $order = $this->factory->order($this->factory->customer($this->factory->customerTitle()));
+        $order->setRef('ORD000000155276')->save($this->getPropelConnection());
+        static::getContainer()->set(OrderListNumber::class, new class implements OrderListNumber {
+            public function of(Order $order): string
+            {
+                return '155276';
+            }
+        });
+        $presenter = static::getContainer()->get(OrderListRowPresenter::class);
+
+        $link = $this->orderLink($presenter->present($order, 'en_US')['order_html']);
+
+        self::assertSame('155276', $link->textContent);
+        self::assertSame('ORD000000155276', $link->getAttribute('title'));
+    }
+
     public function testTheTotalComesFirstWithTheNumberOfLinesUnderneath(): void
     {
         $order = $this->factory->order($this->factory->customer($this->factory->customerTitle()));
@@ -261,6 +283,37 @@ final class OrderListRowPresenterTest extends IntegrationTestCase
 
         $lineReads = array_filter($queries, static fn (string $sql): bool => str_contains($sql, 'order_product_attribute_combination'));
         self::assertCount(1, $lineReads, implode("\n", $lineReads));
+    }
+
+    public function testACustomUnpaidStatusIsUrgentFromTheFirstStepOfTheFollowUp(): void
+    {
+        $status = (new OrderStatus())->setCode('awaiting_cheque')->setEquivalentCode(OrderStatus::CODE_NOT_PAID)->setProtectedStatus(false);
+        $status->setLocale('en_US')->setTitle('Awaiting cheque')->save($this->getPropelConnection());
+        $order = $this->factory->order($this->factory->customer($this->factory->customerTitle()));
+        $order->setStatusId($status->getId())->setCreatedAt(new \DateTime('-30 hours'))->save($this->getPropelConnection());
+        $presenter = static::getContainer()->get(OrderListRowPresenter::class);
+
+        try {
+            ConfigQuery::write(UnpaidFollowupSettings::SCHEDULE_CONFIG_KEY, '');
+            self::assertFalse($presenter->presentAll([$order], 'en_US')[0]['is_urgent'], 'Two days without a follow-up.');
+
+            ConfigQuery::write(UnpaidFollowupSettings::SCHEDULE_CONFIG_KEY, '[{"delay_hours":24,"type":"cancel"}]');
+            $row = $presenter->presentAll([$order], 'en_US')[0];
+
+            ConfigQuery::write(UnpaidFollowupSettings::EXCLUDED_PAYMENT_MODULES_CONFIG_KEY, (string) $order->getModuleRelatedByPaymentModuleId()?->getCode());
+            self::assertFalse($presenter->presentAll([$order], 'en_US')[0]['is_urgent'], 'Two days for a module never followed up.');
+            $order->setCreatedAt(new \DateTime('-50 hours'));
+            self::assertStringContainsString('Unpaid for more than 48 hours', $presenter->presentAll([$order], 'en_US')[0]['order_html']);
+            ConfigQuery::write(UnpaidFollowupSettings::EXCLUDED_PAYMENT_MODULES_CONFIG_KEY, '');
+
+            $order->setStatusId(OrderStatusQuery::create()->findOneByCode(OrderStatus::CODE_AWAITING_CAPTURE)->getId());
+            self::assertFalse($presenter->presentAll([$order], 'en_US')[0]['is_urgent'], 'An authorized payment owes nothing.');
+        } finally {
+            ConfigQuery::resetCache();
+        }
+
+        self::assertTrue($row['is_urgent']);
+        self::assertStringContainsString('Unpaid for more than 24 hours', $row['order_html']);
     }
 
     /**

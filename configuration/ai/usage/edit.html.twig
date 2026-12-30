@@ -20,7 +20,7 @@
     {% set problems = row.compliance_details|filter(detail => detail.state != 'met') %}
     <div class="container-fluid" data-testid="ai-usage-edit-page">
         <h1 class="h3 mb-1">{{ row.purpose }}</h1>
-        <p class="text-body-secondary">{{ 'Module'|trans }} : {{ row.module }} · {{ 'Audience'|trans }} : {{ audience_label }} · {{ 'Range'|trans }} : {{ tier_label }}</p>
+        <p class="text-body-secondary">{{ 'Module'|trans }}{{ ':'|trans }} {{ row.module }} · {{ 'Audience'|trans }}{{ ':'|trans }} {{ audience_label }} · {{ 'Range'|trans }}{{ ':'|trans }} {{ tier_label }}</p>
 
         {% if inactive_reason %}
             <div class="alert alert-secondary" role="status" data-testid="ai-usage-inactive">

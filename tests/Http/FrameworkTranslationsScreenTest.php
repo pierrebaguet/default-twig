@@ -21,10 +21,13 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
 use Thelia\Core\Translation\Overlay\TranslationOverlayLoader;
+use Thelia\Core\SharedCache\SharedCacheKey;
+use Thelia\Core\SharedCache\SharedCachePurgerInterface;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\LangQuery;
 use Thelia\Test\FixtureFactory;
 use Thelia\Test\WebIntegrationTestCase;
+use Thelia\Tests\Unit\Core\SharedCache\RecordingSharedCachePurger;
 use Thelia\Tests\Support\BackOffice\AdminSessionInjector;
 
 /**
@@ -121,10 +124,10 @@ final class FrameworkTranslationsScreenTest extends WebIntegrationTestCase
 
     public function testTheMissingMessagesOfALanguageAreFlaggedAndCounted(): void
     {
-        $crawler = $this->screen('es_ES');
+        $crawler = $this->screen('cs_CZ');
 
         $missing = $crawler->filter('[data-testid="framework-translation-row"][data-missing="1"]')->count();
-        self::assertGreaterThan(300, $missing, 'Spanish lacks most of the Flexy texts.');
+        self::assertGreaterThan(300, $missing, 'Flexy ships no Czech texts.');
         self::assertSame((string) $missing, trim($crawler->filter('[data-testid="framework-translations-missing-count"]')->text()));
     }
 
@@ -139,6 +142,19 @@ final class FrameworkTranslationsScreenTest extends WebIntegrationTestCase
         $crawler = $this->client->followRedirect();
         self::assertSame('Trouver', $this->row($crawler, 'Search')->filter('[data-testid="framework-translation-input"]')->attr('value'));
         self::assertStringContainsString('Translations saved: 1.', $crawler->html());
+    }
+
+    public function testASavedTranslationPurgesThePagesOfTheSharedCache(): void
+    {
+        $purger = new RecordingSharedCachePurger();
+        static::getContainer()->set(SharedCachePurgerInterface::class, $purger);
+        $this->screen('fr_FR');
+        $purger->calls = [];
+
+        $this->save('fr_FR', ['Search' => 'Trouver']);
+
+        self::assertSame(302, $this->client->getResponse()->getStatusCode());
+        self::assertContains([SharedCacheKey::ALL], $purger->calls, 'The pages in the cache still show the former wording.');
     }
 
     public function testEmptyingTheTranslationBringsTheThemeWordingBack(): void

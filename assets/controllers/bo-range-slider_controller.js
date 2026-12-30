@@ -4,6 +4,9 @@ import { Controller } from '@hotwired/stimulus';
  * Dual-thumb range slider bound to two numeric inputs.
  * The text inputs stay the form's source of truth; the slider is a visual aid.
  * Emptying an input or moving the thumb back to an extremum clears the field.
+ *
+ * A slider rendered with a pending value waits for its bounds: its thumbs stay disabled and its
+ * inputs work alone, until a `bo-range-slider:bounds` event ({ min, max, step }) sets them.
  */
 export default class extends Controller {
     static targets = ['minRange', 'maxRange', 'minInput', 'maxInput', 'fill'];
@@ -12,9 +15,32 @@ export default class extends Controller {
         min: Number,
         max: Number,
         step: { type: Number, default: 1 },
+        pending: { type: Boolean, default: false },
     };
 
     connect() {
+        this.boundOnBounds = (event) => this.setBounds(event.detail);
+        this.element.addEventListener('bo-range-slider:bounds', this.boundOnBounds);
+        if (!this.pendingValue) {
+            this.sync();
+        }
+    }
+
+    disconnect() {
+        this.element.removeEventListener('bo-range-slider:bounds', this.boundOnBounds);
+    }
+
+    setBounds({ min, max, step }) {
+        this.minValue = min;
+        this.maxValue = max;
+        this.stepValue = step;
+        this.pendingValue = false;
+        [this.minRangeTarget, this.maxRangeTarget].forEach((range) => {
+            range.min = min;
+            range.max = max;
+            range.step = step;
+            range.disabled = false;
+        });
         this.sync();
     }
 
@@ -35,6 +61,9 @@ export default class extends Controller {
     }
 
     onMinInput() {
+        if (this.pendingValue) {
+            return;
+        }
         const value = this.parseInput(this.minInputTarget.value);
         this.minRangeTarget.value = value !== null ? this.clamp(value) : this.minValue;
         if (Number(this.minRangeTarget.value) > Number(this.maxRangeTarget.value)) {
@@ -45,6 +74,9 @@ export default class extends Controller {
     }
 
     onMaxInput() {
+        if (this.pendingValue) {
+            return;
+        }
         const value = this.parseInput(this.maxInputTarget.value);
         this.maxRangeTarget.value = value !== null ? this.clamp(value) : this.maxValue;
         if (Number(this.maxRangeTarget.value) < Number(this.minRangeTarget.value)) {
@@ -57,8 +89,12 @@ export default class extends Controller {
     sync() {
         const minInput = this.parseInput(this.minInputTarget.value);
         const maxInput = this.parseInput(this.maxInputTarget.value);
-        this.minRangeTarget.value = minInput !== null ? this.clamp(minInput) : this.minValue;
-        this.maxRangeTarget.value = maxInput !== null ? this.clamp(maxInput) : this.maxValue;
+        const min = minInput !== null ? this.clamp(minInput) : this.minValue;
+        const max = maxInput !== null ? this.clamp(maxInput) : this.maxValue;
+        // Typed the wrong way round while the bounds were pending: the thumbs never cross, and the
+        // server reads the two values in the right order.
+        this.minRangeTarget.value = Math.min(min, max);
+        this.maxRangeTarget.value = Math.max(min, max);
         this.updateFill();
     }
 

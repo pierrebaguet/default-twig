@@ -14,7 +14,7 @@
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ path('admin.home') }}">{{ 'Home'|trans }}</a></li>
-            <li class="breadcrumb-item">{{ 'Reports'|trans }}</li>
+            <li class="breadcrumb-item">{{ 'Statistics'|trans }}</li>
             <li class="breadcrumb-item active" aria-current="page">{{ 'Stock report'|trans }}</li>
         </ol>
     </nav>
@@ -22,6 +22,8 @@
 
 {% block content %}
     {% set currency = report.currencyCode %}
+    {# The valuation at cost shows a second value, at the selling price; the dormant stock shares this template and does not. #}
+    {% set at_cost = current_tab == 'valuation' and report.method == 'cost' %}
     <div class="container-fluid" data-testid="report-stock">
         <h1 class="h3 mb-3">{{ 'Stock report'|trans }}</h1>
 
@@ -86,14 +88,27 @@
                 <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
                 <span>{{ (report.method == 'selling'
                     ? 'A combination is valued at its selling price excl. tax, whatever its cost. This is not an accounting value.'
-                    : 'A combination is valued at its cost when it is known (its purchase price, else the price of its main supplier), else at its selling price excl. tax. This is not an accounting value.')|trans }}</span>
+                    : 'A combination is valued at its cost when it is known (its purchase price, else the price of its main supplier), and has no value at cost otherwise. Its value at the selling price excl. tax is shown apart. This is not an accounting value.')|trans }}</span>
             </div>
             <div class="card shadow-sm border-0 mb-3">
                 <div class="card-body">
+                    {% if report.withoutCostCount > 0 or report.withoutCostOnly %}
+                        <div class="d-flex flex-wrap gap-3 small mb-2">
+                            {% if report.withoutCostCount > 0 %}
+                                <a href="{{ report.withoutCostUrl }}" data-testid="report-stock-without-cost"{% if report.withoutCostOnly %} aria-current="true"{% endif %}>{{ report.withoutCostCount == 1
+                                    ? '1 article without cost'|trans
+                                    : '%count% articles without cost'|trans({ '%count%': report.withoutCostCount }) }}</a>
+                            {% endif %}
+                            {% if report.withoutCostOnly %}
+                                <a href="{{ report.withoutCostUrl }}" data-testid="report-stock-without-cost-reset">{{ 'Show all articles'|trans }}</a>
+                            {% endif %}
+                        </div>
+                    {% endif %}
                     <div class="text-muted small">{{ 'Total stock value'|trans }}</div>
-                    <div class="display-6 fw-semibold" data-testid="report-stock-total">{{ report.totalValue|format_currency(currency) }}</div>
-                    {% if report.method == 'cost' %}
-                        <p class="text-muted small mb-0 mt-2" data-testid="report-stock-mixed-note">{{ 'The total can mix costs and selling prices: it is a mixed figure, not an accounting value.'|trans }}</p>
+                    <div class="display-6 fw-semibold" data-testid="report-stock-total">{{ report.totalValue is null ? '-' : report.totalValue|format_currency(currency) }}</div>
+                    {% if at_cost %}
+                        <div class="text-muted small mt-2">{{ 'Total at the selling price excl. tax'|trans }}</div>
+                        <div class="fs-4 fw-semibold" data-testid="report-stock-selling-total">{{ report.totalSellingValue is null ? '-' : report.totalSellingValue|format_currency(currency) }}</div>
                     {% endif %}
                     <p class="text-muted small mb-0 mt-2" data-testid="report-stock-history-note">{{ 'The valuation uses the current purchase price: the history of purchase prices is not kept.'|trans }}</p>
                 </div>
@@ -125,7 +140,10 @@
                             <th scope="col" class="text-end">{{ 'Stock'|trans }}</th>
                             {% if current_tab != 'rotation' %}
                                 <th scope="col" class="text-end d-none d-md-table-cell">{{ 'Unit value'|trans }}</th>
-                                <th scope="col" class="text-end">{{ 'Value'|trans }}</th>
+                                <th scope="col" class="text-end">{{ (at_cost ? 'Value at cost' : 'Value')|trans }}</th>
+                                {% if at_cost %}
+                                    <th scope="col" class="text-end">{{ 'Value at the selling price excl. tax'|trans }}</th>
+                                {% endif %}
                             {% else %}
                                 <th scope="col" class="text-end">{{ 'Sold'|trans }}</th>
                                 <th scope="col" class="text-end" aria-sort="{{ report.direction == 'asc' ? 'ascending' : 'descending' }}">
@@ -156,21 +174,36 @@
                                         <div class="text-muted small">{{ row.unit_value is null ? '' : (row.from_cost ? 'Cost' : 'Selling price excl. tax')|trans }}</div>
                                     </td>
                                     <td class="text-end" data-testid="report-stock-value">{{ row.value is null ? '-' : row.value|format_currency(currency) }}</td>
+                                    {% if at_cost %}
+                                        <td class="text-end" data-testid="report-stock-selling-value">{{ row.selling_value is null ? '-' : row.selling_value|format_currency(currency) }}</td>
+                                    {% endif %}
                                 {% else %}
                                     <td class="text-end">{{ row.sold|format_number({max_fraction_digit: 3}) }}</td>
-                                    <td class="text-end">{{ row.rotation is null ? '-' : row.rotation|number_format(2, ',', ' ') }}</td>
+                                    <td class="text-end">{{ row.rotation is null ? '-' : row.rotation|format_number({min_fraction_digit: 2, max_fraction_digit: 2}) }}</td>
                                 {% endif %}
                             </tr>
                         {% else %}
-                            <tr><td colspan="5" class="text-muted" data-testid="report-empty">{{ 'No combination to list.'|trans }}</td></tr>
+                            <tr><td colspan="{{ at_cost ? 6 : 5 }}" class="text-muted" data-testid="report-empty">{{ 'No combination to list.'|trans }}</td></tr>
                         {% endfor %}
                     </tbody>
                     {% if current_tab == 'valuation' and report.rows is not empty %}
                         <tfoot>
                             <tr class="fw-semibold">
-                                <th scope="row" colspan="4" class="text-end">{{ 'Total stock value'|trans }} <span class="text-muted small fw-normal">({{ 'all pages'|trans }})</span></th>
-                                <td class="text-end" data-testid="report-stock-total-footer">{{ report.totalValue|format_currency(currency) }}</td>
+                                <td class="d-none d-md-table-cell"></td>
+                                <th scope="row" colspan="2" class="text-end">{{ 'Total stock value'|trans }} <span class="text-muted small fw-normal">({{ 'all pages'|trans }})</span></th>
+                                <td class="d-none d-md-table-cell"></td>
+                                <td class="text-end" data-testid="report-stock-total-footer">{{ report.totalValue is null ? '-' : report.totalValue|format_currency(currency) }}</td>
+                                {% if at_cost %}<td></td>{% endif %}
                             </tr>
+                            {% if at_cost %}
+                                <tr class="fw-semibold">
+                                    <td class="d-none d-md-table-cell"></td>
+                                    <th scope="row" colspan="2" class="text-end">{{ 'Total at the selling price excl. tax'|trans }} <span class="text-muted small fw-normal">({{ 'all pages'|trans }})</span></th>
+                                    <td class="d-none d-md-table-cell"></td>
+                                    <td></td>
+                                    <td class="text-end" data-testid="report-stock-selling-total-footer">{{ report.totalSellingValue is null ? '-' : report.totalSellingValue|format_currency(currency) }}</td>
+                                </tr>
+                            {% endif %}
                         </tfoot>
                     {% endif %}
                 </table>

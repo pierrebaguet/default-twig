@@ -3,6 +3,7 @@
      data-bo-quote-negotiation-search-url-value="{{ n.search_url }}"
      data-bo-quote-negotiation-autosave-url-value="{{ n.autosave_url }}"
      data-bo-quote-negotiation-next-index-value="{{ n.lines|length }}"
+     data-bo-quote-negotiation-unsaved-value="{{ n.unsaved ? 'true' : 'false' }}"
      data-testid="quote-negotiation">
     <form method="post" action="{{ n.save_url }}" id="quote-negotiation-form"
           data-bo-quote-negotiation-target="form"
@@ -45,7 +46,7 @@
                         <tbody data-bo-quote-negotiation-target="lines">
                             {% for line in n.lines %}
                                 {% set index = loop.index0 %}
-                                <tr data-testid="quote-line-{{ line.id }}"{{ line.unavailable ? ' data-unavailable' : '' }}>
+                                <tr data-testid="{{ line.id ? 'quote-line-' ~ line.id : 'quote-added-line' }}"{{ line.unavailable ? ' data-unavailable' : '' }}>
                                     <td class="text-wrap">
                                         {% if not line.unavailable %}
                                             <input type="hidden" name="lines[{{ index }}][item]" value="{{ line.id }}">
@@ -66,7 +67,7 @@
                                     </td>
                                     {% if n.has_counter_offer %}
                                         <td class="text-end" dir="ltr" data-testid="quote-line-asked-price">{{ line.asked_price ?? '-' }}</td>
-                                        <td class="text-end" data-testid="quote-line-asked-quantity">{{ line.asked_quantity ?? '-' }}</td>
+                                        <td class="text-end" data-testid="quote-line-asked-quantity">{{ line.asked_quantity is null ? '-' : line.asked_quantity|format_exact_quantity(line.quantity_decimals, line.unit_code) }}</td>
                                     {% endif %}
                                     <td class="text-end">
                                         <button type="button" class="btn btn-outline-danger btn-sm" data-action="bo-quote-negotiation#removeLine" aria-label="{{ 'Remove this line'|trans }}" data-testid="quote-line-remove">

@@ -129,12 +129,13 @@
         padding-left: $form-select-padding-x;
     }
 
+    // The size only changes the side of the text: the arrow keeps its room on the left.
     .form-select-sm {
-        padding-left: $form-select-padding-x-sm;
+        padding-right: $form-select-padding-x-sm;
     }
 
     .form-select-lg {
-        padding-left: $form-select-padding-x-lg;
+        padding-right: $form-select-padding-x-lg;
     }
 
     // ---------- Dropdowns ----------

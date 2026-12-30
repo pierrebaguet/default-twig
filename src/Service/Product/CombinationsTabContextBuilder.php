@@ -48,6 +48,7 @@ final readonly class CombinationsTabContextBuilder
         private CombinationDisplayOrder $displayOrder = new CombinationDisplayOrder(),
         private StockSettings $stockSettings = new StockSettings(),
         private ?CombinationSellableReader $sellableReader = null,
+        private CombinationExchangeRate $exchangeRate = new CombinationExchangeRate(),
     ) {
     }
 
@@ -79,7 +80,7 @@ final readonly class CombinationsTabContextBuilder
         $currency = $this->resolveCurrency($currencyId);
         $rows = [];
         $hasCombinations = false;
-        $taxed = $this->taxedPriceOf($product);
+        $taxed = $this->taxedPriceOf($product, $currency);
         $combinations = $this->displayOrder->of($product);
         // The combination of a bundle holds no stock of its own: the stock of its components decides, so no figure is shown.
         $isBundle = BundleCore::present() && 1 === (int) $product->getIsBundle();
@@ -162,6 +163,8 @@ final readonly class CombinationsTabContextBuilder
                 'is_default' => (bool) $currency->getByDefault(),
             ],
             'available_currencies' => $this->collectCurrencies(),
+            'follows_exchange_rate' => !$currency->getByDefault()
+                && $this->exchangeRate->allFollow(array_map(static fn (array $row): int => $row['id'], $rows), (int) $currency->getId()),
             'template_attributes' => $this->collectTemplateAttributes($product, $locale),
             'stock_policies' => $this->stockPolicies(),
             'limited_policy' => OutOfStockPolicy::Limited->value,
@@ -184,14 +187,14 @@ final readonly class CombinationsTabContextBuilder
      *
      * @return \Closure(float|string|null): ?float
      */
-    private function taxedPriceOf(Product $product): \Closure
+    private function taxedPriceOf(Product $product, Currency $currency): \Closure
     {
         $taxRule = TaxRuleQuery::create()->findPk((int) $product->getTaxRuleId());
         $country = CountryQuery::create()->findOneByByDefault(1);
         $calculator = null;
         if ($taxRule !== null && $country !== null) {
             try {
-                $calculator = (new Calculator())->loadTaxRule($taxRule, $country, $product);
+                $calculator = (new Calculator())->inCurrency($currency)->loadTaxRule($taxRule, $country, $product);
             } catch (PropelException $databaseFailure) {
                 throw $databaseFailure;
             } catch (\Throwable) {
@@ -482,8 +485,7 @@ final readonly class CombinationsTabContextBuilder
         return match ($policy) {
             OutOfStockPolicy::Refuse->value => 'Refuse the sale',
             OutOfStockPolicy::Limited->value => 'Sell up to a limit (preorder)',
-            // The value of OutOfStockPolicy::OrderFromSupplier, written as a number for a core that does not have it yet.
-            3 => 'Sell and order from the supplier',
+            OutOfStockPolicy::OrderFromSupplier->value => 'Sell and order from the supplier',
             default => 'Keep selling',
         };
     }

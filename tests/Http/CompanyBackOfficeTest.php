@@ -100,9 +100,9 @@ final class CompanyBackOfficeTest extends WebIntegrationTestCase
 
         $crawler = $this->client->request('GET', self::LIST_URL);
         self::assertSame(200, $this->client->getResponse()->getStatusCode());
-        $row = $crawler->filter('table tbody tr')->reduce(static fn ($row): bool => str_contains($row->text(), 'Acme Lists'))->first();
+        $row = $crawler->filter('table tbody tr[data-row-id]')->reduce(static fn ($row): bool => str_contains($row->text(), 'Acme Lists'))->first();
         self::assertCount(1, $row);
-        $cells = array_map('trim', $row->filter('td')->each(static fn ($cell): string => $cell->text()));
+        $cells = array_map('trim', $row->filter('td:not(.bo-datatable__details-col)')->each(static fn ($cell): string => $cell->text()));
         self::assertContains('3', $cells, 'The buyers are counted by an aggregation.');
         self::assertContains('2', $cells, 'The orders are counted by an aggregation.');
 
@@ -202,7 +202,7 @@ final class CompanyBackOfficeTest extends WebIntegrationTestCase
             'vat_number' => 'FR12345678901',
             'billing_address_id' => (string) $address->getId(),
         ]);
-        $this->client->followRedirect();
+        self::assertResponseStatusCodeSame(422);
 
         $page = (string) $this->client->getResponse()->getContent();
         self::assertStringContainsString('The checksum of this SIRET number is invalid', $page);
@@ -216,7 +216,7 @@ final class CompanyBackOfficeTest extends WebIntegrationTestCase
         self::assertNull(\Thelia\Model\AddressQuery::create()->findPk($address->getId())?->getSiret());
 
         $this->client->request('POST', self::LIST_URL.'/create', ['_token' => $token, 'name' => 'Refused Co', 'siret' => 'AB#12']);
-        $this->client->followRedirect();
+        self::assertResponseStatusCodeSame(422);
 
         self::assertStringContainsString('A company registration number may only contain', (string) $this->client->getResponse()->getContent());
         self::assertNull(CompanyQuery::create()->findOneByName('Refused Co'));
@@ -255,7 +255,7 @@ final class CompanyBackOfficeTest extends WebIntegrationTestCase
         }
         self::assertFalse(CompanyCustomerQuery::create()->filterByCustomerId($customer->getId())->exists(), 'A fragment of an address or of a name finds nobody.');
 
-        $this->client->followRedirect();
+        self::assertResponseStatusCodeSame(422);
         self::assertStringContainsString('No account has exactly this e-mail address or reference.', (string) $this->client->getResponse()->getContent());
 
         $this->client->request('POST', $url, ['_token' => $token, 'lookup' => 'exact.buyer@attach.test', 'role_code' => 'buyer', 'order_limit' => '500', 'period_limit' => '2000', 'period' => 'month']);
@@ -283,12 +283,12 @@ final class CompanyBackOfficeTest extends WebIntegrationTestCase
         $url = self::LIST_URL.'/'.$company->getId().'/buyers/attach';
 
         $this->client->request('POST', $url, ['_token' => $token, 'lookup' => $taken->getEmail(), 'role_code' => 'buyer']);
-        $this->client->followRedirect();
+        self::assertResponseStatusCodeSame(422);
         self::assertStringContainsString('This customer already belongs to a company.', (string) $this->client->getResponse()->getContent());
         self::assertSame($other->getId(), CompanyCustomerQuery::create()->filterByCustomerId($taken->getId())->findOne()?->getCompanyId(), 'The buyer of another company stays where they are.');
 
         $this->client->request('POST', $url, ['_token' => $token, 'lookup' => $guest->getEmail(), 'role_code' => 'buyer']);
-        $this->client->followRedirect();
+        self::assertResponseStatusCodeSame(422);
         self::assertStringContainsString('A guest account cannot join a company', (string) $this->client->getResponse()->getContent());
         self::assertFalse(CompanyCustomerQuery::create()->filterByCustomerId($guest->getId())->exists());
     }
@@ -330,7 +330,7 @@ final class CompanyBackOfficeTest extends WebIntegrationTestCase
         self::assertSame('week', $link->getPeriod());
 
         $this->client->request('POST', self::LIST_URL.'/'.$company->getId().'/buyers/'.$admin->getId().'/update', ['_token' => $token, 'role_code' => 'buyer']);
-        $this->client->followRedirect();
+        self::assertSame(422, $this->client->getResponse()->getStatusCode());
         self::assertStringContainsString('left without an administrator', (string) $this->client->getResponse()->getContent());
         self::assertSame('company_admin', CompanyCustomerQuery::create()->filterByCustomerId($admin->getId())->findOne()?->getCompanyRole()->getCode(), 'The last administrator keeps the role.');
 
@@ -352,7 +352,7 @@ final class CompanyBackOfficeTest extends WebIntegrationTestCase
         self::assertMatchesRegularExpression('/name="approval_threshold"[^>]*value="1000.5"/', $html, 'The sheet shows the threshold in its field.');
 
         $this->client->request('POST', $saveUrl, ['_token' => $token, 'name' => 'Threshold Co', 'approval_threshold' => '-5']);
-        $this->client->followRedirect();
+        self::assertResponseStatusCodeSame(422);
         CompanyTableMap::clearInstancePool();
         self::assertStringContainsString('zero or more', (string) $this->client->getResponse()->getContent());
         self::assertSame(1000.5, (float) CompanyQuery::create()->findPk($company->getId())?->getApprovalThreshold(), 'A negative threshold is refused and the stored one stays.');
@@ -535,6 +535,24 @@ final class CompanyBackOfficeTest extends WebIntegrationTestCase
         self::assertCount(0, $crawler->filter('[data-testid="customer-company-section"]'), 'The sheet of a customer does not name the company either.');
     }
 
+    public function testAnAdministratorWhoMayNotSeeTheOrdersSeesNoneOfTheOrdersOfTheCompany(): void
+    {
+        $company = $this->company('Closed Books Co');
+        $order = $this->order($company, $this->buyer($company, 'company_admin'));
+        $viewer = $this->factory->restrictedAdmin([AdminResources::COMPANY => [AccessManager::VIEW]]);
+        $viewer->eraseCredentials();
+        $this->injector->setAdmin($viewer);
+
+        $crawler = $this->client->request('GET', self::LIST_URL.'/'.$company->getId().'?tab=orders');
+        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+        self::assertCount(0, $crawler->filter('[data-testid="company-order-'.$order->getId().'"]'));
+        self::assertCount(0, $crawler->filter('[data-testid="company-orders"], [data-testid="company-tab-orders"]'));
+        self::assertCount(1, $crawler->filter('[data-testid="company-infos"]'), 'The details of the company open instead.');
+
+        $crawler = $this->client->request('GET', self::LIST_URL);
+        self::assertStringNotContainsString('Orders', $crawler->filter('table thead')->text(), 'The list counts no order either.');
+    }
+
     public function testAnAdministratorRestrictedToSaleUnitsDoesNotSeeTheOrdersOfTheCompany(): void
     {
         $company = $this->company('Units Co');
@@ -553,8 +571,8 @@ final class CompanyBackOfficeTest extends WebIntegrationTestCase
         self::assertStringContainsString('0 order', $crawler->filter('[data-testid="company-orders-total"]')->text(), 'Nor does the total count them.');
 
         $crawler = $this->client->request('GET', self::LIST_URL);
-        $row = $crawler->filter('table tbody tr')->reduce(static fn ($row): bool => str_contains($row->text(), 'Units Co'))->first();
-        $cells = array_map('trim', $row->filter('td')->each(static fn ($cell): string => $cell->text()));
+        $row = $crawler->filter('table tbody tr[data-row-id]')->reduce(static fn ($row): bool => str_contains($row->text(), 'Units Co'))->first();
+        $cells = array_map('trim', $row->filter('td:not(.bo-datatable__details-col)')->each(static fn ($cell): string => $cell->text()));
         self::assertNotContains('1', \array_slice($cells, 4, 1), 'The orders of the list are counted within the sale units of the administrator.');
     }
 
@@ -599,6 +617,42 @@ final class CompanyBackOfficeTest extends WebIntegrationTestCase
         $this->injector->setAdmin($viewer);
         $crawler = $this->client->request('GET', '/admin/order/update/'.$withCompany->getId());
         self::assertCount(0, $crawler->filter('[data-testid="order-company-card"]'), 'The right on the orders does not open the company.');
+    }
+
+    public function testARefusedBuyerRowComesBackAsItWasTyped(): void
+    {
+        $company = $this->company('Typed Co');
+        $this->buyer($company, 'company_admin');
+        $buyer = $this->buyer($company, 'buyer');
+
+        $this->client->request('POST', self::LIST_URL.'/'.$company->getId().'/buyers/'.$buyer->getId().'/update', ['_token' => $this->sessionToken(), 'role_code' => 'approver', 'order_limit' => '1OO', 'period_limit' => '900', 'period' => 'week', 'approval_always' => '1']);
+
+        self::assertSame(422, $this->client->getResponse()->getStatusCode());
+        $shown = $this->client->getCrawler()->filter('#buyer-update-'.$buyer->getId())->form()->getPhpValues();
+        self::assertSame(['approver', '1OO', '900', 'week', '1'], [$shown['role_code'], $shown['order_limit'], $shown['period_limit'], $shown['period'], $shown['approval_always']]);
+        self::assertSame('buyer', CompanyCustomerQuery::create()->filterByCustomerId($buyer->getId())->findOne()?->getCompanyRole()->getCode());
+    }
+
+    public function testARefusedRoleComesBackAsItWasTyped(): void
+    {
+        $company = $this->company('Typed Role Co');
+        $other = $this->roleOf('hands', $company);
+        $token = $this->sessionToken();
+        $typed = ['_token' => $token, 'code' => 'buyer', 'title' => 'Typed role', 'permissions' => ['order.place']];
+
+        $this->client->request('POST', self::ROLES_URL.'/save', $typed);
+        self::assertSame(422, $this->client->getResponse()->getStatusCode());
+        $shown = $this->client->getCrawler()->filter('[data-testid="company-role-form"]')->form()->getPhpValues();
+        self::assertSame(['buyer', 'Typed role', ['order.place']], [$shown['code'], $shown['title'], $shown['permissions']]);
+
+        $this->client->request('POST', self::LIST_URL.'/'.$company->getId().'/roles/save', $typed);
+        self::assertSame(422, $this->client->getResponse()->getStatusCode());
+        $page = $this->client->getCrawler();
+        self::assertCount(1, $page->filter('[data-testid="company-role-new"][open]'));
+        $shown = $page->filter('[data-testid="company-role-new-form"]')->form()->getPhpValues();
+        self::assertSame(['buyer', 'Typed role', ['order.place']], [$shown['code'], $shown['title'], $shown['permissions']]);
+        self::assertCount(0, $page->filter('[data-testid="company-role-'.$other->getId().'"][open]'), 'The other roles are left alone.');
+        self::assertNotSame('Typed role', $page->filter('[data-testid="company-role-'.$other->getId().'-form"] input[name="title"]')->attr('value'));
     }
 
     public function testASharedRoleIsCreatedEditedAndDeletedAndTheInstalledOnesAreReadOnly(): void

@@ -125,7 +125,7 @@ final class CouponController
         $page = min($page, $pages);
 
         $rows = [];
-        $dateFormat = $this->defaultDateFormat();
+        $dates = new \IntlDateFormatter($request->getLocale(), \IntlDateFormatter::MEDIUM, \IntlDateFormatter::SHORT);
         $typeLabels = $this->couponTypeLabels();
         $coupons = [];
         foreach ($query->offset(($page - 1) * self::PAGE_SIZE)->limit(self::PAGE_SIZE)->find() as $coupon) {
@@ -136,7 +136,7 @@ final class CouponController
         // One grouped count for the whole page, never one query per row.
         $exclusionCounts = $this->stacking->exclusionCounts(array_map(static fn (Coupon $coupon): int => (int) $coupon->getId(), $coupons));
         foreach ($coupons as $coupon) {
-            $rows[] = $this->couponToRow($coupon, $dateFormat, $typeLabels, $exclusionCounts[(int) $coupon->getId()] ?? 0);
+            $rows[] = $this->couponToRow($coupon, $dates, $typeLabels, $exclusionCounts[(int) $coupon->getId()] ?? 0);
         }
 
         return new Response($this->twig->render(self::LIST_TEMPLATE, [
@@ -311,8 +311,12 @@ final class CouponController
 
         $manager = $this->couponFactory->buildCouponFromModel($coupon);
 
+        $conditions = $manager->getConditions();
+        $conditionIndex = $request->request->get('conditionIndex');
+        $editedIndex = $conditionIndex !== null && $conditionIndex !== '' && (int) $conditionIndex >= 0 ? (int) $conditionIndex : null;
+
         try {
-            $built = $this->conditionsRenderer->buildConditionFromRequest($request);
+            $built = $this->conditionsRenderer->buildConditionFromRequest($request, null === $editedIndex ? null : ($conditions[$editedIndex] ?? null));
         } catch (InvalidConditionOperatorException|InvalidConditionValueException) {
             // The exception constructor already logged the detailed error.
             return new Response(
@@ -325,11 +329,8 @@ final class CouponController
             return new Response('', Response::HTTP_NOT_FOUND);
         }
 
-        $conditions = $manager->getConditions();
-        $conditionIndex = $request->request->get('conditionIndex');
-
-        if ($conditionIndex !== null && $conditionIndex !== '' && (int) $conditionIndex >= 0) {
-            $conditions[(int) $conditionIndex] = $built;
+        if (null !== $editedIndex) {
+            $conditions[$editedIndex] = $built;
         } else {
             $conditions[] = $built;
         }
@@ -418,8 +419,8 @@ final class CouponController
         $dateFormat = $this->defaultDateFormat();
         $postedExpiration = trim((string) ($data['expirationDate'] ?? ''));
         $postedStart = trim((string) ($data['startDate'] ?? ''));
-        $expiration = \DateTime::createFromFormat($dateFormat, $postedExpiration);
-        $start = $postedStart !== '' ? \DateTime::createFromFormat($dateFormat, $postedStart) : null;
+        $expiration = self::calendarDate($dateFormat, $postedExpiration);
+        $start = $postedStart !== '' ? self::calendarDate($dateFormat, $postedStart) : null;
 
         if ($postedExpiration !== '' && $expiration === false) {
             return $this->renderWithError($request, $coupon, $this->unreadableDateMessage(false, $dateFormat));
@@ -569,7 +570,7 @@ final class CouponController
      *
      * @return array<string, mixed>
      */
-    private function couponToRow(Coupon $coupon, string $dateFormat, array $typeLabels, int $exclusionCount = 0): array
+    private function couponToRow(Coupon $coupon, \IntlDateFormatter $dates, array $typeLabels, int $exclusionCount = 0): array
     {
         $id = (int) $coupon->getId();
         $editHref = $this->urls->generate(self::EDIT_ROUTE, ['couponId' => $id]);
@@ -588,9 +589,10 @@ final class CouponController
             'mode_label' => $this->modeLabel($coupon),
             'type' => $typeLabels[$coupon->getType()] ?? (string) $coupon->getType(),
             'enabled' => (bool) $coupon->getIsEnabled(),
+            'state' => $coupon->getIsEnabled() ? 'enabled' : 'disabled',
             'enabled_label' => $coupon->getIsEnabled() ? $this->translator->trans('Enabled') : $this->translator->trans('Disabled'),
-            'start_date' => null === $coupon->getStartDate() ? '' : (string) $coupon->getStartDate($dateFormat),
-            'expiration_date' => null === $coupon->getExpirationDate() ? '' : (string) $coupon->getExpirationDate($dateFormat),
+            'start_date' => null === $coupon->getStartDate() ? '' : (string) $dates->format($coupon->getStartDate()),
+            'expiration_date' => null === $coupon->getExpirationDate() ? '' : (string) $dates->format($coupon->getExpirationDate()),
             'days_left' => $this->daysLeftLabel($coupon),
             'priority' => (int) $coupon->getPriority(),
             'stacking' => $this->stackingLabel($coupon, $exclusionCount),
@@ -678,6 +680,18 @@ final class CouponController
         $defaultLang = LangQuery::create()->findOneByByDefault(1);
 
         return $defaultLang?->getLocale() ?? 'en_US';
+    }
+
+    /**
+     * False for a text that is not a date of the format, 31 February included: PHP reads it as
+     * a day of March, with a warning.
+     */
+    private static function calendarDate(string $format, string $typed): \DateTime|false
+    {
+        $date = \DateTime::createFromFormat($format, $typed);
+        $errors = \DateTime::getLastErrors();
+
+        return false === $errors || 0 === $errors['warning_count'] ? $date : false;
     }
 
     private function unreadableDateMessage(bool $startDate, string $dateFormat): string

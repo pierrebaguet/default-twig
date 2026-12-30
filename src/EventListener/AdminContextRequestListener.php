@@ -19,6 +19,7 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Thelia\Controller\Admin\BaseAdminController;
 use Thelia\Core\HttpFoundation\Request as TheliaRequest;
+use Thelia\Core\HttpFoundation\RequestPath;
 
 /**
  * Stamps the request as admin-typed when the path matches `/admin/...` so that
@@ -28,8 +29,6 @@ use Thelia\Core\HttpFoundation\Request as TheliaRequest;
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 32)]
 final readonly class AdminContextRequestListener
 {
-    private const ADMIN_PATH_PREFIX = '/admin';
-
     public function __invoke(RequestEvent $event): void
     {
         if (!$event->isMainRequest()) {
@@ -42,7 +41,7 @@ final readonly class AdminContextRequestListener
             return;
         }
 
-        if (str_starts_with($request->getPathInfo(), self::ADMIN_PATH_PREFIX)) {
+        if (RequestPath::isBackOffice($request)) {
             $request->setControllerType(BaseAdminController::CONTROLLER_TYPE);
         }
     }

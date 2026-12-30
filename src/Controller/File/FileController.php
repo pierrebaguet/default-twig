@@ -39,6 +39,7 @@ use Thelia\Core\Event\Document\DocumentEvent;
 use Thelia\Core\Event\File\FileCreateOrUpdateEvent;
 use Thelia\Core\Event\Image\ImageEvent;
 use Thelia\Core\Event\TheliaEvents;
+use Thelia\Core\File\Exception\FileException;
 use Thelia\Core\File\FileManager;
 use Thelia\Core\File\FileModelInterface;
 use Thelia\Core\File\LocalizedFileModelInterface;
@@ -52,6 +53,7 @@ use Thelia\Domain\Media\AltTextResolver;
 use Thelia\Domain\Media\DTO\ImageUpdateDTO;
 use Thelia\Domain\Media\MediaFacade;
 use Thelia\Model\LangQuery;
+use Thelia\Model\ModuleQuery;
 use Thelia\Tools\TokenProvider;
 use Twig\Environment;
 
@@ -176,7 +178,7 @@ final class FileController
     public function imageUpdateInline(string $parentType, int $imageId, Request $request): Response
     {
         $resource = $this->resources->getResource($parentType);
-        if ($denied = $this->access->check($resource, [], AccessManager::UPDATE)) {
+        if ($denied = $this->access->check($resource, $this->modulesOfFile('image', $parentType, $imageId), AccessManager::UPDATE)) {
             return $denied;
         }
 
@@ -292,7 +294,7 @@ final class FileController
     private function renderEditPage(string $kind, string $parentType, int $fileId, Request $request): Response
     {
         $resource = $this->resources->getResource($parentType);
-        if ($denied = $this->access->check($resource, [], AccessManager::UPDATE)) {
+        if ($denied = $this->access->check($resource, $this->modulesOfFile($kind, $parentType, $fileId), AccessManager::UPDATE)) {
             return $denied;
         }
 
@@ -338,7 +340,7 @@ final class FileController
     private function processEditPage(string $kind, string $parentType, int $fileId, Request $request, string $eventName): Response
     {
         $resource = $this->resources->getResource($parentType);
-        if ($denied = $this->access->check($resource, [], AccessManager::UPDATE)) {
+        if ($denied = $this->access->check($resource, $this->modulesOfFile($kind, $parentType, $fileId), AccessManager::UPDATE)) {
             return $denied;
         }
 
@@ -442,6 +444,44 @@ final class FileController
         $model = $modelInstance->getQueryInstance()->findPk($fileId);
 
         return $model instanceof FileModelInterface ? $model : null;
+    }
+
+    /**
+     * The module whose access the profile needs on top of the right on the modules, when the
+     * file belongs to one. It is read from the stored file: the address may name another.
+     *
+     * @return list<string>
+     */
+    private function modulesOfFile(string $kind, string $parentType, int $fileId): array
+    {
+        if (!$this->isModule($parentType)) {
+            return [];
+        }
+
+        try {
+            $parentId = $this->loadFileModel($kind, $parentType, $fileId)?->getParentId();
+        } catch (FileException) {
+            // A kind of file modules do not have: the action answers it its own way.
+            return [];
+        }
+
+        return $parentId === null ? [] : $this->modulesOfParent($parentType, (int) $parentId);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function modulesOfParent(string $parentType, int $parentId): array
+    {
+        $module = $this->isModule($parentType) ? ModuleQuery::create()->findPk($parentId) : null;
+
+        return $module === null ? [] : [(string) $module->getCode()];
+    }
+
+    /** The file types and the resources are looked up whatever the case of the parent type. */
+    private function isModule(string $parentType): bool
+    {
+        return strtolower($parentType) === 'module';
     }
 
     private function buildMetadataForm(string $kind, ?array $data = null)
@@ -557,8 +597,9 @@ final class FileController
         }
 
         $items = $this->fetchItems($kind, $parentType, $parentId);
-        $canUpdate = $this->access->check($resource, [], AccessManager::UPDATE) === null;
-        $canDelete = $this->access->check($resource, [], AccessManager::DELETE) === null;
+        $modules = $this->modulesOfParent($parentType, $parentId);
+        $canUpdate = $this->access->can($resource, AccessManager::UPDATE, $modules);
+        $canDelete = $this->access->can($resource, AccessManager::DELETE, $modules);
 
         return new Response($this->twig->render('@BackOfficeDefaultTwig/file/_list.html.twig', [
             'kind' => $kind,
@@ -582,7 +623,7 @@ final class FileController
 
         // Rendered as a sub-request of the sheet of the parent: a refusal here would break the whole
         // sheet, so a reader gets the list without the upload forms.
-        $canUpload = $this->access->canUpdate($resource);
+        $canUpload = $this->access->can($resource, AccessManager::UPDATE, $this->modulesOfParent($parentType, $parentId));
 
         return new Response($this->twig->render('@BackOfficeDefaultTwig/file/_form.html.twig', [
             'kind' => $kind,
@@ -607,7 +648,7 @@ final class FileController
     private function handleSave(string $kind, string $parentType, int $parentId, Request $request): Response
     {
         $resource = $this->resources->getResource($parentType);
-        if ($denied = $this->access->check($resource, [], AccessManager::UPDATE)) {
+        if ($denied = $this->access->check($resource, $this->modulesOfParent($parentType, $parentId), AccessManager::UPDATE)) {
             return $denied;
         }
 
@@ -631,7 +672,7 @@ final class FileController
     private function handleDelete(string $kind, string $parentType, int $fileId, string $eventName): Response
     {
         $resource = $this->resources->getResource($parentType);
-        if ($denied = $this->access->check($resource, [], AccessManager::DELETE)) {
+        if ($denied = $this->access->check($resource, $this->modulesOfFile($kind, $parentType, $fileId), AccessManager::DELETE)) {
             return $denied;
         }
 
@@ -649,7 +690,7 @@ final class FileController
     private function handleToggle(string $kind, string $parentType, int $fileId, string $eventName): Response
     {
         $resource = $this->resources->getResource($parentType);
-        if ($denied = $this->access->check($resource, [], AccessManager::UPDATE)) {
+        if ($denied = $this->access->check($resource, $this->modulesOfFile($kind, $parentType, $fileId), AccessManager::UPDATE)) {
             return $denied;
         }
 
@@ -666,14 +707,14 @@ final class FileController
 
     private function handlePosition(string $kind, string $parentType, Request $request, string $eventName): Response
     {
+        $fileId = (int) $request->request->get('file_id', 0);
         $resource = $this->resources->getResource($parentType);
-        if ($denied = $this->access->check($resource, [], AccessManager::UPDATE)) {
+        if ($denied = $this->access->check($resource, $this->modulesOfFile($kind, $parentType, $fileId), AccessManager::UPDATE)) {
             return $denied;
         }
 
         $this->checkCsrf();
 
-        $fileId = (int) $request->request->get('file_id', 0);
         $position = (int) $request->request->get('position', 0);
         if ($fileId === 0 || $position === 0) {
             return new JsonResponse(['error' => $this->translator->trans('Missing file_id or position.')], Response::HTTP_BAD_REQUEST);
@@ -691,7 +732,7 @@ final class FileController
     private function handleUpdateTitle(string $kind, string $parentType, int $fileId, Request $request, string $eventName): Response
     {
         $resource = $this->resources->getResource($parentType);
-        if ($denied = $this->access->check($resource, [], AccessManager::UPDATE)) {
+        if ($denied = $this->access->check($resource, $this->modulesOfFile($kind, $parentType, $fileId), AccessManager::UPDATE)) {
             return $denied;
         }
 

@@ -22,6 +22,7 @@ use Symfony\Component\Translation\MessageCatalogueInterface;
 use Symfony\Component\Translation\TranslatorBagInterface;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Thelia\Core\HttpFoundation\RequestPath;
 use Thelia\Core\Translation\Translator as TheliaTranslator;
 
 /**
@@ -127,6 +128,6 @@ final readonly class ModuleAwareTranslator implements TranslatorInterface, Trans
     {
         $request = $this->requestStack->getMainRequest();
 
-        return null !== $request && str_starts_with($request->getPathInfo(), '/admin');
+        return null !== $request && RequestPath::isBackOffice($request);
     }
 }

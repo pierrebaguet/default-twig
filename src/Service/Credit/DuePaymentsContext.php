@@ -26,6 +26,7 @@ use Thelia\Domain\Credit\DTO\AgeingBracket;
 use Thelia\Domain\Credit\DTO\DuePaymentsFilter;
 use Thelia\Domain\Credit\Service\DuePaymentsReader;
 use Thelia\Domain\DataTransfer\Export\Type\DuePaymentsExport;
+use Thelia\Domain\SaleUnit\Access\AdminSaleUnitScope;
 use Thelia\Model\CompanyQuery;
 use Thelia\Model\Currency;
 use Thelia\Model\CustomerQuery;
@@ -47,6 +48,7 @@ final readonly class DuePaymentsContext
         private UrlGeneratorInterface $urls,
         private TranslatorInterface $translator,
         private PortfolioAccess $portfolio,
+        private AdminSaleUnitScope $saleUnitScope,
     ) {
     }
 
@@ -72,6 +74,7 @@ final readonly class DuePaymentsContext
             null === $company ? null : (int) $company->getId(),
             $bracket,
             portfolioOfAdminId: $this->portfolio->scopeAdminId(),
+            saleUnitIds: $this->saleUnitScope->allowedSaleUnitIds(),
         );
         $page = $this->due->page($filter, (int) $request->query->get('page', 1));
         $params = array_filter([

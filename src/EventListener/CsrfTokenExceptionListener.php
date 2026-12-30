@@ -19,6 +19,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Thelia\Core\HttpFoundation\RequestPath;
 use Thelia\Core\Security\Exception\TokenAuthenticationException;
 
 /**
@@ -30,8 +31,6 @@ use Thelia\Core\Security\Exception\TokenAuthenticationException;
 #[AsEventListener(event: KernelEvents::EXCEPTION)]
 final readonly class CsrfTokenExceptionListener
 {
-    private const ADMIN_PATH_PREFIX = '/admin';
-
     public function __invoke(ExceptionEvent $event): void
     {
         if (!$event->getThrowable() instanceof TokenAuthenticationException) {
@@ -39,7 +38,7 @@ final readonly class CsrfTokenExceptionListener
         }
 
         $request = $event->getRequest();
-        if (!str_starts_with($request->getPathInfo(), self::ADMIN_PATH_PREFIX)) {
+        if (!RequestPath::isBackOffice($request)) {
             return;
         }
 

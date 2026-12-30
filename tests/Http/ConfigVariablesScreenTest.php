@@ -92,7 +92,7 @@ final class ConfigVariablesScreenTest extends WebIntegrationTestCase
         $purposes = $crawler->filter('[data-testid="datatable-variables-cell-title"] .bo-datatable__wrap');
         self::assertGreaterThan(0, $purposes->count(), 'The purpose cells do not break: the table widens with the longest sentence.');
 
-        $header = $crawler->filter('[data-testid="datatable-variables"] thead th')->first();
+        $header = $crawler->filter('[data-testid="datatable-variables"] thead th:not(.bo-datatable__details-col)')->first();
         self::assertStringContainsString('bo-datatable__wrap-head', (string) $header->attr('class'), 'The header of the column breaks too.');
     }
 

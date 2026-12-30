@@ -4,8 +4,8 @@
 {% block body_testid %}order-list{% endblock %}
 
 {% block breadcrumb %}
-    <nav aria-label="breadcrumb" class="mb-1">
-        <ol class="breadcrumb mb-0">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ path('admin.home') }}">{{ 'Home'|trans }}</a></li>
             <li class="breadcrumb-item active" aria-current="page">{{ 'Orders'|trans }}</li>
         </ol>
@@ -30,17 +30,18 @@
             {% endblock %}
         {% endembed %}
 
-        <form method="get" action="{{ path('admin.order.list') }}" class="bo-order-filters" data-testid="order-search-form">
+        <form method="get" action="{{ path('admin.order.list') }}" class="bo-order-filters" data-testid="order-search-form"
+              data-controller="bo-lazy-bounds" data-bo-lazy-bounds-url-value="{{ filters.bounds_url }}">
             <div class="row g-2 align-items-end">
-                <div class="col-md-9">
+                <div class="col-md">
                     <label class="form-label" for="order-search-q">{{ 'Search'|trans }}</label>
                     <input type="search" id="order-search-q" name="q" value="{{ filters.search_input }}"
                            class="form-control"
                            placeholder="{{ 'Reference, customer name or email'|trans }}"
                            data-testid="order-search-input">
                 </div>
-                <div class="col-md-3 d-flex align-items-end gap-2">
-                    <button type="submit" class="btn btn-primary flex-grow-1" data-testid="order-search-submit">
+                <div class="col-md-auto d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-outline-primary flex-grow-1" data-testid="order-search-submit">
                         <i class="bi bi-funnel me-1" aria-hidden="true"></i>{{ 'Apply'|trans }}
                     </button>
                     <a href="{{ filters.clear_all_url }}" class="btn btn-outline-secondary" data-testid="order-reset">{{ 'Reset'|trans }}</a>
@@ -113,9 +114,9 @@
                                    title="{{ 'Includes postage and discount'|trans }}"></i>
                             </legend>
                             <div class="bo-range-slider" data-controller="bo-range-slider"
-                                 data-bo-range-slider-min-value="{{ filters.amount_slider.min }}"
-                                 data-bo-range-slider-max-value="{{ filters.amount_slider.max }}"
-                                 data-bo-range-slider-step-value="{{ filters.amount_slider.step }}">
+                                 data-bo-range-slider-min-value="0" data-bo-range-slider-max-value="100"
+                                 data-bo-range-slider-pending-value="true"
+                                 data-bo-lazy-bounds-target="slider" data-bounds="amount">
                                 <div class="bo-range-slider__rail">
                                     <div class="bo-range-slider__track">
                                         <div class="bo-range-slider__fill" data-bo-range-slider-target="fill"></div>
@@ -123,16 +124,12 @@
                                     <input type="range" class="bo-range-slider__handle"
                                            data-bo-range-slider-target="minRange"
                                            data-action="input->bo-range-slider#onMinRange"
-                                           min="{{ filters.amount_slider.min }}" max="{{ filters.amount_slider.max }}"
-                                           step="{{ filters.amount_slider.step }}"
-                                           value="{{ filters.amount_slider.min }}"
+                                           min="0" max="100" value="0" disabled
                                            aria-label="{{ 'Min'|trans }}">
                                     <input type="range" class="bo-range-slider__handle"
                                            data-bo-range-slider-target="maxRange"
                                            data-action="input->bo-range-slider#onMaxRange"
-                                           min="{{ filters.amount_slider.min }}" max="{{ filters.amount_slider.max }}"
-                                           step="{{ filters.amount_slider.step }}"
-                                           value="{{ filters.amount_slider.max }}"
+                                           min="0" max="100" value="100" disabled
                                            aria-label="{{ 'Max'|trans }}">
                                 </div>
                                 <div class="row g-1 mt-1">
@@ -239,9 +236,9 @@
                         <fieldset>
                             <legend class="form-label">{{ 'Number of items'|trans }}</legend>
                             <div class="bo-range-slider" data-controller="bo-range-slider"
-                                 data-bo-range-slider-min-value="{{ filters.items_slider.min }}"
-                                 data-bo-range-slider-max-value="{{ filters.items_slider.max }}"
-                                 data-bo-range-slider-step-value="{{ filters.items_slider.step }}">
+                                 data-bo-range-slider-min-value="0" data-bo-range-slider-max-value="100"
+                                 data-bo-range-slider-pending-value="true"
+                                 data-bo-lazy-bounds-target="slider" data-bounds="items">
                                 <div class="bo-range-slider__rail">
                                     <div class="bo-range-slider__track">
                                         <div class="bo-range-slider__fill" data-bo-range-slider-target="fill"></div>
@@ -249,16 +246,12 @@
                                     <input type="range" class="bo-range-slider__handle"
                                            data-bo-range-slider-target="minRange"
                                            data-action="input->bo-range-slider#onMinRange"
-                                           min="{{ filters.items_slider.min }}" max="{{ filters.items_slider.max }}"
-                                           step="{{ filters.items_slider.step }}"
-                                           value="{{ filters.items_slider.min }}"
+                                           min="0" max="100" value="0" disabled
                                            aria-label="{{ 'Min'|trans }}">
                                     <input type="range" class="bo-range-slider__handle"
                                            data-bo-range-slider-target="maxRange"
                                            data-action="input->bo-range-slider#onMaxRange"
-                                           min="{{ filters.items_slider.min }}" max="{{ filters.items_slider.max }}"
-                                           step="{{ filters.items_slider.step }}"
-                                           value="{{ filters.items_slider.max }}"
+                                           min="0" max="100" value="100" disabled
                                            aria-label="{{ 'Max'|trans }}">
                                 </div>
                                 <div class="row g-1 mt-1">
@@ -346,7 +339,7 @@
                            href="{{ chip.remove_url }}"
                            data-testid="order-active-chip-{{ chip.key }}"
                            title="{{ 'Remove this filter'|trans }}">
-                            <span class="bo-order-filters__chip-label">{{ chip.label }}:</span>
+                            <span class="bo-order-filters__chip-label">{{ chip.label }}{{ ':'|trans }}</span>
                             <strong class="bo-order-filters__chip-value">{{ chip.value }}</strong>
                             <i class="bi bi-x-lg" aria-hidden="true"></i>
                         </a>
@@ -422,19 +415,24 @@
                 column_html('order_html', 'Order'|trans, 'start', 'created_at'),
                 column_html('customer_html', 'Customer'|trans, visibleFrom: 'lg'),
                 column_html('total_html', 'Total'|trans, 'end'),
-                column_badge('status_code', 'Status'|trans, {}, 'start', 'status', 'status_color', noteKey: 'sale_unit'),
+                column_badge('status_code', 'Status'|trans, {}, 'start', 'status', 'status_color', visibleFrom: 'md', noteKey: 'sale_unit'),
                 column_html('payment_delivery_html', ('Payment'|trans) ~ ' / ' ~ ('Delivery'|trans), visibleFrom: 'xl'),
                 column_actions('_actions', 'Actions'|trans, labelHidden: true),
             ] %}
             {#- A selection serves to change the status, or to print the picking slip, which a viewer may do. -#}
             {% if is_granted('UPDATE', 'admin.order') or picking_slip_available %}
-                {% set order_columns = [column_select('_select', 'Select this order'|trans, 'id', 'ref', stateKey: 'status_id')]|merge(order_columns) %}
+                {% set order_columns = [column_select('_select', 'Select this order'|trans, 'id', 'ref', visibleFrom: 'md', stateKey: 'status_id')]|merge(order_columns) %}
             {% endif %}
+
+            {#- On a phone the status sits under the order: its own column would push the total out of sight. -#}
+            {% set order_rows = rows|map(row => row|merge({
+                order_html: row.order_html ~ '<div class="d-md-none mt-1"><span class="badge" style="background-color: ' ~ row.status_color|e ~ '; color: ' ~ contrast_text_color(row.status_color) ~ ';">' ~ row.status|e ~ '</span></div>',
+            })) %}
 
             {{ component('BoDataTable', {
                 id: 'orders',
                 columns: order_columns,
-                rows: rows,
+                rows: order_rows,
                 emptyMessage: 'No order matches the current filters.'|trans,
                 sortField: filters.sort_field,
                 sortDirection: filters.sort_direction,

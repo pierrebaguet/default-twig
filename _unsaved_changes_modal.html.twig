@@ -4,6 +4,7 @@
       - entity:                 id and data-testid prefix (e.g. "product", "category")
       - one_form_message:       translated, one changed form when leaving
       - several_forms_message:  translated, several changed forms when leaving
+      - submit_message:         optional, translated, a form sent while another one is changed
     The controller shows the buttons and the message of its case, and writes the tab names.
 #}
 <div class="modal fade" id="{{ entity }}-unsaved-changes-modal" tabindex="-1" aria-hidden="true" data-testid="{{ entity }}-unsaved-changes-modal">
@@ -19,7 +20,7 @@
             <div class="modal-body">
                 <p class="mb-0" data-bo-unsaved-changes-target="oneFormMessage">{{ one_form_message }}</p>
                 <p class="mb-0" data-bo-unsaved-changes-target="severalFormsMessage" data-testid="{{ entity }}-unsaved-several" hidden>{{ several_forms_message }}</p>
-                <p class="mb-0" data-bo-unsaved-changes-target="submitMessage" data-testid="{{ entity }}-unsaved-submit" hidden>{{ 'The changes you have not saved in these tabs will be lost:'|trans }}</p>
+                <p class="mb-0" data-bo-unsaved-changes-target="submitMessage" data-testid="{{ entity }}-unsaved-submit" hidden>{{ submit_message ?? 'The changes you have not saved in these tabs will be lost:'|trans }}</p>
                 <p class="fw-semibold mt-2 mb-0" data-bo-unsaved-changes-target="tabNames" data-testid="{{ entity }}-unsaved-tabs" hidden></p>
             </div>
             <div class="modal-footer">

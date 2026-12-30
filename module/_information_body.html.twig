@@ -14,7 +14,7 @@
             <tr><th>{{ 'Subtitle'|trans }}</th><td>{{ module.chapo }}</td></tr>
         {% endif %}
         {% if module.description %}
-            <tr><th>{{ 'Description'|trans }}</th><td>{{ module.description|raw }}</td></tr>
+            <tr><th>{{ 'Description'|trans }}</th><td>{{ module.description|bo_safe_html }}</td></tr>
         {% endif %}
         {% if module.postscriptum %}
             <tr><th>{{ 'Postscriptum'|trans }}</th><td>{{ module.postscriptum }}</td></tr>

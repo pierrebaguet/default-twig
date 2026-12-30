@@ -61,7 +61,7 @@
                         {% endfor %}
                     </select>
                 </div>
-                <div class="col-md-3 d-flex align-items-end gap-2">
+                <div class="col-md-auto d-flex align-items-end gap-2">
                     <button type="submit" class="btn btn-outline-primary flex-grow-1">{{ 'Filter'|trans }}</button>
                     {% if filters.isActive %}
                         <a href="{{ path('admin.order-approval.list') }}" class="btn btn-outline-secondary" data-testid="order-approvals-reset">{{ 'Reset'|trans }}</a>
@@ -74,13 +74,13 @@
             {{ component('BoDataTable', {
                 id: 'order-approvals',
                 columns: [
-                    column('id', 'ID'|trans, 'start', hideBelow: 'md'),
-                    column('company', 'Company'|trans, 'start'),
-                    column('requester', 'Buyer'|trans, 'start', hideBelow: 'md'),
-                    column('total', 'Total'|trans, 'end', leftToRight: true),
-                    column('created_at', 'Requested on'|trans, 'start', hideBelow: 'lg'),
-                    column('expires_at', 'Expires on'|trans, 'start', hideBelow: 'lg'),
+                    column('id', 'ID'|trans, 'start', visibleFrom: 'xl'),
+                    column('company', 'Company'|trans, 'start', wrap: true),
                     column_badge('state', 'Status'|trans, badges, 'center', 'state_label'),
+                    column('requester', 'Buyer'|trans, 'start', visibleFrom: 'md', wrap: true),
+                    column('total', 'Total'|trans, 'end', leftToRight: true, visibleFrom: 'md'),
+                    column('created_at', 'Requested on'|trans, 'start', visibleFrom: 'xl'),
+                    column('expires_at', 'Expires on'|trans, 'start', visibleFrom: 'xl'),
                     column_actions('_actions', 'Actions'|trans),
                 ],
                 rows: rows,

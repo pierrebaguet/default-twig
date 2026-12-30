@@ -74,6 +74,17 @@ final class OrderListLayoutTest extends WebIntegrationTestCase
         self::assertSame('Actions', trim($actions->filter('.visually-hidden')->text('')), 'The title of the actions is read out, out of sight: the single button of the column speaks for itself.');
     }
 
+    public function testTheDatesOfTheListAndOfItsFilterAreWrittenInTheLanguageOfTheAdministrator(): void
+    {
+        $order = $this->factory->order($this->factory->customer($this->factory->customerTitle()));
+        $order->setCreatedAt('2001-01-05 10:00:00')->save($this->getPropelConnection());
+
+        $crawler = $this->client->request('GET', '/admin/orders?created_from=2001-01-05&created_to=2001-01-06');
+
+        self::assertStringContainsString('Jan 5, 2001', $crawler->filter('[data-testid="datatable-orders-table"] time')->first()->text());
+        self::assertStringContainsString('Jan 5, 2001 - Jan 6, 2001', $crawler->filter('[data-testid="order-active-chips"]')->text());
+    }
+
     public function testTheCustomerOpensTheirSheetFromTheListAndFromTheOrderSheet(): void
     {
         $order = $this->factory->order($this->factory->customer($this->factory->customerTitle()));

@@ -110,7 +110,7 @@ final class SupplierController
             $supplier = $this->service->create(SupplierInput::supplier($request, true, $this->access->canView(ProductSupplierController::PRICE_RESOURCE)));
 
             return [\sprintf('Supplier %s created', (string) $supplier->getName()), $this->urls->generate(self::VIEW_ROUTE, ['id' => $supplier->getId()])];
-        });
+        }, keepInput: true);
     }
 
     /**
@@ -186,7 +186,7 @@ final class SupplierController
             }
 
             return \sprintf('Supplier %d updated', $id);
-        });
+        }, keepInput: true);
     }
 
     #[Route('/{id}/toggle-active', name: 'toggle-active', methods: ['POST'], requirements: ['id' => '\d+'])]
@@ -204,8 +204,12 @@ final class SupplierController
     #[Route('/{id}/delete', name: 'delete', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function delete(int $id, Request $request): Response
     {
-        return $this->gate->run($request, AccessManager::DELETE, 'Supplier deletion', $this->viewUrl($id), $id, 'Supplier deleted.', function () use ($id): array {
-            $this->service->delete($id);
+        return $this->gate->run($request, AccessManager::DELETE, 'Supplier deletion', $this->viewUrl($id), $id, 'Supplier deleted.', function () use ($id, $request): array {
+            $left = $this->service->delete($id);
+
+            if ([] !== $left) {
+                $this->flash->add($request, 'warning', $this->translator->trans('Nothing will be ordered from a supplier for %refs%: ordered at each sale, it has no supplier left. Link one, or change what happens when it is out of stock.', ['%refs%' => implode(', ', $left)]));
+            }
 
             return [\sprintf('Supplier %d deleted', $id), $this->urls->generate(self::LIST_ROUTE)];
         });
@@ -218,7 +222,7 @@ final class SupplierController
             $this->service->addClosure($id, SupplierInput::date($request, 'starts_on'), SupplierInput::date($request, 'ends_on'), (string) $request->request->get('label', ''));
 
             return \sprintf('Closure added to supplier %d', $id);
-        });
+        }, keepInput: true);
     }
 
     #[Route('/{id}/closures/{closureId}/delete', name: 'closure.delete', methods: ['POST'], requirements: ['id' => '\d+', 'closureId' => '\d+'])]
@@ -240,7 +244,7 @@ final class SupplierController
             $this->service->saveContact($id, $contactId > 0 ? $contactId : null, SupplierInput::contact($request));
 
             return \sprintf('Contact saved on supplier %d', $id);
-        });
+        }, keepInput: true);
     }
 
     #[Route('/{id}/contacts/{contactId}/delete', name: 'contact.delete', methods: ['POST'], requirements: ['id' => '\d+', 'contactId' => '\d+'])]

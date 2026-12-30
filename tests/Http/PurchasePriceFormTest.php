@@ -157,19 +157,24 @@ final class PurchasePriceFormTest extends WebIntegrationTestCase
         $this->save($product, $pse, '');
 
         $before = $this->valuationRow((string) $pse->getRef());
-        self::assertStringContainsString('Selling price excl. tax', $before['text']);
-        self::assertEqualsWithDelta(175.0, $before['value'], 0.01, '7 in stock at 25.');
+        self::assertSame('-', $before['cost'], 'Without a purchase price the value at cost is empty.');
+        self::assertEqualsWithDelta(175.0, $this->amount($before['selling']), 0.01, '7 in stock at 25.');
 
         $this->save($product, $pse, '4');
 
         $after = $this->valuationRow((string) $pse->getRef());
         self::assertStringContainsString('Cost', $after['text']);
         self::assertStringNotContainsString('Selling price excl. tax', $after['text']);
-        self::assertEqualsWithDelta(28.0, $after['value'], 0.01, '7 in stock at the purchase price of 4.');
+        self::assertEqualsWithDelta(28.0, $this->amount($after['cost']), 0.01, '7 in stock at the purchase price of 4.');
+    }
+
+    private function amount(string $cell): float
+    {
+        return (float) preg_replace('/\D/', '', $cell) / 100;
     }
 
     /**
-     * @return array{text: string, value: float}
+     * @return array{text: string, cost: string, selling: string}
      */
     private function valuationRow(string $ref): array
     {
@@ -179,9 +184,13 @@ final class PurchasePriceFormTest extends WebIntegrationTestCase
             $rows = $crawler->filter('[data-testid="report-stock-row"]');
             foreach ($rows as $row) {
                 if ($ref === trim($row->getElementsByTagName('code')->item(0)?->textContent ?? '')) {
-                    $value = (new \Symfony\Component\DomCrawler\Crawler($row))->filter('[data-testid="report-stock-value"]')->text('', true);
+                    $cells = new \Symfony\Component\DomCrawler\Crawler($row);
 
-                    return ['text' => preg_replace('/\s+/u', ' ', $row->textContent) ?? '', 'value' => (float) preg_replace('/\D/', '', $value) / 100];
+                    return [
+                        'text' => preg_replace('/\s+/u', ' ', $row->textContent) ?? '',
+                        'cost' => $cells->filter('[data-testid="report-stock-value"]')->text('', true),
+                        'selling' => $cells->filter('[data-testid="report-stock-selling-value"]')->text('', true),
+                    ];
                 }
             }
             if (\count($rows) < 25) {

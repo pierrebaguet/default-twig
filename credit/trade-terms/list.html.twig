@@ -50,8 +50,11 @@
                         <option value="0"{% if filters.active is same as(false) %} selected{% endif %}>{{ 'Inactive'|trans }}</option>
                     </select>
                 </div>
-                <div class="col-md-3 d-flex align-items-end">
-                    <button type="submit" class="btn btn-outline-primary w-100">{{ 'Filter'|trans }}</button>
+                <div class="col-md-auto d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-outline-primary flex-grow-1">{{ 'Filter'|trans }}</button>
+                    {% if filters.q or filters.active is not null %}
+                        <a href="{{ path('admin.trade_terms.list') }}" class="btn btn-outline-secondary" data-testid="trade-terms-filter-reset">{{ 'Reset'|trans }}</a>
+                    {% endif %}
                 </div>
             </form>
 
@@ -60,14 +63,14 @@
             {{ component('BoDataTable', {
                 id: 'trade-terms',
                 columns: [
-                    column('code', 'Code'|trans, 'start', 'code'),
-                    column('title', 'Title'|trans, 'start', hideBelow: 'md'),
-                    column('delay', 'Payment delay'|trans, 'end', 'payment_delay_days'),
-                    column('start', 'Delay starts at'|trans, 'start', hideBelow: 'lg'),
-                    column('limit', 'Credit limit'|trans, 'end', 'credit_limit', leftToRight: true),
-                    column('priority', 'Priority'|trans, 'end', 'priority', hideBelow: 'md'),
-                    column('assignments', 'Assignments'|trans, 'end', hideBelow: 'lg'),
+                    column_html('code_html', 'Code'|trans, 'start', 'code'),
                     column_badge('active', 'Status'|trans, { active: 'success', inactive: 'secondary' }, 'center', 'active_label'),
+                    column('title', 'Title'|trans, 'start', visibleFrom: 'md', wrap: true),
+                    column('delay', 'Payment delay'|trans, 'end', 'payment_delay_days', visibleFrom: 'md', wrapHead: true),
+                    column('start', 'Delay starts at'|trans, 'start', visibleFrom: 'xl', wrapHead: true),
+                    column('limit', 'Credit limit'|trans, 'end', 'credit_limit', visibleFrom: 'xl', leftToRight: true),
+                    column('priority', 'Priority'|trans, 'end', 'priority', visibleFrom: 'xl'),
+                    column('assignments', 'Assignments'|trans, 'end', visibleFrom: 'xl'),
                     column_actions('_actions', 'Actions'|trans),
                 ],
                 rows: rows,
@@ -90,6 +93,10 @@
     </div>
 
     {% if is_granted('CREATE', 'admin.customer.credit') %}
+        {% set input = bo_refused_input(path('admin.trade_terms.create')) %}
+        {% if input is not null %}
+            <div hidden data-controller="bo-auto-open-modal" data-bo-auto-open-modal-target-value="#trade-terms-create-modal"></div>
+        {% endif %}
         <div class="modal fade" id="trade-terms-create-modal" tabindex="-1" aria-labelledby="trade-terms-create-title" aria-hidden="true" data-testid="trade-terms-create">
             <div class="modal-dialog">
                 <form method="post" action="{{ path('admin.trade_terms.create') }}" class="modal-content" data-testid="trade-terms-create-form">
@@ -101,12 +108,12 @@
                     <div class="modal-body">
                         <div class="mb-3">
                             <label class="form-label" for="trade-terms-create-code">{{ 'Code'|trans }}</label>
-                            <input type="text" name="code" id="trade-terms-create-code" class="form-control" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9_.\-]*">
+                            <input type="text" name="code" id="trade-terms-create-code" class="form-control" value="{{ input.code ?? '' }}" required maxlength="64" pattern="[A-Za-z0-9][A-Za-z0-9_.\-]*">
                             <div class="form-text">{{ 'A stable name for the set, which a deployment can refer to. Letters, digits, dots, dashes and underscores.'|trans }}</div>
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="trade-terms-create-title-input">{{ 'Title'|trans }}</label>
-                            <input type="text" name="title" id="trade-terms-create-title-input" class="form-control" maxlength="255">
+                            <input type="text" name="title" id="trade-terms-create-title-input" class="form-control" value="{{ input.title ?? '' }}" maxlength="255">
                         </div>
                         <p class="text-muted small mb-0">{{ 'The delay, the credit limit and the other settings are set on the sheet that opens.'|trans }}</p>
                     </div>

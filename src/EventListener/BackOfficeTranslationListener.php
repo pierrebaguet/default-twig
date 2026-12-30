@@ -17,6 +17,7 @@ namespace BackOfficeDefaultTwigBundle\EventListener;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Thelia\Core\EventListener\SessionGuardTrait;
+use Thelia\Core\HttpFoundation\RequestPath;
 use Thelia\Core\HttpFoundation\Session\Session;
 use Thelia\Core\Translation\Translator;
 
@@ -48,7 +49,7 @@ final class BackOfficeTranslationListener
 
         $request = $event->getRequest();
 
-        if (!str_starts_with($request->getPathInfo(), '/admin')) {
+        if (!RequestPath::isBackOffice($request)) {
             return;
         }
 

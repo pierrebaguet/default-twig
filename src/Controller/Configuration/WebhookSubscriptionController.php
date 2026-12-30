@@ -19,6 +19,7 @@ use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFlash;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFormAction;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminLogger;
+use BackOfficeDefaultTwigBundle\Service\Admin\RefusedSubmission;
 use BackOfficeDefaultTwigBundle\UiComponents\DataTable\ListSort;
 use BackOfficeDefaultTwigBundle\UiComponents\DataTable\RowAction;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -75,6 +76,7 @@ final class WebhookSubscriptionController
         private readonly AdminFlash $flash,
         #[Target('webhook_test')]
         private readonly RateLimiterFactoryInterface $testLimiter,
+        private readonly RefusedSubmission $refused,
     ) {
     }
 
@@ -129,7 +131,7 @@ final class WebhookSubscriptionController
             eventFactory: fn (FormInterface $validated): WebhookSubscriptionEvent => $this->subscriptionEvent($validated, null),
             actionLabel: 'Webhook subscription creation',
             successRoute: self::EDIT_ROUTE,
-            renderError: fn (): RedirectResponse => new RedirectResponse($this->urls->generate(self::LIST_ROUTE)),
+            renderError: fn (): Response => $this->refused->redisplay($request, $this->urls->generate(self::LIST_ROUTE)),
             describeForLog: fn (WebhookSubscriptionEvent $event): array => [\sprintf('Webhook subscription %s created', (string) $event->getSubscription()?->getTitle()), $event->getSubscription()?->getId()],
             successParametersResolver: fn (WebhookSubscriptionEvent $event): array => $this->issueSecret($request, $event),
         );
@@ -177,7 +179,7 @@ final class WebhookSubscriptionController
             actionLabel: 'Webhook subscription update',
             successRoute: self::EDIT_ROUTE,
             successParameters: ['webhook_id' => $webhookId],
-            renderError: fn (): RedirectResponse => new RedirectResponse($this->urls->generate(self::EDIT_ROUTE, ['webhook_id' => $webhookId])),
+            renderError: fn (): Response => $this->refused->redisplay($request, $this->urls->generate(self::EDIT_ROUTE, ['webhook_id' => $webhookId])),
             describeForLog: fn (WebhookSubscriptionEvent $event): array => [\sprintf('Webhook subscription %s modified', (string) $event->getSubscription()?->getTitle()), $event->getSubscription()?->getId()],
         );
     }

@@ -83,7 +83,7 @@ final class CompanyBuyerController
             $this->facade->attach($company, $customer, (string) $request->request->get('role_code', ''), $orderLimit, $periodLimit, $period);
 
             return \sprintf('Customer %d attached to company %d', (int) $customer->getId(), $company_id);
-        });
+        }, keepInput: true);
     }
 
     #[Route('/buyers/create', name: 'buyer.create', methods: ['POST'])]
@@ -107,15 +107,17 @@ final class CompanyBuyerController
                 $periodLimit,
                 $period,
             );
+            // The buyer a sales representative creates is one of their customers.
+            $this->portfolio->adopt($customerId);
 
             return \sprintf('Customer %d created and attached to company %d', $customerId, $company_id);
-        });
+        }, keepInput: true);
     }
 
     #[Route('/buyers/{customer_id}/update', name: 'buyer.update', methods: ['POST'], requirements: ['customer_id' => '\d+'])]
     public function update(int $company_id, int $customer_id, Request $request): Response
     {
-        return $this->gate->run($request, AccessManager::UPDATE, self::CHANGE_LABEL, $this->buyersUrl($company_id), $company_id, 'Buyer saved.', function () use ($company_id, $customer_id, $request): string {
+        return $this->gate->run($request, AccessManager::UPDATE, self::CHANGE_LABEL, $this->buyersUrl($company_id, $request->request->getInt('page', 1)), $company_id, 'Buyer saved.', function () use ($company_id, $customer_id, $request): string {
             $membership = $this->membership($company_id, $customer_id);
             $customer = $this->customer($customer_id);
             [$orderLimit, $periodLimit, $period] = CompanyInput::limits($request);
@@ -135,7 +137,7 @@ final class CompanyBuyerController
             }
 
             return \sprintf('Buyer %d of company %d updated', $customer_id, $company_id);
-        });
+        }, keepInput: true);
     }
 
     #[Route('/buyers/{customer_id}/detach', name: 'buyer.detach', methods: ['POST'], requirements: ['customer_id' => '\d+'])]
@@ -168,7 +170,7 @@ final class CompanyBuyerController
             }
 
             return \sprintf('Role %s of company %d saved', (string) $role->getCode(), $company_id);
-        });
+        }, keepInput: true);
     }
 
     #[Route('/roles/{role_id}/delete', name: 'role.delete', methods: ['POST'], requirements: ['role_id' => '\d+'])]
@@ -183,9 +185,9 @@ final class CompanyBuyerController
         });
     }
 
-    private function buyersUrl(int $company_id): string
+    private function buyersUrl(int $company_id, int $page = 1): string
     {
-        return $this->urls->generate('admin.company.view', ['company_id' => $company_id, 'tab' => 'buyers']);
+        return $this->urls->generate('admin.company.view', ['company_id' => $company_id, 'tab' => 'buyers'] + ($page > 1 ? ['page' => $page] : []));
     }
 
     private function require(int $companyId): Company

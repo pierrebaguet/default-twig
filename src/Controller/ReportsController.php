@@ -198,6 +198,7 @@ final class ReportsController
             $days,
             $this->access->canView(MarginScreens::RESOURCE),
             OverstockScreens::coreComputesOverstock() && $this->access->canView(OverstockScreens::RESOURCE),
+            '1' === $request->query->getString('without_cost'),
         );
 
         return new Response($this->twig->render('@BackOfficeDefaultTwig/reports/stock.html.twig', [

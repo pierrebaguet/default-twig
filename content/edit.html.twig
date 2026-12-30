@@ -220,6 +220,7 @@
                     <div class="card-body">
                         <h2 class="h5">{{ 'Folders this content also belongs to'|trans }}</h2>
                         <form action="{{ path('admin.content.additional-folder.add') }}" method="post" class="mb-3" data-testid="content-additional-folder-form">
+                            <input type="hidden" name="_token" value="{{ assignToken() }}">
                             <input type="hidden" name="content_id" value="{{ content.id }}">
                             <div class="input-group">
                                 <select name="additional_folder_id" class="form-select" data-testid="content-additional-folder-select">
@@ -238,7 +239,7 @@
                         {% for folder in additional_folders %}
                             {% set rows = rows|merge([{
                                 'id': folder.id,
-                                'title_html': folder.title ~ (folder.is_default ? ' <span class="badge bg-secondary ms-2">' ~ 'Default folder'|trans ~ '</span>' : ''),
+                                'title_html': folder.title|e ~ (folder.is_default ? ' <span class="badge bg-secondary ms-2">' ~ 'Default folder'|trans ~ '</span>' : ''),
                                 '_actions': folder.is_default ? [] : [ row_action('delete', 'Delete'|trans, folder.delete_url, dataAttributes: { 'bo-post': '' }) ],
                             }]) %}
                         {% endfor %}

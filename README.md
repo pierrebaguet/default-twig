@@ -284,9 +284,10 @@ place, for these fields only. A copy of the whole tab that still names the field
 by place (`quantity[]`, `price[]`) saves nothing, and the page says so: read by combination, its stock and weight
 would be written empty.
 
-Two routes are gone: `admin.product.combination.defaut-price.update`, since a product without combination is saved
-by the route of the grid, and `admin.product.combination.quantity-rules.add-to-all`, since bulk edit fills the
-quantities of the ticked combinations. `QuantityRuleSubmission::fromFields()` went with the first one.
+Two routes are deprecated and kept for the modules that call them: `admin.product.combination.defaut-price.update`,
+since a product without combination is saved by the route of the grid, and
+`admin.product.combination.quantity-rules.add-to-all`, since bulk edit fills the quantities of the ticked combinations.
+`QuantityRuleSubmission::fromFields()` is gone.
 
 A product without combination is shown as a grid of one line, its default combination, saved by the same route as
 the grid; its reference follows the one of the product and cannot be typed. The hooks of the grid
@@ -312,6 +313,72 @@ public function onCombinationsTableRow(HookRenderEvent $event): void
         $this->supplierStockOf($pseId),
         htmlspecialchars($this->trans('Supplier stock', [], MyModule::DOMAIN_NAME)),
     ));
+}
+```
+
+#### Drawing the fields of a module coupon type or condition
+
+A module that brings a coupon type or a coupon condition draws its fields in the coupon screen with a service of
+its own. The type and the condition themselves are declared as for the core: a public service (or public alias)
+whose id is what their `getServiceId()` returns.
+
+| Interface (`BackOfficeDefaultTwigBundle\Service\Coupon\Extension`) | Asked for | Fields posted as |
+|---|---|---|
+| `CouponTypeFragmentInterface` | a type that is not one of the core | `coupon_specific[<name>]` |
+| `CouponConditionFragmentInterface` | a condition that is not one of the core, including one extending a core condition | `<name>[operator]`, `<name>[value]` |
+
+`supports()` says which service id or condition the fragment draws, `template()` names its Twig template and
+`parameters()` adds the variables of that template. Autoconfiguration tags the service, nothing else to declare.
+Without a fragment, a module type gets the fixed amount field; a module condition gets the fields of the core
+condition it extends, or the "not supported" notice.
+
+When two modules support the same type or condition, the first one answering wins. The order is the priority of the
+service, the highest first:
+
+```php
+use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
+
+#[AsTaggedItem(priority: 10)]
+final class MyCouponFragment implements CouponTypeFragmentInterface
+```
+
+A theme released before these interfaces does not have them. A module that stays installable with it keeps its
+fragments in a folder of their own and leaves it out of its services when the interface is missing:
+
+```php
+use BackOfficeDefaultTwigBundle\Service\Coupon\Extension\CouponTypeFragmentInterface;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
+
+public static function configureServices(ServicesConfigurator $servicesConfigurator): void
+{
+    $excluded = [__DIR__.'/I18n/*'];
+
+    if (!interface_exists(CouponTypeFragmentInterface::class)) {
+        $excluded[] = __DIR__.'/BackOffice/CouponFragment/*';
+    }
+
+    $servicesConfigurator->load(self::getModuleCode().'\\', __DIR__)
+        ->exclude($excluded)
+        ->autowire(true)
+        ->autoconfigure(true);
+}
+```
+
+#### Changing the number of the orders in their list
+
+The order list shows each order under its reference, or under its id when the configuration variable
+`order_list_shows_order_id` is `1`. A module that numbers its orders its own way decorates
+`BackOfficeDefaultTwigBundle\Service\Order\OrderListNumber`: whatever it returns is the text of the link to the order,
+and the full reference stays over the link whenever the two differ. Only the text of the link changes.
+
+```php
+#[AsDecorator(decorates: OrderListNumber::class)]
+final readonly class ShortOrderListNumber implements OrderListNumber
+{
+    public function of(Order $order): string
+    {
+        return ltrim(substr((string) $order->getRef(), 3), '0');
+    }
 }
 ```
 

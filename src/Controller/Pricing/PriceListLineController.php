@@ -62,7 +62,7 @@ final class PriceListLineController
             );
 
             return \sprintf('Line %d added to the price list %s', $item->getId(), $priceList->getCode());
-        });
+        }, keepInput: true);
     }
 
     #[Route('/add-product', name: 'add_product')]
@@ -85,7 +85,7 @@ final class PriceListLineController
             );
 
             return \sprintf('%d lines created on the price list %s from the product %s', $result->created, $priceList->getCode(), (string) $request->request->get('product_ref', ''));
-        });
+        }, keepInput: true);
     }
 
     #[Route('/{item_id}/update', name: 'update', requirements: ['item_id' => '\d+'])]
@@ -105,7 +105,7 @@ final class PriceListLineController
             );
 
             return \sprintf('Line %d of the price list %s updated', $item_id, $priceList->getCode());
-        });
+        }, keepInput: true);
     }
 
     #[Route('/{item_id}/delete', name: 'delete', requirements: ['item_id' => '\d+'])]
@@ -124,20 +124,19 @@ final class PriceListLineController
     /**
      * @param callable(\Thelia\Model\PriceList): string $write
      */
-    private function write(int $priceListId, Request $request, string $access, string $label, string|\Closure $success, callable $write): Response
+    private function write(int $priceListId, Request $request, string $access, string $label, string|\Closure $success, callable $write, bool $keepInput = false): Response
     {
-        $back = $this->urls->generate('admin.pricing.price_list.view', array_filter([
-            'price_list_id' => $priceListId,
-            'tab' => 'lines',
-            'q' => trim((string) $request->request->get('q', '')),
-            'page' => max(1, (int) $request->request->get('page', 1)),
-        ], static fn (mixed $value): bool => '' !== $value && 1 !== $value));
+        $search = trim((string) $request->request->get('q', ''));
+        $page = (int) $request->request->get('page', 1);
+        $back = $this->urls->generate('admin.pricing.price_list.view', ['price_list_id' => $priceListId, 'tab' => 'lines']
+            + ('' === $search ? [] : ['q' => $search])
+            + ($page > 1 ? ['page' => $page] : []));
 
         return $this->gate->run($request, $access, $label, $back, $priceListId, $success, function () use ($priceListId, $write): string {
             $priceList = $this->priceLists->find($priceListId)
                 ?? throw new PriceListRefusedException($this->translator->trans('This price list does not exist.'));
 
             return $write($priceList);
-        });
+        }, $keepInput);
     }
 }

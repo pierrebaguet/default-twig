@@ -16,7 +16,7 @@
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ path('admin.home') }}">{{ 'Home'|trans }}</a></li>
-            <li class="breadcrumb-item">{{ 'Reports'|trans }}</li>
+            <li class="breadcrumb-item">{{ 'Statistics'|trans }}</li>
             <li class="breadcrumb-item active" aria-current="page">{{ 'Sales report'|trans }}</li>
         </ol>
     </nav>
@@ -144,14 +144,14 @@
                 <div class="card shadow-sm border-0">
                     <div class="list-group list-group-flush" data-testid="report-category-tree">
                         <div class="list-group-item bg-light d-none d-md-block">
-                            <div class="row g-2 fw-semibold small">
-                                <span class="col-md-4">{{ 'Category'|trans }}</span>
-                                <span class="col-md-2 text-md-end">{{ 'Revenue incl. tax'|trans }}</span>
-                                <span class="col-md-2 text-md-end">{{ 'Previous period'|trans }}</span>
-                                <span class="col-md-1 text-md-end">{{ 'Change'|trans }}</span>
-                                <span class="col-md-1 text-md-end">{{ 'Quantity'|trans }}</span>
-                                <span class="col-md-1 text-md-end">{{ 'Orders'|trans }}</span>
-                                <span class="col-md-1 text-md-end">{{ 'Share'|trans }}</span>
+                            <div class="bo-sales-category__row align-items-end fw-semibold small">
+                                <span>{{ 'Category'|trans }}</span>
+                                <span class="text-md-end">{{ 'Revenue incl. tax'|trans }}</span>
+                                <span class="text-md-end">{{ 'Previous period'|trans }}</span>
+                                <span class="text-md-end">{{ 'Change'|trans }}</span>
+                                <span class="text-md-end">{{ 'Quantity'|trans }}</span>
+                                <span class="text-md-end">{{ 'Orders'|trans }}</span>
+                                <span class="text-md-end">{{ 'Share'|trans }}</span>
                             </div>
                         </div>
                         {% for node in report.categoryTree %}

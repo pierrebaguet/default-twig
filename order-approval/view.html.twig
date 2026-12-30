@@ -58,9 +58,9 @@
                             <dt class="col-sm-5 fw-normal text-muted">{{ 'Expires on'|trans }}</dt>
                             <dd class="col-sm-7" data-testid="order-approval-expires">{{ approval.expiresAt|format_datetime('medium', 'short') }}</dd>
                             <dt class="col-sm-5 fw-normal text-muted">{{ 'Delivery module'|trans }}</dt>
-                            <dd class="col-sm-7">{{ approval.deliveryModuleCode ?? '-' }}</dd>
+                            <dd class="col-sm-7">{{ approval.deliveryModuleCode ? (module_titles[approval.deliveryModuleCode] ?? approval.deliveryModuleCode) : '-' }}</dd>
                             <dt class="col-sm-5 fw-normal text-muted">{{ 'Payment module'|trans }}</dt>
-                            <dd class="col-sm-7">{{ approval.paymentModuleCode ?? '-' }}</dd>
+                            <dd class="col-sm-7">{{ approval.paymentModuleCode ? (module_titles[approval.paymentModuleCode] ?? approval.paymentModuleCode) : '-' }}</dd>
                             {% if approval.orderId %}
                                 <dt class="col-sm-5 fw-normal text-muted">{{ 'Order'|trans }}</dt>
                                 <dd class="col-sm-7"><a href="{{ path('admin.order.update.view', { order_id: approval.orderId }) }}" data-testid="order-approval-order">#{{ approval.orderId }}</a></dd>
@@ -71,7 +71,7 @@
             </div>
             <div class="col-lg-6">
                 <div class="card h-100" data-testid="order-approval-reasons">
-                    <div class="card-header">{{ 'Why it waits'|trans }}</div>
+                    <div class="card-header">{{ can_decide ? 'Why it waits'|trans : 'Reason'|trans }}</div>
                     <div class="card-body">
                         {% if approval.triggers is empty %}
                             <p class="text-muted mb-0">-</p>
@@ -110,7 +110,7 @@
                     <tbody>
                         {% for line in approval.lines %}
                             <tr data-testid="order-approval-line-{{ line.id }}">
-                                <td>{{ line.title }}{% if line.productRef %}<br><small class="text-muted">{{ line.productRef }}</small>{% endif %}</td>
+                                <td>{{ line.title }}{% set line_ref = line.productSaleElementsRef ?: line.productRef %}{% if line_ref %}<br><small class="text-muted">{{ line_ref }}</small>{% endif %}</td>
                                 <td class="text-end">{{ line.quantity }}</td>
                                 <td class="text-end"><span dir="ltr">{{ line.frozenUnitPrice|format_currency(currency) }}</span></td>
                                 <td class="text-end"><span dir="ltr">{{ line.currentUnitPrice is not null ? line.currentUnitPrice|format_currency(currency) : '-' }}</span></td>
@@ -135,7 +135,19 @@
                         {% endfor %}
                     </tbody>
                     <tfoot>
-                        {% if approval.postage != '0.000000' and approval.postage != '0' %}
+                        {# A core that says what the buyer pays lets the total be read line by line, as in the shop. #}
+                        {% set amount_to_pay_known = approval.deliveryAmount is defined and approval.deliveryAmount is not null %}
+                        {% if amount_to_pay_known %}
+                            {% if approval.discount|default(0) != 0 %}
+                                <tr data-testid="order-approval-discount"><th colspan="5" class="text-end fw-normal">{{ 'Discount'|trans }}</th><td class="text-end"><span dir="ltr">-{{ approval.discount|format_currency(currency) }}</span></td><td></td></tr>
+                            {% endif %}
+                            {% if approval.deliveryAmount != 0 %}
+                                <tr data-testid="order-approval-delivery-amount"><th colspan="5" class="text-end fw-normal">{{ 'Delivery'|trans }}</th><td class="text-end"><span dir="ltr">{{ approval.deliveryAmount|format_currency(currency) }}</span></td><td></td></tr>
+                            {% endif %}
+                            {% if approval.giftWrappingAmount is not null and approval.giftWrappingAmount != 0 %}
+                                <tr data-testid="order-approval-gift-wrapping"><th colspan="5" class="text-end fw-normal">{{ approval.giftWrappingTitle ?: 'Gift wrapping'|trans }}</th><td class="text-end"><span dir="ltr">{{ approval.giftWrappingAmount|format_currency(currency) }}</span></td><td></td></tr>
+                            {% endif %}
+                        {% elseif approval.postage != '0.000000' and approval.postage != '0' %}
                             <tr><th colspan="5" class="text-end fw-normal">{{ 'Postage'|trans }}</th><td class="text-end"><span dir="ltr">{{ approval.postage|format_currency(currency) }}</span></td><td></td></tr>
                         {% endif %}
                         <tr><th colspan="5" class="text-end">{{ 'Total'|trans }}</th><td class="text-end fw-semibold" data-testid="order-approval-total"><span dir="ltr">{{ total }}</span></td><td></td></tr>

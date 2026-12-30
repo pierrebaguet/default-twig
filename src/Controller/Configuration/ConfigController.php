@@ -350,13 +350,14 @@ final class ConfigController
 
         $templateType = $this->templateTypeForVariable($name);
         if ($templateType !== null) {
-            return $this->wrapWithRevert($this->renderTemplateSelect($id, $value, $templateType));
+            return $this->wrapWithRevert($this->renderTemplateSelect($id, $value, $templateType, (string) $name));
         }
 
         return $this->wrapWithRevert(\sprintf(
-            '<input type="text" class="form-control form-control-sm" name="variable[%d]" value="%s" data-bo-inline-revert-target="field" data-action="input->bo-inline-revert#dirty change->bo-inline-revert#dirty" data-testid="variable-inline-value-%d">',
+            '<input type="text" form="variable-values-form" class="form-control form-control-sm" name="variable[%d]" value="%s" aria-label="%s" data-bo-inline-revert-target="field" data-action="input->bo-inline-revert#dirty change->bo-inline-revert#dirty" data-testid="variable-inline-value-%d">',
             $id,
             $escapedValue,
+            htmlspecialchars((string) $name, \ENT_QUOTES | \ENT_HTML5),
             $id,
         ));
     }
@@ -389,7 +390,7 @@ final class ConfigController
         };
     }
 
-    private function renderTemplateSelect(int $id, string $value, int $templateType): string
+    private function renderTemplateSelect(int $id, string $value, int $templateType, string $name): string
     {
         $options = '';
         foreach ($this->templateHelper->getList($templateType) as $template) {
@@ -402,8 +403,9 @@ final class ConfigController
         }
 
         return \sprintf(
-            '<select class="form-select form-select-sm" name="variable[%d]" data-bo-inline-revert-target="field" data-action="change->bo-inline-revert#dirty" data-testid="variable-inline-value-%d">%s</select>',
+            '<select form="variable-values-form" class="form-select form-select-sm" name="variable[%d]" aria-label="%s" data-bo-inline-revert-target="field" data-action="change->bo-inline-revert#dirty" data-testid="variable-inline-value-%d">%s</select>',
             $id,
+            htmlspecialchars($name, \ENT_QUOTES | \ENT_HTML5),
             $id,
             $options,
         );

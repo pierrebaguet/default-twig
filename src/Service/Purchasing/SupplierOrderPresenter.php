@@ -14,8 +14,10 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Service\Purchasing;
 
+use BackOfficeDefaultTwigBundle\Repository\ReplenishmentRepository;
 use BackOfficeDefaultTwigBundle\Repository\SupplierOrderRepository;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
+use BackOfficeDefaultTwigBundle\Service\Listing\LinkCell;
 use BackOfficeDefaultTwigBundle\UiComponents\DataTable\RowAction;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -38,6 +40,8 @@ final readonly class SupplierOrderPresenter
     /** AdminResources::PURCHASE_PRICE, spelled out so the theme still boots on a core without it. */
     public const PRICE_RESOURCE = 'admin.purchase-price';
 
+    private const int STORED_DECIMALS = 6;
+
     public function __construct(
         private SupplierOrderRepository $orders,
         private SupplierCalendar $calendar,
@@ -46,6 +50,8 @@ final readonly class SupplierOrderPresenter
         private TranslatorInterface $translator,
         private AdminAccessChecker $access,
         private PurchasingSupport $purchasing,
+        private ExpectedQuantityReader $expected,
+        private ReplenishmentRepository $replenishment,
     ) {
     }
 
@@ -58,7 +64,7 @@ final readonly class SupplierOrderPresenter
             'draft' => $this->translator->trans('Draft'),
             'sent' => $this->translator->trans('Sent'),
             'partially_received' => $this->translator->trans('Partially received'),
-            'received' => $this->translator->trans('Received'),
+            'received' => $this->translator->trans('Fully received'),
             'closed' => $this->translator->trans('Closed'),
             'cancelled' => $this->translator->trans('Cancelled'),
         ];
@@ -81,9 +87,34 @@ final readonly class SupplierOrderPresenter
             'draft' => 'draft' === $line['state'],
             'state_label' => $states[$line['state']] ?? $line['state'],
             'product_sale_elements_ref' => $line['product_sale_elements_ref'],
-            'still_expected_label' => self::number($line['still_expected']),
+            'still_expected' => $line['still_expected'],
             'expected_on_label' => $this->date($line['expected_on'], $locale),
         ], $lines);
+    }
+
+    /**
+     * What the open orders bring of each combination, as raw numbers: the Twig formats them.
+     *
+     * @param list<int> $combinationIds
+     *
+     * @return array<int, array{ordered: float, in_draft: float, decimals: int, unit_code: string|null}> by combination id
+     */
+    public function productQuantities(array $combinationIds, string $locale): array
+    {
+        $expected = $this->expected->forSaleElements($combinationIds);
+        $labels = $this->replenishment->labels($combinationIds, $locale);
+        $quantities = [];
+
+        foreach ($expected as $id => $quantity) {
+            $quantities[$id] = [
+                'ordered' => $quantity->ordered(),
+                'in_draft' => $quantity->inDraft,
+                'decimals' => $labels[$id]['quantity_decimals'] ?? 0,
+                'unit_code' => $labels[$id]['unit_code'] ?? null,
+            ];
+        }
+
+        return $quantities;
     }
 
     /**
@@ -104,6 +135,7 @@ final readonly class SupplierOrderPresenter
             $rows[] = [
                 'id' => $id,
                 'ref' => (string) $order['ref'],
+                'ref_html' => LinkCell::html($this->urls->generate('admin.supplier_order.view', ['id' => $id]), (string) $order['ref']),
                 'supplier' => (string) $order['supplier_name'],
                 'state' => $late ? 'late' : $state,
                 'state_label' => $late ? $this->translator->trans('Late') : ($labels[$state] ?? $state),
@@ -219,9 +251,19 @@ final readonly class SupplierOrderPresenter
         return ['id' => $id, 'ref' => (string) (OrderQuery::create()->findPk($id)?->getRef() ?? $id)];
     }
 
-    public function money(float $amount, string $currencyCode, string $locale): string
+    /**
+     * @param int|null $maximumDecimals more decimals than the currency has, for a price agreed below the cent
+     */
+    public function money(float $amount, string $currencyCode, string $locale, ?int $maximumDecimals = null): string
     {
-        $formatted = '' === $currencyCode ? false : (new \NumberFormatter($locale, \NumberFormatter::CURRENCY))->formatCurrency($amount, $currencyCode);
+        $formatter = new \NumberFormatter($locale, \NumberFormatter::CURRENCY);
+
+        if ('' !== $currencyCode && null !== $maximumDecimals) {
+            $formatter->setTextAttribute(\NumberFormatter::CURRENCY_CODE, $currencyCode);
+            $formatter->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, $maximumDecimals);
+        }
+
+        $formatted = '' === $currencyCode ? false : $formatter->formatCurrency($amount, $currencyCode);
 
         return false === $formatted ? number_format($amount, 2, '.', ' ').' '.$currencyCode : $formatted;
     }
@@ -256,7 +298,7 @@ final readonly class SupplierOrderPresenter
                 'quantity' => $quantity,
                 'quantity_label' => self::number($quantity),
                 'unit_price' => null === $price ? '' : self::decimal((string) $line->getUnitPrice()),
-                'unit_price_label' => null === $price ? '-' : $this->money($price, $currencyCode, $locale),
+                'unit_price_label' => null === $price ? '-' : $this->money($price, $currencyCode, $locale, self::STORED_DECIMALS),
                 'total_value' => $quantity * ($price ?? 0.0),
                 'total_label' => $this->money($quantity * ($price ?? 0.0), $currencyCode, $locale),
                 'confirmed_quantity' => $confirmed,
@@ -268,9 +310,7 @@ final readonly class SupplierOrderPresenter
                 'gap' => (null !== $confirmed && abs($confirmed - $quantity) > ExpectedQuantityReader::NOTHING)
                     || (null !== $line->getConfirmedOn() && null !== $line->getExpectedOn() && $line->getConfirmedOn('Y-m-d') !== $line->getExpectedOn('Y-m-d')),
                 'received' => (float) $line->getReceivedQuantity(),
-                'received_label' => self::number((float) $line->getReceivedQuantity()),
                 'still_expected' => $stillExpected,
-                'still_expected_label' => self::number($stillExpected),
                 'surplus' => ReceptionProgress::surplus($line),
                 'late' => $stillExpected > ExpectedQuantityReader::NOTHING && null !== $dueOn && $dueOn < date('Y-m-d'),
                 'customer_orders' => array_map(fn (array $asked): array => [
@@ -322,10 +362,10 @@ final readonly class SupplierOrderPresenter
         foreach ($this->orders->receptions($orderId) as $reception) {
             $receptions[] = [
                 'id' => (int) $reception->getId(),
-                'received_at' => $reception->getReceivedAt('Y-m-d H:i'),
+                'received_at' => $this->dateTime($reception->getReceivedAt(), $locale),
                 'author' => $this->authorOf($reception->getAdmin()),
                 'cancelled' => null !== $reception->getCancelledAt(),
-                'cancelled_at' => $reception->getCancelledAt('Y-m-d H:i'),
+                'cancelled_at' => $this->dateTime($reception->getCancelledAt(), $locale),
                 'cancelled_by' => $this->authorOf($reception->getCancelledByAdmin()),
                 'quantities' => $this->orders->receptionQuantities((int) $reception->getId()),
             ];
@@ -341,7 +381,7 @@ final readonly class SupplierOrderPresenter
      * @param list<array<string, mixed>> $lines
      * @param list<array<string, mixed>> $receptions
      *
-     * @return list<array{title: string, stock: string, received: string}>
+     * @return list<array{title: string, stock: float, received: float}>
      */
     private function lastReceptionWarnings(array $lines, array $receptions): array
     {
@@ -363,7 +403,7 @@ final readonly class SupplierOrderPresenter
             $received = $last['quantities'][$line['id']] ?? null;
 
             if (null !== $received && null !== $line['stock'] && $line['stock'] < $received) {
-                $warnings[] = ['title' => $line['ref'].' '.$line['title'], 'stock' => self::number((float) $line['stock']), 'received' => self::number((float) $received)];
+                $warnings[] = ['title' => $line['ref'].' '.$line['title'], 'stock' => (float) $line['stock'], 'received' => (float) $received];
             }
         }
 
@@ -392,6 +432,11 @@ final readonly class SupplierOrderPresenter
         $formatter = new \IntlDateFormatter($locale, \IntlDateFormatter::MEDIUM, \IntlDateFormatter::NONE);
 
         return false === $formatter->format($date) ? $date->format('Y-m-d') : (string) $formatter->format($date);
+    }
+
+    private function dateTime(?\DateTimeInterface $moment, string $locale): string
+    {
+        return null === $moment ? '-' : (string) (new \IntlDateFormatter($locale, \IntlDateFormatter::MEDIUM, \IntlDateFormatter::SHORT))->format($moment);
     }
 
     private static function number(float $value): string

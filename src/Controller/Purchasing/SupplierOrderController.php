@@ -18,6 +18,7 @@ use BackOfficeDefaultTwigBundle\Repository\SupplierOrderRepository;
 use BackOfficeDefaultTwigBundle\Repository\SupplierRepository;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFlash;
+use BackOfficeDefaultTwigBundle\Service\I18n\DecimalField;
 use BackOfficeDefaultTwigBundle\Service\Purchasing\InvalidSupplierOrderInputException;
 use BackOfficeDefaultTwigBundle\Service\Purchasing\SupplierOrderPresenter;
 use BackOfficeDefaultTwigBundle\Service\Purchasing\SupplierOrderWriteGate;
@@ -42,6 +43,7 @@ use Thelia\Domain\Purchasing\SupplierOrder\SupplierOrderService;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\Map\SupplierOrderLineTableMap;
 use Thelia\Model\Map\SupplierOrderTableMap;
+use Thelia\Model\SupplierOrderQuery;
 use Twig\Environment;
 
 /**
@@ -197,7 +199,7 @@ final class SupplierOrderController
 
             $answer = ['notice' => $notice, 'quantity' => (float) $line->getQuantity()];
             if ($this->access->canView(SupplierOrderPresenter::PRICE_RESOURCE)) {
-                $answer['unit_price'] = null === $line->getUnitPrice() ? '' : rtrim(rtrim((string) $line->getUnitPrice(), '0'), '.');
+                $answer['unit_price'] = DecimalField::format($line->getUnitPrice(), $request->getLocale());
             }
 
             return [\sprintf('Line %d of supplier order %d saved', $lineId, $id), null, $answer];
@@ -225,11 +227,14 @@ final class SupplierOrderController
             $expectedOn = $this->date($request->request->get('expected_on'));
             if (null !== $expectedOn) {
                 $this->service->setExpectedOn($id, $expectedOn);
+            } elseif ($request->request->has('expected_on') && null !== SupplierOrderQuery::create()->findPk($id)?->getExpectedOn()) {
+                // The core changes an expected date, it does not take it away: say so rather than "saved".
+                throw InvalidSupplierOrderInputException::expectedDateRemoval($id);
             }
             $this->service->setUpdatesRestockDate($id, '1' === (string) $request->request->get('updates_restock_date', '0'));
 
             return \sprintf('Supplier order %d settings saved', $id);
-        });
+        }, keepInput: true);
     }
 
     #[Route('/{id}/send', name: 'send', methods: ['POST'], requirements: ['id' => '\d+'])]
@@ -243,7 +248,7 @@ final class SupplierOrderController
             $this->sender->send($id, '' === $message ? null : $message, $copyTo, $request->getLocale(), $this->adminId());
 
             return \sprintf('Supplier order %d sent by e-mail', $id);
-        });
+        }, keepInput: true);
     }
 
     #[Route('/{id}/mark-sent', name: 'mark-sent', methods: ['POST'], requirements: ['id' => '\d+'])]
@@ -273,7 +278,7 @@ final class SupplierOrderController
             $this->service->confirm($id, new SupplierAcknowledgement($this->date($request->request->get('acknowledged_on')), '' === $reference ? null : $reference, $lines));
 
             return \sprintf('Supplier order %d confirmed by the supplier', $id);
-        });
+        }, keepInput: true);
     }
 
     #[Route('/{id}/receive', name: 'receive', methods: ['POST'], requirements: ['id' => '\d+'])]
@@ -296,7 +301,7 @@ final class SupplierOrderController
             $this->warnOfSurplus($request, $id);
 
             return \sprintf('Reception on supplier order %d', $id);
-        });
+        }, keepInput: true);
     }
 
     #[Route('/{id}/receive-all', name: 'receive-all', methods: ['POST'], requirements: ['id' => '\d+'])]
@@ -350,6 +355,11 @@ final class SupplierOrderController
     public function pdf(int $id, Request $request): Response
     {
         if ($denied = $this->access->check(SupplierOrderWriteGate::RESOURCE, [], AccessManager::VIEW)) {
+            return $denied;
+        }
+
+        // The purchase order carries the purchase prices of its lines.
+        if ($denied = $this->access->check(SupplierOrderPresenter::PRICE_RESOURCE, [], AccessManager::VIEW)) {
             return $denied;
         }
 

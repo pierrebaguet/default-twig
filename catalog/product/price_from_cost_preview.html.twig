@@ -27,7 +27,7 @@
         </p>
 
         {% if preview.lines is empty %}
-            <div class="alert alert-info" data-testid="price-from-cost-empty">{{ 'None of the selected products has a known cost: no price can be computed.'|trans }}</div>
+            <div class="alert alert-info" data-testid="price-from-cost-empty">{{ 'No price can be computed for the selected products.'|trans }}</div>
         {% else %}
             <div class="card mb-3">
                 <div class="table-responsive">
@@ -72,10 +72,10 @@
 
         {% if preview.skipped is not empty %}
             <div class="card mb-3" data-testid="price-from-cost-skipped">
-                <div class="card-header">{{ '%count% combinations without a usable cost, left as they are'|trans({ '%count%': preview.skipped|length }) }}</div>
+                <div class="card-header">{{ '%count% combinations left as they are'|trans({ '%count%': preview.skipped|length }) }}</div>
                 <ul class="list-group list-group-flush">
                     {% for line in preview.skipped %}
-                        <li class="list-group-item" data-testid="price-from-cost-skipped-{{ line.saleElementsId }}">{{ line.productRef }} · {{ line.reference }} <span class="text-muted small" data-testid="price-from-cost-skipped-reason-{{ line.saleElementsId }}">({{ (line.reason|default('no_cost') == 'zero_cost' ? 'zero cost' : 'no cost')|trans }})</span></li>
+                        <li class="list-group-item" data-testid="price-from-cost-skipped-{{ line.saleElementsId }}">{{ line.productRef }} · {{ line.reference }} <span class="text-muted small" data-testid="price-from-cost-skipped-reason-{{ line.saleElementsId }}">({{ ({ zero_cost: 'zero cost', computed_price: 'price computed from the components' }[line.reason|default('no_cost')] ?? 'no cost')|trans }})</span></li>
                     {% endfor %}
                 </ul>
             </div>

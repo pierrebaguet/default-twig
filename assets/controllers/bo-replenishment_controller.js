@@ -194,7 +194,7 @@ export default class extends Controller {
         }
 
         if (price) {
-            price.textContent = null === terms.price ? '-' : this.money(terms.price, currency);
+            price.textContent = null === terms.price ? '-' : this.money(terms.price, currency, 6);
         }
     }
 
@@ -205,11 +205,14 @@ export default class extends Controller {
         return group ? (group.dataset.currency || '') : '';
     }
 
-    money(amount, currency) {
+    /** `maximumDecimals`: more decimals than the currency has, for a price agreed below the cent. */
+    money(amount, currency, maximumDecimals = null) {
+        const precision = null === maximumDecimals ? {} : { maximumFractionDigits: maximumDecimals };
+
         if ('' === currency) {
-            return amount.toFixed(2);
+            return null === maximumDecimals ? amount.toFixed(2) : new Intl.NumberFormat(this.localeValue, { minimumFractionDigits: 2, ...precision }).format(amount);
         }
 
-        return new Intl.NumberFormat(this.localeValue, { style: 'currency', currency }).format(amount);
+        return new Intl.NumberFormat(this.localeValue, { style: 'currency', currency, ...precision }).format(amount);
     }
 }

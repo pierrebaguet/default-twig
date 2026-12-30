@@ -1,0 +1,5 @@
+{# Ordered quantity then the draft badge. Parameters: ordered (formatted string), draft (formatted string, null or '' when there is no draft), testid (data-testid of the badge). #}
+{{ ordered }}
+{% if draft is not empty %}
+    <div><span class="badge text-bg-info"{% if testid|default %} data-testid="{{ testid }}"{% endif %}>{{ '%quantity% in draft'|trans({'%quantity%': draft}) }}</span></div>
+{% endif %}

@@ -35,12 +35,13 @@
                 {% for line in lines %}
                     <tr data-testid="price-list-line-{{ line.id }}">
                         {% if can_update %}
+                            {% set typed = bo_refused_input(path('admin.pricing.price_list.line_update', { price_list_id: price_list.id, item_id: line.id })) %}
                             {% set form_id = 'price-list-line-form-' ~ line.id %}
                             <td><code>{{ line.saleElementReference }}</code></td>
                             <td>{{ line.productReference }}{% if line.productTitle %} - {{ line.productTitle }}{% endif %}</td>
-                            <td class="text-end"><input form="{{ form_id }}" type="number" min="1" step="1" name="min_quantity" value="{{ line.minQuantity }}" class="form-control form-control-sm text-end" aria-label="{{ 'Minimum quantity'|trans }}"></td>
-                            <td class="text-end"><input form="{{ form_id }}" type="text" inputmode="decimal" name="price" value="{{ line.price }}" class="form-control form-control-sm text-end" aria-label="{{ 'Price (excl. taxes)'|trans }}"></td>
-                            <td class="text-end"><input form="{{ form_id }}" type="text" inputmode="decimal" name="discount_percent" value="{{ line.discountPercent }}" class="form-control form-control-sm text-end" aria-label="{{ 'Discount (%)'|trans }}"></td>
+                            <td class="text-end"><input form="{{ form_id }}" type="number" min="1" step="1" name="min_quantity" value="{{ typed.min_quantity ?? line.minQuantity }}" class="form-control form-control-sm text-end" aria-label="{{ 'Minimum quantity'|trans }}"></td>
+                            <td class="text-end"><input form="{{ form_id }}" type="text" inputmode="decimal" name="price" value="{{ typed.price ?? line.price }}" class="form-control form-control-sm text-end" aria-label="{{ 'Price (excl. taxes)'|trans }}"></td>
+                            <td class="text-end"><input form="{{ form_id }}" type="text" inputmode="decimal" name="discount_percent" value="{{ typed.discount_percent ?? line.discountPercent }}" class="form-control form-control-sm text-end" aria-label="{{ 'Discount (%)'|trans }}"></td>
                             <td class="text-end text-nowrap">
                                 <form id="{{ form_id }}" method="post" action="{{ path('admin.pricing.price_list.line_update', { price_list_id: price_list.id, item_id: line.id }) }}" class="d-inline">
                                     <input type="hidden" name="_token" value="{{ assignToken() }}">
@@ -49,12 +50,7 @@
                                     <button type="submit" class="btn btn-sm btn-outline-primary" data-testid="price-list-line-save-{{ line.id }}">{{ 'Save'|trans }}</button>
                                 </form>
                                 {% if can_delete %}
-                                    <form method="post" action="{{ path('admin.pricing.price_list.line_delete', { price_list_id: price_list.id, item_id: line.id }) }}" class="d-inline">
-                                        <input type="hidden" name="_token" value="{{ assignToken() }}">
-                                        <input type="hidden" name="q" value="{{ search }}">
-                                        <input type="hidden" name="page" value="{{ current_page }}">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" data-testid="price-list-line-delete-{{ line.id }}">{{ 'Delete'|trans }}</button>
-                                    </form>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#price-list-line-delete-modal-{{ line.id }}" data-testid="price-list-line-delete-{{ line.id }}">{{ 'Delete'|trans }}</button>
                                 {% endif %}
                             </td>
                         {% else %}
@@ -73,6 +69,23 @@
         </table>
     </div>
 
+    {% if can_update and can_delete %}
+        {% for line in lines %}
+            {% component 'BoConfirmDialog' with {
+                id: 'price-list-line-delete-modal-' ~ line.id,
+                title: 'Delete the line',
+                formAction: path('admin.pricing.price_list.line_delete', { price_list_id: price_list.id, item_id: line.id }),
+                testid: 'price-list-line-remove-' ~ line.id,
+            } %}
+                {% block body %}
+                    <input type="hidden" name="q" value="{{ search }}">
+                    <input type="hidden" name="page" value="{{ current_page }}">
+                    <p class="mb-0">{{ 'Do you really want to delete %name%?'|trans({'%name%': line.saleElementReference ~ ' - ' ~ 'Minimum quantity'|trans ~ ' ' ~ line.minQuantity}) }}</p>
+                {% endblock %}
+            {% endcomponent %}
+        {% endfor %}
+    {% endif %}
+
     {% if last_page > 1 %}
         {{ component('BoPagination', {
             route: 'admin.pricing.price_list.view',
@@ -85,6 +98,8 @@
     {% endif %}
 
     {% if can_create %}
+        {% set added = bo_refused_input(path('admin.pricing.price_list.line_add', { price_list_id: price_list.id })) %}
+        {% set tier = bo_refused_input(path('admin.pricing.price_list.line_add_product', { price_list_id: price_list.id })) %}
         <div class="card mt-3" data-testid="price-list-line-add">
             <div class="card-header"><h2 class="h5 mb-0">{{ 'Add a line'|trans }}</h2></div>
             <div class="card-body">
@@ -93,19 +108,19 @@
                     <input type="hidden" name="q" value="{{ search }}">
                     <div class="col-md-4">
                         <label class="form-label" for="price-list-line-add-ref">{{ 'Reference of the combination'|trans }}</label>
-                        <input type="text" id="price-list-line-add-ref" name="pse_ref" class="form-control" required autocomplete="off">
+                        <input type="text" id="price-list-line-add-ref" name="pse_ref" value="{{ added.pse_ref ?? '' }}" class="form-control" required autocomplete="off">
                     </div>
                     <div class="col-md-2">
                         <label class="form-label" for="price-list-line-add-quantity">{{ 'Minimum quantity'|trans }}</label>
-                        <input type="number" min="1" step="1" id="price-list-line-add-quantity" name="min_quantity" value="1" class="form-control">
+                        <input type="number" min="1" step="1" id="price-list-line-add-quantity" name="min_quantity" value="{{ added.min_quantity ?? 1 }}" class="form-control">
                     </div>
                     <div class="col-md-2">
                         <label class="form-label" for="price-list-line-add-price">{{ 'Price (excl. taxes)'|trans }}</label>
-                        <input type="text" inputmode="decimal" id="price-list-line-add-price" name="price" class="form-control">
+                        <input type="text" inputmode="decimal" id="price-list-line-add-price" name="price" value="{{ added.price ?? '' }}" class="form-control">
                     </div>
                     <div class="col-md-2">
                         <label class="form-label" for="price-list-line-add-discount">{{ 'Discount (%)'|trans }}</label>
-                        <input type="text" inputmode="decimal" id="price-list-line-add-discount" name="discount_percent" class="form-control">
+                        <input type="text" inputmode="decimal" id="price-list-line-add-discount" name="discount_percent" value="{{ added.discount_percent ?? '' }}" class="form-control">
                     </div>
                     <div class="col-md-2">
                         <button type="submit" class="btn btn-primary w-100" data-testid="price-list-line-add-submit"><i class="bi bi-plus-lg" aria-hidden="true"></i> {{ 'Add'|trans }}</button>
@@ -123,19 +138,19 @@
                     <input type="hidden" name="q" value="{{ search }}">
                     <div class="col-md-4">
                         <label class="form-label" for="price-list-product-add-ref">{{ 'Reference of the product'|trans }}</label>
-                        <input type="text" id="price-list-product-add-ref" name="product_ref" class="form-control" required autocomplete="off">
+                        <input type="text" id="price-list-product-add-ref" name="product_ref" value="{{ tier.product_ref ?? '' }}" class="form-control" required autocomplete="off">
                     </div>
                     <div class="col-md-2">
                         <label class="form-label" for="price-list-product-add-quantity">{{ 'Minimum quantity'|trans }}</label>
-                        <input type="number" min="1" step="1" id="price-list-product-add-quantity" name="min_quantity" value="1" class="form-control">
+                        <input type="number" min="1" step="1" id="price-list-product-add-quantity" name="min_quantity" value="{{ tier.min_quantity ?? 1 }}" class="form-control">
                     </div>
                     <div class="col-md-2">
                         <label class="form-label" for="price-list-product-add-price">{{ 'Price (excl. taxes)'|trans }}</label>
-                        <input type="text" inputmode="decimal" id="price-list-product-add-price" name="price" class="form-control">
+                        <input type="text" inputmode="decimal" id="price-list-product-add-price" name="price" value="{{ tier.price ?? '' }}" class="form-control">
                     </div>
                     <div class="col-md-2">
                         <label class="form-label" for="price-list-product-add-discount">{{ 'Discount (%)'|trans }}</label>
-                        <input type="text" inputmode="decimal" id="price-list-product-add-discount" name="discount_percent" class="form-control">
+                        <input type="text" inputmode="decimal" id="price-list-product-add-discount" name="discount_percent" value="{{ tier.discount_percent ?? '' }}" class="form-control">
                     </div>
                     <div class="col-md-2">
                         <button type="submit" class="btn btn-primary w-100" data-testid="price-list-product-add-submit"><i class="bi bi-plus-lg" aria-hidden="true"></i> {{ 'Add'|trans }}</button>

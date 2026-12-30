@@ -100,7 +100,7 @@ final readonly class EffectivePricePresenter
         $tiersByCombination = $shown ? $this->priceLists->tiersFor($pseIds, $currency, $customer) : [];
         $labels = $this->labeler->labelsFor($pseIds, $locale);
         $priceListNames = $this->priceListNames($resolved, $locale);
-        $taxed = $this->taxedPriceOf($product);
+        $taxed = $this->taxedPriceOf($product, $currency);
 
         $rows = [];
         foreach ($saleElements as $saleElement) {
@@ -224,14 +224,14 @@ final readonly class EffectivePricePresenter
      *
      * @return \Closure(float|string|null): ?float
      */
-    private function taxedPriceOf(Product $product): \Closure
+    private function taxedPriceOf(Product $product, Currency $currency): \Closure
     {
         $taxRule = TaxRuleQuery::create()->findPk((int) $product->getTaxRuleId());
         $country = CountryQuery::create()->findOneByByDefault(1);
         $calculator = null;
         if (null !== $taxRule && null !== $country) {
             try {
-                $calculator = (new Calculator())->loadTaxRule($taxRule, $country, $product);
+                $calculator = (new Calculator())->inCurrency($currency)->loadTaxRule($taxRule, $country, $product);
             } catch (PropelException $databaseFailure) {
                 throw $databaseFailure;
             } catch (\Throwable $failure) {

@@ -129,6 +129,7 @@ readonly class AdminFormAction
      * @param callable(object): void|null                          $afterDispatch             Optional. Runs once the event is dispatched, before the success is logged: what the action does besides (the other rows an ordering moves). A failure is reported like the dispatch's own.
      * @param list<class-string<\Throwable>>                       $trustedFailures           Optional. The failures whose message the administrator reads; any other is reported as an internal error. Empty shows every message but the technical ones.
      * @param (callable(object, string): array{0: string, 1: int|null})|null $describeFailureForLog Optional. Describe a failed action for the administration log, given the event and the reason the administrator read; never called for a request without the form token.
+     * @param list<string>                                         $modules                   Optional. The codes of the modules the action bears on: the profile needs the access on each of them too.
      */
     public function tokenAction(
         string $resource,
@@ -145,8 +146,9 @@ readonly class AdminFormAction
         ?callable $afterDispatch = null,
         array $trustedFailures = [],
         ?callable $describeFailureForLog = null,
+        array $modules = [],
     ): Response {
-        if ($denied = $this->access->check($resource, [], $access)) {
+        if ($denied = $this->access->check($resource, $modules, $access)) {
             return $denied;
         }
 

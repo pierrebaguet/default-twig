@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace BackOfficeDefaultTwigBundle\Tests\Http;
 
 use Propel\Runtime\ActiveQuery\Criteria;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
@@ -110,12 +111,13 @@ final class SettlementBackOfficeTest extends WebIntegrationTestCase
         $token = $this->sessionToken($order);
 
         $this->client->request('POST', $this->recordUrl($order), ['_token' => $token, 'amount' => '800.01', 'paid_at' => $this->today(), 'method' => 'Cheque']);
-        $crawler = $this->client->followRedirect();
+        $crawler = $this->client->getCrawler();
 
         self::assertSame(0, OrderSettlementQuery::create()->filterByOrderId($order->getId())->count(), 'Nothing was written.');
         self::assertSame('800.000000', $this->outstanding($customer));
         self::assertStringContainsString('exceeds what is left to settle', $crawler->filter('.alert-danger')->text(), 'The refusal of the rules is shown, not a server error.');
-        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+        self::assertSame(422, $this->client->getResponse()->getStatusCode());
+        self::assertSettlementsAreShown($crawler);
     }
 
     public function testWhatIsNotASettlementIsRefused(): void
@@ -270,12 +272,13 @@ final class SettlementBackOfficeTest extends WebIntegrationTestCase
         $original = OrderSettlementQuery::create()->filterByOrderId($order->getId())->findOne();
 
         $this->client->request('POST', '/admin/credit/settlements/'.$original->getId().'/replace', ['_token' => $token, 'reason' => 'oops', 'amount' => '800.01', 'paid_at' => $this->today(), 'method' => 'Cheque']);
-        $crawler = $this->client->followRedirect();
+        $crawler = $this->client->getCrawler();
 
         OrderSettlementTableMap::clearInstancePool();
         self::assertNull(OrderSettlementQuery::create()->findPk($original->getId())->getCancelledAt());
         self::assertSame(1, OrderSettlementQuery::create()->filterByOrderId($order->getId())->count());
         self::assertStringContainsString('exceeds what is left to settle', $crawler->filter('.alert-danger')->text());
+        self::assertSettlementsAreShown($crawler);
     }
 
     public function testEveryFinancialWriteIsInTheAdminLogWithItsAuthor(): void
@@ -395,6 +398,78 @@ final class SettlementBackOfficeTest extends WebIntegrationTestCase
         }
     }
 
+    public function testAnOrderOnAccountIsNotSaidPaidWhileABalanceIsLeft(): void
+    {
+        [, $order] = $this->customerWithOrder('800');
+        $token = $this->sessionToken($order);
+        $order->setStatusId((int) OrderStatusQuery::create()->findOneByCode(OrderStatus::CODE_PROCESSING)->getId())->save($this->getPropelConnection());
+
+        $crawler = $this->client->request('GET', '/admin/order/update/'.$order->getId());
+        self::assertStringNotContainsString('Paid', $crawler->filter('[data-testid="order-payment"] .card-header')->text(), 'The whole balance is owed.');
+
+        $this->client->request('POST', $this->recordUrl($order), ['_token' => $token, 'amount' => '800', 'paid_at' => $this->today(), 'method' => 'Cheque']);
+        $crawler = $this->client->request('GET', '/admin/order/update/'.$order->getId());
+        self::assertStringContainsString('Paid', $crawler->filter('[data-testid="order-payment"] .card-header')->text());
+    }
+
+    public function testACancelledOrderOwesNothingAndOffersNoSettlement(): void
+    {
+        [, $order] = $this->customerWithOrder('800');
+        $token = $this->sessionToken($order);
+        $this->client->request('POST', $this->recordUrl($order), ['_token' => $token, 'amount' => '100', 'paid_at' => $this->today(), 'method' => 'Cheque']);
+        $settlement = OrderSettlementQuery::create()->filterByOrderId($order->getId())->findOne();
+        OrderTableMap::clearInstancePool();
+        OrderQuery::create()->findPk($order->getId())->setStatusId((int) OrderStatusQuery::create()->findOneByCode(OrderStatus::CODE_CANCELED)->getId())->save($this->getPropelConnection());
+        OrderTableMap::clearInstancePool();
+
+        $crawler = $this->client->request('GET', '/admin/order/update/'.$order->getId());
+
+        self::assertSame('0', $this->digitsBeforeCents($crawler->filter('[data-testid="order-settlements-balance"]')->text()), 'Nothing is left to settle on a cancelled order.');
+        self::assertCount(0, $crawler->filter('[data-testid="order-settle-open"]'));
+        self::assertCount(0, $crawler->filter('[data-testid="settlement-'.$settlement->getId().'-edit-open"]'), 'A change of a settlement would be refused too.');
+        self::assertCount(1, $crawler->filter('[data-testid="settlement-'.$settlement->getId().'-cancel-open"]'), 'A settlement entered by mistake can still be cancelled.');
+    }
+
+    public function testTheAccountOffersNoChangeOfASettlementOfACancelledOrRefundedOrder(): void
+    {
+        foreach ([OrderStatus::CODE_CANCELED, OrderStatus::CODE_REFUNDED] as $code) {
+            [$customer, $order] = $this->customerWithOrder('800');
+            $token = $this->sessionToken($order);
+            $this->client->request('POST', $this->recordUrl($order), ['_token' => $token, 'amount' => '100', 'paid_at' => $this->today(), 'method' => 'Cheque']);
+            $settlement = OrderSettlementQuery::create()->filterByOrderId($order->getId())->findOne();
+            $account = '/admin/customer/'.$customer->getId().'/account';
+            self::assertCount(1, $this->client->request('GET', $account)->filter('[data-testid="settlement-'.$settlement->getId().'-edit-open"]'), 'An open order offers the change.');
+
+            OrderTableMap::clearInstancePool();
+            OrderQuery::create()->findPk($order->getId())->setStatusId((int) OrderStatusQuery::create()->findOneByCode($code)->getId())->save($this->getPropelConnection());
+            OrderTableMap::clearInstancePool();
+
+            $crawler = $this->client->request('GET', $account);
+            self::assertCount(0, $crawler->filter('[data-testid="settlement-'.$settlement->getId().'-edit-open"]'), 'The core refuses the change on this order: '.$code);
+            self::assertCount(1, $crawler->filter('[data-testid="settlement-'.$settlement->getId().'-cancel-open"]'), 'A settlement entered by mistake can still be cancelled: '.$code);
+        }
+    }
+
+    public function testTheAmountProposedInACurrencyWithThreeDecimalsSettlesTheOrder(): void
+    {
+        [$customer, $order] = $this->customerWithOrder('100');
+        $currency = $this->factory->currency(['code' => 'KWD', 'symbol' => 'KD']);
+        $order->setCurrencyId($currency->getId())->save($this->getPropelConnection());
+        $token = $this->sessionToken($order);
+        $this->client->request('POST', $this->recordUrl($order), ['_token' => $token, 'amount' => '10.555', 'paid_at' => $this->today(), 'method' => 'Cheque']);
+
+        $crawler = $this->client->request('GET', '/admin/order/update/'.$order->getId());
+        $proposed = (string) $crawler->filter('[data-testid="order-settle-amount"]')->attr('value');
+        self::assertSame('89.445', $proposed);
+        self::assertStringContainsString('89.445', $crawler->filter('[data-testid="order-settlements-balance"]')->text());
+
+        $account = $this->client->request('GET', '/admin/customer/'.$customer->getId().'/account');
+        self::assertSame('89.445', $account->filter('[data-testid="account-settle-'.$order->getId().'-amount"]')->attr('value'));
+
+        $this->client->request('POST', $this->recordUrl($order), ['_token' => $token, 'amount' => $proposed, 'paid_at' => $this->today(), 'method' => 'Cheque']);
+        self::assertSame('0.000000', $this->outstanding($customer));
+    }
+
     public function testAnOrderNotCountedInAnOutstandingHasNoSettlementBlock(): void
     {
         $customer = $this->factory->customer($this->factory->customerTitle());
@@ -405,6 +480,14 @@ final class SettlementBackOfficeTest extends WebIntegrationTestCase
 
         self::assertSame(200, $this->client->getResponse()->getStatusCode());
         self::assertCount(0, $crawler->filter('[data-testid="order-settlements"]'));
+    }
+
+    /** The form opened again with what was typed is on the tab that is shown. */
+    private static function assertSettlementsAreShown(Crawler $crawler): void
+    {
+        self::assertSame(['tab-bill'], $crawler->filter('.tab-pane.active')->each(static fn (Crawler $pane): string => (string) $pane->attr('id')));
+        self::assertSame(['tab-bill-toggle'], $crawler->filter('#order-detail-tabs .nav-link.active')->each(static fn (Crawler $tab): string => (string) $tab->attr('id')));
+        self::assertCount(1, $crawler->filter('#tab-bill details[open]'));
     }
 
     private function recordUrl(Order $order): string

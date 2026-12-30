@@ -16,6 +16,7 @@ namespace BackOfficeDefaultTwigBundle\Service\Customer;
 
 use BackOfficeDefaultTwigBundle\Repository\CustomerRepository;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
+use BackOfficeDefaultTwigBundle\Service\CatalogRestriction\BoundedSearch;
 use Thelia\Core\Security\Resource\AdminResources;
 use Thelia\Model\Customer;
 
@@ -24,8 +25,8 @@ use Thelia\Model\Customer;
  *
  * A shop can hold hundreds of thousands of customers, so the list is deliberately
  * short: whoever is already selected - who must stay visible or the save would drop
- * them - plus the latest registrations. The picker's search box narrows that list
- * client-side.
+ * them - plus the latest registrations. The picker's search box reaches the others
+ * with {@see search()}.
  */
 final readonly class CustomerChoiceProvider
 {
@@ -60,6 +61,28 @@ final readonly class CustomerChoiceProvider
         }
 
         usort($choices, static fn (array $a, array $b): int => strcasecmp($a['label'], $b['label']));
+
+        return $choices;
+    }
+
+    /**
+     * Every customer matching what is typed in the search box, {@see LATEST_LIMIT} at most.
+     *
+     * @return list<array{id: int, label: string}>
+     */
+    public function search(string $term): array
+    {
+        if (!BoundedSearch::accepts($term)) {
+            return [];
+        }
+
+        // The address is searched only by who may read it: a match would otherwise tell them
+        // whether an address belongs to a customer.
+        $withEmail = $this->labelsIncludeEmail();
+        $choices = [];
+        foreach ($this->customers->findForPicker($term, $withEmail, self::LATEST_LIMIT) as $customer) {
+            $choices[] = ['id' => (int) $customer->getId(), 'label' => $this->label($customer, $withEmail)];
+        }
 
         return $choices;
     }

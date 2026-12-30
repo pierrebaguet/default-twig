@@ -157,6 +157,31 @@ final class MailingSystemTestMailTest extends WebIntegrationTestCase
     }
 
     /**
+     * With MAILER_DSN=null://null, the value a shop ships with, every mail is dropped in
+     * silence: a test says so instead of reporting a working configuration.
+     */
+    public function testATestIsNotReportedAsSentWhenSendingIsSwitchedOff(): void
+    {
+        $this->loginAs($this->factory->admin());
+        $this->client->request('GET', '/admin/configuration/mailingSystem');
+        $this->givenAStoreEmail();
+        $message = MessageQuery::create()->findOne();
+        self::assertNotNull($message);
+        $token = $this->token();
+
+        $this->client->request('POST', self::URL, ['email' => 'someone@example.com', '_token' => $token]);
+
+        $answer = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertFalse($answer['success']);
+        self::assertStringContainsString('MAILER_DSN', $answer['message']);
+
+        $this->client->request('POST', '/admin/message/send/'.$message->getId(), ['recipient_email' => 'someone@example.com', '_token' => $token]);
+
+        self::assertSame(422, $this->client->getResponse()->getStatusCode());
+        self::assertStringContainsString('MAILER_DSN', (string) $this->client->getResponse()->getContent());
+    }
+
+    /**
      * A test message goes to the address typed: an administrator who may only read the
      * messages sends none.
      */
@@ -209,8 +234,9 @@ final class MailingSystemTestMailTest extends WebIntegrationTestCase
 
         $this->client->request('POST', '/admin/message/send/'.$message->getId(), ['recipient_email' => 'someone@example.com', '_token' => $this->token()]);
 
+        // The test shop drops its mails: the valid address is refused for that reason, in text too.
         $response = $this->client->getResponse();
-        self::assertSame(200, $response->getStatusCode());
+        self::assertSame(422, $response->getStatusCode());
         self::assertStringStartsWith('text/plain', (string) $response->headers->get('Content-Type'));
     }
 

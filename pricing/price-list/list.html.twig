@@ -7,6 +7,7 @@
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ path('admin.home') }}">{{ 'Home'|trans }}</a></li>
+            <li class="breadcrumb-item">{{ 'Prices and promotions'|trans }}</li>
             <li class="breadcrumb-item active" aria-current="page">{{ 'Price lists'|trans }}</li>
         </ol>
     </nav>
@@ -82,8 +83,11 @@
                     <option value="0"{% if filters.exclusive is same as(false) %} selected{% endif %}>{{ 'No'|trans }}</option>
                 </select>
             </div>
-            <div class="col-md-2 d-flex align-items-end">
-                <button type="submit" class="btn btn-outline-primary w-100">{{ 'Filter'|trans }}</button>
+            <div class="col-md-auto d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-outline-primary flex-grow-1">{{ 'Filter'|trans }}</button>
+                {% if filters.q or filters.currency or filters.active is not null or filters.exclusive is not null %}
+                    <a href="{{ path('admin.pricing.price_list.list') }}" class="btn btn-outline-secondary" data-testid="price-lists-filter-reset">{{ 'Reset'|trans }}</a>
+                {% endif %}
             </div>
         </form>
 
@@ -92,9 +96,9 @@
         {{ component('BoDataTable', {
             id: 'price-lists',
             columns: [
-                column('id', 'ID'|trans, 'start', 'id', hideBelow: 'md'),
-                column('code', 'Code'|trans, 'start', 'code'),
-                column('title', 'Title'|trans, 'start', 'title', hideBelow: 'md', wrap: true),
+                column('id', 'ID'|trans, 'start', 'id', visibleFrom: 'md'),
+                column_html('code_html', 'Code'|trans, 'start', 'code'),
+                column('title', 'Title'|trans, 'start', 'title', visibleFrom: 'md', wrap: true),
                 column('currency', 'Currency'|trans, 'center'),
                 column('priority', 'Priority'|trans, 'end', 'priority'),
                 column('exclusive', 'Exclusive'|trans, 'center', visibleFrom: 'xxl'),

@@ -14,10 +14,13 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Tests\Http;
 
+use BackOfficeDefaultTwigBundle\DTO\Dashboard\DateRange;
+use BackOfficeDefaultTwigBundle\Service\Report\StockReportProvider;
 use BackOfficeDefaultTwigBundle\Tests\Support\DrivesStockReportScreen;
 use Symfony\Component\DomCrawler\Crawler;
 use Thelia\Model\OrderStatus;
 use Thelia\Model\Product;
+use Thelia\Test\Trait\RecordsSqlQueries;
 use Thelia\Test\WebIntegrationTestCase;
 
 /**
@@ -25,6 +28,8 @@ use Thelia\Test\WebIntegrationTestCase;
  */
 final class StockRotationReportTest extends WebIntegrationTestCase
 {
+    use RecordsSqlQueries;
+
     use DrivesStockReportScreen;
 
     private const VALUATION_URL = '/admin/reports/stock/valuation';
@@ -44,7 +49,7 @@ final class StockRotationReportTest extends WebIntegrationTestCase
 
         $this->assertPageRenders(self::ROTATION_URL_HIGHEST_FIRST);
 
-        self::assertSame('2,00', $this->rotationOf('ROT2-AVG10'));
+        self::assertSame('2.00', $this->rotationOf('ROT2-AVG10'));
     }
 
     public function testThirtySoldOnAnAverageStockOfTenTurnOverThreeTimes(): void
@@ -54,7 +59,7 @@ final class StockRotationReportTest extends WebIntegrationTestCase
 
         $this->assertPageRenders(self::ROTATION_URL_HIGHEST_FIRST);
 
-        self::assertSame('3,00', $this->rotationOf('ROT3-AVG10'));
+        self::assertSame('3.00', $this->rotationOf('ROT3-AVG10'));
     }
 
     public function testThirtySoldWithFiveLeftTurnOverOneAndAHalfTimesAndNotSixTimes(): void
@@ -64,7 +69,7 @@ final class StockRotationReportTest extends WebIntegrationTestCase
         $this->assertPageRenders(self::ROTATION_URL_HIGHEST_FIRST);
 
         // 30 / (5 + 30 / 2) = 1.5, where the stock now alone would give 6.
-        self::assertSame('1,50', $this->rotationOf('ROT15-STOCK5'));
+        self::assertSame('1.50', $this->rotationOf('ROT15-STOCK5'));
     }
 
     public function testTheListIsSortedByRotation(): void
@@ -109,9 +114,9 @@ final class StockRotationReportTest extends WebIntegrationTestCase
 
         $this->assertPageRenders(self::ROTATION_URL_HIGHEST_FIRST);
 
-        self::assertSame('1,00', $this->rotationOf('ROT-PARTIAL'));
-        self::assertSame('1,00', $this->rotationOf('ROT-CUSTOM'));
-        self::assertSame('0,00', $this->rotationOf('ROT-UNPAID'));
+        self::assertSame('1.00', $this->rotationOf('ROT-PARTIAL'));
+        self::assertSame('1.00', $this->rotationOf('ROT-CUSTOM'));
+        self::assertSame('0.00', $this->rotationOf('ROT-UNPAID'));
     }
 
     public function testTwoCombinationsSharingAReferenceDoNotShareTheirSales(): void
@@ -132,7 +137,7 @@ final class StockRotationReportTest extends WebIntegrationTestCase
         }
         sort($rotations);
 
-        self::assertSame(['0,00', '1,00'], $rotations, 'one sale, counted for the combination it names');
+        self::assertSame(['0.00', '1.00'], $rotations, 'one sale, counted for the combination it names');
     }
 
     public function testABundleIsNotListed(): void
@@ -155,7 +160,7 @@ final class StockRotationReportTest extends WebIntegrationTestCase
         $this->product('NOSALE-ROT', 10.0, 999999);
 
         $this->assertPageRenders(self::ROTATION_URL.'?dir=asc');
-        self::assertStringContainsString('0,00', $this->rowOf('NOSALE-ROT'));
+        self::assertStringContainsString('0.00', $this->rowOf('NOSALE-ROT'));
 
         $this->assertPageRenders('/admin/reports/stock/dormant');
         self::assertStringContainsString('NOSALE-ROT', $this->rowsText());
@@ -186,7 +191,7 @@ final class StockRotationReportTest extends WebIntegrationTestCase
 
         $this->assertPageRenders(self::ROTATION_URL_HIGHEST_FIRST);
 
-        self::assertSame('1,00', $this->rotationOf('PER-DEFAULT'));
+        self::assertSame('1.00', $this->rotationOf('PER-DEFAULT'));
     }
 
     public function testASaleOfFortyDaysAgoIsOutOfTheDefaultPeriodButInACustomOneCoveringIt(): void
@@ -194,10 +199,10 @@ final class StockRotationReportTest extends WebIntegrationTestCase
         $this->sell($this->product('PER-OLD', 10.0, 10), 20, 40);
 
         $this->assertPageRenders(self::ROTATION_URL.'?dir=asc');
-        self::assertSame('0,00', $this->rotationOf('PER-OLD'));
+        self::assertSame('0.00', $this->rotationOf('PER-OLD'));
 
         $this->assertPageRenders(self::ROTATION_URL.'?dir=desc&'.$this->customPeriod(45, 35));
-        self::assertSame('1,00', $this->rotationOf('PER-OLD'));
+        self::assertSame('1.00', $this->rotationOf('PER-OLD'));
     }
 
     public function testACustomPeriodEndingBeforeTheSaleExcludesIt(): void
@@ -206,7 +211,7 @@ final class StockRotationReportTest extends WebIntegrationTestCase
 
         $this->assertPageRenders(self::ROTATION_URL.'?dir=asc&'.$this->customPeriod(45, 10));
 
-        self::assertSame('0,00', $this->rotationOf('PER-AFTER'));
+        self::assertSame('0.00', $this->rotationOf('PER-AFTER'));
     }
 
     public function testTheLowerBoundOfACustomPeriodExcludesTheSalesBeforeIt(): void
@@ -215,7 +220,7 @@ final class StockRotationReportTest extends WebIntegrationTestCase
 
         $this->assertPageRenders(self::ROTATION_URL.'?dir=asc&'.$this->customPeriod(30, 0));
 
-        self::assertSame('0,00', $this->rotationOf('PER-BEFORE-FROM'));
+        self::assertSame('0.00', $this->rotationOf('PER-BEFORE-FROM'));
     }
 
     public function testTheDefaultPeriodIsThirtyDaysExactly(): void
@@ -224,10 +229,10 @@ final class StockRotationReportTest extends WebIntegrationTestCase
         $this->sell($this->product('PER-D30', 10.0, 10), 20, 30);
 
         $this->assertPageRenders(self::ROTATION_URL_HIGHEST_FIRST);
-        self::assertSame('1,00', $this->rotationOf('PER-D29'));
+        self::assertSame('1.00', $this->rotationOf('PER-D29'));
 
         $this->assertPageRenders(self::ROTATION_URL.'?dir=asc');
-        self::assertSame('0,00', $this->rotationOf('PER-D30'));
+        self::assertSame('0.00', $this->rotationOf('PER-D30'));
     }
 
     public function testTheSevenDaysPresetExcludesASaleOfTenDaysAgo(): void
@@ -236,7 +241,7 @@ final class StockRotationReportTest extends WebIntegrationTestCase
 
         $this->assertPageRenders(self::ROTATION_URL.'?dir=asc&period=7days');
 
-        self::assertSame('0,00', $this->rotationOf('PER-P7'));
+        self::assertSame('0.00', $this->rotationOf('PER-P7'));
     }
 
     public function testTheLastDayOfACustomPeriodIsIncludedUntilItsLastSecond(): void
@@ -246,7 +251,7 @@ final class StockRotationReportTest extends WebIntegrationTestCase
 
         $this->assertPageRenders(self::ROTATION_URL_HIGHEST_FIRST.'&'.$this->customPeriod(15, 10));
 
-        self::assertSame('1,00', $this->rotationOf('PER-TO-DAY'));
+        self::assertSame('1.00', $this->rotationOf('PER-TO-DAY'));
     }
 
     public function testTheFirstDayOfACustomPeriodIsIncluded(): void
@@ -255,7 +260,7 @@ final class StockRotationReportTest extends WebIntegrationTestCase
 
         $this->assertPageRenders(self::ROTATION_URL_HIGHEST_FIRST.'&'.$this->customPeriod(10, 0));
 
-        self::assertSame('1,00', $this->rotationOf('PER-FROM-DAY'));
+        self::assertSame('1.00', $this->rotationOf('PER-FROM-DAY'));
     }
 
     public function testThePagesHoldTwentyFiveRowsAndTheOffsetSkipsExactlyThePreviousPages(): void
@@ -285,6 +290,46 @@ final class StockRotationReportTest extends WebIntegrationTestCase
         }
         self::assertSame([], array_diff($fixtures, $listed));
         self::assertSame(array_values(array_unique($listed)), $listed);
+    }
+
+    public function testTheRotationOfTheStockIsComputedOnceAPage(): void
+    {
+        $this->product('ROT-ONCE', 10.0, 1);
+
+        $computed = array_filter(
+            $this->recordSqlQueries(function (): void { $this->assertPageRenders(self::ROTATION_URL); }),
+            static fn (string $statement): bool => str_contains($statement, 'AS rotation'),
+        );
+
+        self::assertCount(1, $computed);
+    }
+
+    public function testAPagePastTheLastOneStillGivesTheNumberOfCombinations(): void
+    {
+        $this->product('ROT-PAST', 10.0, 1);
+        $provider = static::getContainer()->get(StockReportProvider::class);
+        $range = new DateRange(new \DateTimeImmutable('-30 days'), new \DateTimeImmutable(), DateRange::PRESET_CUSTOM);
+        $total = static fn (int $page): int => $provider->compute(StockReportProvider::TAB_ROTATION, $range, $page, 'en_US')->pagination['total'];
+
+        self::assertGreaterThan(0, $total(1));
+        self::assertSame($total(1), $total(9999));
+    }
+
+    public function testEveryPagedStockListBreaksItsTiesOnTheCombination(): void
+    {
+        $this->product('ROT-TIE', 10.0, 1);
+
+        foreach ([self::ROTATION_URL => 't.id', '/admin/reports/stock/dormant' => 'pse.id', self::VALUATION_URL => 'pse.id'] as $url => $key) {
+            $sorted = array_filter(
+                $this->recordSqlQueries(function () use ($url): void { $this->assertPageRenders($url); }),
+                static fn (string $statement): bool => str_contains($statement, 'ORDER BY') && str_contains($statement, 'product_sale_elements pse') && str_contains($statement, 'LIMIT'),
+            );
+
+            self::assertNotSame([], $sorted, $url);
+            foreach ($sorted as $statement) {
+                self::assertStringContainsString($key.' LIMIT', $statement, 'Two combinations alike keep the same place from one page to the next.');
+            }
+        }
     }
 
     /**

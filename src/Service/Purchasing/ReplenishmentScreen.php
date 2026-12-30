@@ -294,7 +294,7 @@ final readonly class ReplenishmentScreen
             'step' => $decimals > 0 ? 10 ** -$decimals : 1,
             'stock' => $item->stock,
             'threshold' => $item->threshold,
-            'expected' => $item->expected->total,
+            'expected' => $item->expected->ordered(),
             'in_draft' => $item->expected->inDraft,
             'per_day' => $item->forecast->perDay,
             'forecast_method' => $item->forecast->method->value,

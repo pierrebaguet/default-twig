@@ -24,6 +24,7 @@ use Thelia\Core\Event\TheliaEvents;
 use Thelia\Model\AreaQuery;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\CountryQuery;
+use Thelia\Model\Currency;
 use Thelia\Model\LangQuery;
 use Thelia\Model\Map\ConfigTableMap;
 use Thelia\Model\ModuleQuery;
@@ -250,6 +251,25 @@ final class AdminWriteRequestTest extends WebIntegrationTestCase
         $html = (string) $this->client->request('GET', '/admin/configuration/currencies')->html();
 
         self::assertStringContainsString('The rates cannot be updated now.', $html);
+    }
+
+    /**
+     * The amounts that name no currency are read in the default one: nothing converts them,
+     * so the administrator who changes it is told to check them.
+     */
+    public function testChangingTheDefaultCurrencySaysWhichAmountsWereNotConverted(): void
+    {
+        $currency = $this->factory->currency(['code' => 'ZZD', 'symbol' => 'Z', 'rate' => 2.0]);
+
+        try {
+            $this->client->request('POST', '/admin/configuration/currencies/set-default?currency_id='.$currency->getId(), ['_token' => $this->token()]);
+            $warning = $this->client->followRedirect()->filter('[data-testid="bo-flash-warning"]');
+
+            self::assertStringContainsString('were not converted', $warning->count() > 0 ? $warning->text() : '');
+            self::assertStringContainsString('ZZD', $warning->text());
+        } finally {
+            Currency::resetDefaultCurrencyCache();
+        }
     }
 
     /**

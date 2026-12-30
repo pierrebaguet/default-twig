@@ -87,10 +87,12 @@ readonly class AdminAccessChecker
     /**
      * Whether the administrator holds the access, for a screen that adapts to it: no
      * audit entry, nobody tried to do anything.
+     *
+     * @param list<string> $modules the codes of the modules the access is needed on too
      */
-    public function can(string $resource, string $access): bool
+    public function can(string $resource, string $access, array $modules = []): bool
     {
-        return $this->securityContext->isGranted([self::ADMIN_ROLE], [$resource], [], [$access]);
+        return $this->securityContext->isGranted([self::ADMIN_ROLE], [$resource], $modules, [$access]);
     }
 
     /**

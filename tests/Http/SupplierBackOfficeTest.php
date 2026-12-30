@@ -18,6 +18,7 @@ use BackOfficeDefaultTwigBundle\Service\Purchasing\PurchasingSupport;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
+use Thelia\Domain\Catalog\Stock\OutOfStockPolicy;
 use Thelia\Domain\Purchasing\Enum\SupplierSendingMode;
 use Thelia\Domain\Purchasing\Supplier\SupplierData;
 use Thelia\Domain\Purchasing\Supplier\SupplierLinkData;
@@ -25,6 +26,7 @@ use Thelia\Domain\Purchasing\Supplier\SupplierLinkService;
 use Thelia\Domain\Purchasing\Supplier\SupplierService;
 use Thelia\Model\Admin;
 use Thelia\Model\ConfigQuery;
+use Thelia\Model\CountryQuery;
 use Thelia\Model\Currency;
 use Thelia\Model\ImportQuery;
 use Thelia\Model\Map\ProductSaleElementsSupplierTableMap;
@@ -207,14 +209,28 @@ final class SupplierBackOfficeTest extends WebIntegrationTestCase
         self::assertNotSame('Renamed', $stored?->getName(), 'A refused sheet writes nothing.');
     }
 
+    public function testASupplierKeepsACountryTheShopHidesFromItsBuyers(): void
+    {
+        $token = $this->sessionToken();
+        $supplier = $this->supplier('Far away');
+        $country = CountryQuery::create()->findOneByVisible(1, $this->getPropelConnection());
+        self::assertNotNull($country);
+        $supplier->setCountryId($country->getId())->save($this->getPropelConnection());
+        $country->setVisible(0)->save($this->getPropelConnection());
+
+        $crawler = $this->client->request('GET', self::LIST_URL.'/'.$supplier->getId());
+
+        self::assertCount(1, $crawler->filter('select[name="country_id"] option[value="'.$country->getId().'"][selected]'), 'Saving the sheet again keeps the country.');
+    }
+
     public function testAnAmountTooLargeIsRefusedWithAMessageNotAServerError(): void
     {
         $supplier = $this->supplier('Huge');
 
         $this->client->request('POST', self::LIST_URL.'/'.$supplier->getId().'/save', ['_token' => $this->sessionToken(), 'name' => 'Huge', 'minimum_order_amount' => '99999999999']);
 
-        self::assertTrue($this->client->getResponse()->isRedirect(self::LIST_URL.'/'.$supplier->getId()));
-        $crawler = $this->client->followRedirect();
+        self::assertResponseStatusCodeSame(422);
+        $crawler = $this->client->getCrawler();
         self::assertStringContainsString('10,000,000,000', $crawler->filter('body')->text(), 'The rule is told to the administrator.');
         SupplierTableMap::clearInstancePool();
         self::assertNull(SupplierQuery::create()->findPk($supplier->getId())?->getMinimumOrderAmount());
@@ -280,6 +296,35 @@ final class SupplierBackOfficeTest extends WebIntegrationTestCase
         self::assertSame(200, $this->client->getResponse()->getStatusCode());
         self::assertCount(1, $crawler->filter('[data-testid="product-tab-suppliers"]'));
         self::assertCount(8, $crawler->filter('[data-testid^="product-suppliers-combination-"]'));
+    }
+
+    public function testARefusedSupplierLinkKeepsWhatWasTyped(): void
+    {
+        [$product, $saleElements] = $this->product(1);
+        $link = $this->links->attach((int) $this->supplier('Kept')->getId(), (int) $saleElements[0]->getId(), new SupplierLinkData());
+        $token = $this->sessionToken();
+        $id = (string) $link->getId();
+
+        $page = $this->client->request('POST', '/admin/products/'.$product->getId().'/suppliers', ['_token' => $token, 'link_id' => $id, 'supplier_ref' => [$id => 'TYPED-REF'], 'pack_quantity' => [$id => 'many']]);
+
+        self::assertSame(422, $this->client->getResponse()->getStatusCode());
+        self::assertSame('TYPED-REF', $page->filter('input[name="supplier_ref['.$id.']"]')->attr('value'));
+        self::assertSame('many', $page->filter('input[name="pack_quantity['.$id.']"]')->attr('value'));
+    }
+
+    public function testRemovingTheLastSupplierOfACombinationOrderedAtEachSaleWarnsThatNothingWillBeOrdered(): void
+    {
+        $product = $this->factory->product($this->factory->category(), $this->factory->taxRule(), Currency::getDefaultCurrency());
+        $saleElements = $product->getDefaultSaleElements();
+        $saleElements->setOutOfStockPolicy(OutOfStockPolicy::OrderFromSupplier->value)->save();
+        $token = $this->sessionToken();
+        $this->client->request('POST', self::LIST_URL.'/quick-create', ['_token' => $token, 'name' => 'Only One', 'product_id' => $product->getId(), 'product_sale_elements_id' => $saleElements->getId()]);
+        $link = ProductSaleElementsSupplierQuery::create()->filterByProductSaleElementsId($saleElements->getId())->findOne();
+
+        $this->client->request('POST', '/admin/products/'.$product->getId().'/suppliers/'.$link?->getId().'/delete', ['_token' => $token]);
+
+        $page = $this->client->followRedirect();
+        self::assertStringContainsString('Nothing will be ordered from a supplier for '.$saleElements->getRef(), $page->filter('body')->text());
     }
 
     public function testALinkOfAnotherProductIsRefused(): void
@@ -514,12 +559,12 @@ final class SupplierBackOfficeTest extends WebIntegrationTestCase
         $save = self::LIST_URL.'/'.$supplier->getId().'/save';
 
         $this->client->request('POST', $save, ['_token' => $token, 'name' => 'Textiles', 'phone' => str_repeat('1', 21)]);
-        $message = $this->client->followRedirect()->filter('body')->text();
+        $message = $this->client->getCrawler()->filter('body')->text();
         self::assertStringContainsString('La valeur dépasse 20 caractères.', $message);
         self::assertStringNotContainsString('The value is longer', $message);
 
         $this->client->request('POST', $save, ['_token' => $token, 'name' => 'Textiles', 'lead_time_days' => '-3']);
-        self::assertStringContainsString('Le délai doit être un nombre de jours positif ou nul', $this->client->followRedirect()->filter('body')->text());
+        self::assertStringContainsString('Le délai doit être un nombre de jours positif ou nul', $this->client->getCrawler()->filter('body')->text());
     }
 
     public function testTheTradeTermsOfTheSheetNeedTheRightOnThePurchasePricesAndAreKeptWithoutIt(): void

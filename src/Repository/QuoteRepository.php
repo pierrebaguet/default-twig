@@ -21,6 +21,7 @@ use Psr\Clock\ClockInterface;
 use Thelia\Model\Map\QuoteTableMap;
 use Thelia\Model\Order;
 use Thelia\Model\OrderQuery;
+use Thelia\Model\ProductSaleElementsQuery;
 use Thelia\Model\Quote;
 use Thelia\Model\QuoteItem;
 use Thelia\Model\QuoteItemQuery;
@@ -229,6 +230,25 @@ final readonly class QuoteRepository
             static fn (QuoteItem $line): array => ['line' => $line, 'request' => $requests[(int) $line->getId()] ?? null],
             $lines,
         );
+    }
+
+    /**
+     * How the combinations of the lines are sold: the decimals of their quantity and their unit, in one query.
+     *
+     * @param list<array{line: QuoteItem, request: QuoteItemRequest|null}> $rows
+     *
+     * @return array<int, array{quantity_decimals: int, unit_code: string|null}> by sale element id
+     */
+    public function saleUnits(array $rows): array
+    {
+        $ids = array_values(array_filter(array_map(static fn (array $row): ?int => $row['line']->getProductSaleElementsId(), $rows)));
+        $units = [];
+
+        foreach ([] === $ids ? [] : ProductSaleElementsQuery::create()->filterById($ids, Criteria::IN)->find() as $saleElement) {
+            $units[(int) $saleElement->getId()] = ['quantity_decimals' => (int) $saleElement->getQuantityDecimals(), 'unit_code' => $saleElement->getUnitCode()];
+        }
+
+        return $units;
     }
 
     /**

@@ -22,10 +22,12 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
+use Thelia\Domain\Pricing\MoneyRounding;
 use Thelia\Domain\Quote\Enum\QuoteState;
 use Thelia\Domain\Quote\QuoteFacade;
 use Thelia\Domain\Quote\QuoteTransitions;
 use Thelia\Model\Address;
+use Thelia\Model\ConfigQuery;
 use Thelia\Model\CountryQuery;
 use Thelia\Model\CurrencyQuery;
 use Thelia\Model\CustomerQuery;
@@ -245,9 +247,12 @@ final readonly class QuoteSheetContext
      */
     private function lines(QuoteRevision $revision, string $locale, ?string $currencyCode): array
     {
+        $rows = $this->quotes->lines($revision);
+        $units = $this->quotes->saleUnits($rows);
+
         $lines = [];
-        foreach ($this->quotes->lines($revision) as ['line' => $line, 'request' => $request]) {
-            $lines[] = $this->line($line, $request, $locale, $currencyCode);
+        foreach ($rows as ['line' => $line, 'request' => $request]) {
+            $lines[] = $this->line($line, $request, $locale, $currencyCode) + ($units[(int) $line->getProductSaleElementsId()] ?? ['quantity_decimals' => 0, 'unit_code' => null]);
         }
 
         return $lines;
@@ -264,15 +269,15 @@ final readonly class QuoteSheetContext
             'id' => (int) $line->getId(),
             'title' => (string) $line->getTitle(),
             'ref' => (string) $line->getProductSaleElementsRef(),
-            'quantity' => self::quantity($quantity),
-            'catalog_price' => $this->money->format((float) $line->getCatalogPrice(), $locale, $currencyCode),
-            'price' => $this->money->format((float) $line->getPrice(), $locale, $currencyCode),
+            'quantity' => $quantity,
+            'catalog_price' => $this->money->format(MoneyRounding::toTheCent((float) $line->getCatalogPrice()), $locale, $currencyCode),
+            'price' => $this->money->format(MoneyRounding::toTheCent((float) $line->getPrice()), $locale, $currencyCode),
             'discounted' => (float) $line->getPrice() < (float) $line->getCatalogPrice(),
-            'line_total' => $this->money->format($quantity * (float) $line->getPrice(), $locale, $currencyCode),
+            'line_total' => $this->money->format(self::lineTotal((float) $line->getPrice(), $quantity), $locale, $currencyCode),
             'unavailable' => null === $line->getProductSaleElementsId(),
             'request' => null === $request ? null : [
-                'quantity' => null === $request->getQuantity() ? null : self::quantity((float) $request->getQuantity()),
-                'price' => null === $request->getPrice() ? null : $this->money->format((float) $request->getPrice(), $locale, $currencyCode),
+                'quantity' => null === $request->getQuantity() ? null : (float) $request->getQuantity(),
+                'price' => null === $request->getPrice() ? null : $this->money->format(MoneyRounding::toTheCent((float) $request->getPrice()), $locale, $currencyCode),
             ],
         ];
     }
@@ -309,8 +314,13 @@ final readonly class QuoteSheetContext
         return $from->modify('+1 day')->format('Y-m-d');
     }
 
-    private static function quantity(float $quantity): string
+    /**
+     * Totalled the way the totals of the quote total a line.
+     */
+    private static function lineTotal(float $unitPrice, float $quantity): float
     {
-        return rtrim(rtrim(number_format($quantity, 4, '.', ''), '0'), '.');
+        return ConfigQuery::isRoundingModeRoundingOfSums()
+            ? MoneyRounding::toTheCent($unitPrice * $quantity)
+            : MoneyRounding::toTheCent($unitPrice) * $quantity;
     }
 }

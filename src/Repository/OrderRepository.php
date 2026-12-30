@@ -19,6 +19,7 @@ use BackOfficeDefaultTwigBundle\Service\Bundle\BundleCore;
 use BackOfficeDefaultTwigBundle\Service\Order\OrderAccess;
 use BackOfficeDefaultTwigBundle\Service\Order\OrderFilters;
 use BackOfficeDefaultTwigBundle\Service\Order\OrderRoundingRule;
+use BackOfficeDefaultTwigBundle\Service\Order\UnpaidOrderAge;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\ObjectCollection;
 use Propel\Runtime\Propel;
@@ -120,8 +121,29 @@ final class OrderRepository implements ResetInterface
         $sortColumn = self::SORT_FIELDS[$filters->sort] ?? self::SORT_FIELDS[OrderFilters::DEFAULT_SORT];
         $sortDirection = $filters->direction === 'asc' ? Criteria::ASC : Criteria::DESC;
 
+        // The page is chosen on the orders alone, by the index of their creation date, then read
+        // with its joins: joined from the start, the database walks and sorts every order of the
+        // shop for the rows of one page (over three seconds at 200,000 orders).
+        $ids = array_map('intval', $query
+            ->orderBy('order.'.$sortColumn, $sortDirection)
+            ->orderBy('order.id', $sortDirection)
+            ->offset(($page - 1) * $perPage)
+            ->limit($perPage)
+            ->select(['Id'])
+            ->find()
+            ->getData());
+
+        if ($ids === []) {
+            /** @var ObjectCollection<int, Order> $none */
+            $none = new ObjectCollection();
+            $none->setModel(Order::class);
+
+            return ['rows' => $none, 'total' => $total, 'lastPage' => $lastPage];
+        }
+
         /** @var ObjectCollection<int, Order> $rows */
-        $rows = $query
+        $rows = OrderQuery::create()
+            ->filterById($ids, Criteria::IN)
             ->joinWithCustomer()
             ->joinWithOrderAddressRelatedByDeliveryOrderAddressId()
             // Left joins: an order whose module has been deleted names it through the frozen
@@ -132,8 +154,7 @@ final class OrderRepository implements ResetInterface
             ->joinModuleRelatedByDeliveryModuleId('DeliveryModule', Criteria::LEFT_JOIN)
             ->with('DeliveryModule')
             ->orderBy('order.'.$sortColumn, $sortDirection)
-            ->offset(($page - 1) * $perPage)
-            ->limit($perPage)
+            ->orderBy('order.id', $sortDirection)
             ->find();
 
         return ['rows' => $rows, 'total' => $total, 'lastPage' => $lastPage];
@@ -807,15 +828,17 @@ final class OrderRepository implements ResetInterface
      *
      * @return array{labels: list<string>, revenue: list<float>, orders: list<int>}
      */
-    public function getDailyBuckets(DateRange $range): array
+    public function getDailyBuckets(DateRange $range, string $locale = 'en_US'): array
     {
         $figures = $this->dailyFigures($range);
 
         $labels = [];
         $revenue = [];
         $orders = [];
+        // Day and month, in the order of the language of the administrator.
+        $dayOfMonth = new \IntlDateFormatter($locale, \IntlDateFormatter::NONE, \IntlDateFormatter::NONE, null, null, (string) \IntlDatePatternGenerator::create($locale)?->getBestPattern('ddMM'));
         foreach ($figures as $day => $figure) {
-            $labels[] = (new \DateTimeImmutable($day))->format('d/m');
+            $labels[] = (string) $dayOfMonth->format(new \DateTimeImmutable($day));
             $revenue[] = $figure['revenue'];
             $orders[] = $figure['orders'];
         }
@@ -997,7 +1020,26 @@ final class OrderRepository implements ResetInterface
         return $this->findStatusesWithCounts($locale);
     }
 
-    public function countUnpaidOlderThan(int $hours): int
+    /**
+     * The orders the dashboard alert points at, each payment module having its own age.
+     */
+    public function countUnpaidPast(UnpaidOrderAge $age): int
+    {
+        $count = $this->countUnpaidOlderThan($age->hours);
+
+        if ([] === $age->excludedModuleIds || $age->hours === $age->excludedModuleHours) {
+            return $count;
+        }
+
+        return $count
+            - $this->countUnpaidOlderThan($age->hours, $age->excludedModuleIds)
+            + $this->countUnpaidOlderThan($age->excludedModuleHours, $age->excludedModuleIds);
+    }
+
+    /**
+     * @param list<int> $paymentModuleIds only the orders placed with these modules, every order when empty
+     */
+    public function countUnpaidOlderThan(int $hours, array $paymentModuleIds = []): int
     {
         $statusIds = $this->unpaidStatusIds();
 
@@ -1009,6 +1051,10 @@ final class OrderRepository implements ResetInterface
 
         $query = OrderQuery::create();
         $this->access->restrict($query);
+
+        if ([] !== $paymentModuleIds) {
+            $query->filterByPaymentModuleId($paymentModuleIds, Criteria::IN);
+        }
 
         return (int) $query
             ->filterByStatusId($statusIds, Criteria::IN)
@@ -1034,13 +1080,16 @@ final class OrderRepository implements ResetInterface
 
     /**
      * The statuses an order still waiting for its payment sits in. Exposed so that the
-     * dashboard alert and the order list it links to select the same orders.
+     * dashboard alert and the order list it links to select the same orders. An authorized
+     * payment awaiting its capture is left out: its customer has nothing left to pay.
      *
      * @return list<int>
      */
     public function unpaidStatusIds(): array
     {
-        return $this->statusIdsAnsweringFor([OrderStatus::CODE_NOT_PAID]);
+        $awaitingCapture = (int) OrderStatusQuery::create()->findOneByCode(OrderStatus::CODE_AWAITING_CAPTURE)?->getId();
+
+        return array_values(array_diff($this->statusIdsAnsweringFor([OrderStatus::CODE_NOT_PAID]), [$awaitingCapture]));
     }
 
     /**
@@ -1059,11 +1108,18 @@ final class OrderRepository implements ResetInterface
      */
     public function findReferencedDeliveryCountryIds(): array
     {
+        // One order is looked for per country of the address book, on the index of the countries,
+        // instead of reading every order the administrator reaches.
         $sql = '
-            SELECT DISTINCT oa.country_id
-            FROM `order` o
-            JOIN order_address oa ON oa.id = o.delivery_order_address_id
-            WHERE oa.country_id IS NOT NULL'.$this->access->sqlCondition('o.sale_unit_id').'
+            SELECT used.country_id
+            FROM (SELECT DISTINCT country_id FROM order_address) AS used
+            WHERE (
+                SELECT 1
+                FROM order_address oa
+                JOIN `order` o ON o.delivery_order_address_id = oa.id
+                WHERE oa.country_id = used.country_id'.$this->access->sqlCondition('o.sale_unit_id').'
+                LIMIT 1
+            ) = 1
         ';
 
         $statement = Propel::getConnection()->prepare($sql);

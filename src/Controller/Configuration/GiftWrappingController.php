@@ -37,6 +37,7 @@ use Thelia\Core\Event\TheliaEvents;
 use Thelia\Core\Event\UpdatePositionEvent;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
+use Thelia\Model\Currency;
 use Thelia\Model\GiftWrapping;
 use Thelia\Model\GiftWrappingQuery;
 use Thelia\Model\LangQuery;
@@ -127,6 +128,7 @@ final class GiftWrappingController
             'gift_wrapping' => $giftWrapping,
             'form' => $this->buildUpdateForm($giftWrapping, $locale)->createView(),
             'edit_language_id' => (int) $editLang->getId(),
+            'currency_code' => (string) Currency::getDefaultCurrency()->getCode(),
         ]));
     }
 
@@ -296,6 +298,7 @@ final class GiftWrappingController
             'update_position_token' => $this->tokens->assignToken(),
             'sort_field' => $sort->field,
             'sort_direction' => $sort->direction,
+            'currency_code' => (string) Currency::getDefaultCurrency()->getCode(),
         ];
     }
 

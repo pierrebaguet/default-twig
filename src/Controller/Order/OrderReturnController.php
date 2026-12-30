@@ -374,11 +374,14 @@ final class OrderReturnController
         foreach ($request->request->all('quantity') as $orderProductId => $quantity) {
             $id = (int) $orderProductId;
 
-            if ($id <= 0) {
+            $asked = (float) str_replace(',', '.', (string) $quantity);
+
+            // The form posts every returnable line, those left at zero are not part of the return.
+            if ($id <= 0 || 0.0 === $asked) {
                 continue;
             }
 
-            $quantities[$id] = (float) str_replace(',', '.', (string) $quantity);
+            $quantities[$id] = $asked;
         }
 
         return $quantities;

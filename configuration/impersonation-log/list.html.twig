@@ -26,7 +26,7 @@
 
         <form method="get" action="{{ path(route) }}" class="row g-2 mb-3" data-testid="impersonation-log-filters">
             {% if route_params.customer_id is defined %}<input type="hidden" name="customer_id" value="{{ route_params.customer_id }}">{% endif %}
-            <div class="col-md-3">
+            <div class="col-md">
                 <label class="form-label" for="impersonation-log-admin">{{ 'Sales representative'|trans }}</label>
                 <select name="admin_id" id="impersonation-log-admin" class="form-select" data-testid="impersonation-log-admin">
                     <option value="">{{ 'All'|trans }}</option>
@@ -35,16 +35,16 @@
                     {% endfor %}
                 </select>
             </div>
-            <div class="col-md-3">
+            <div class="col-md">
                 <label class="form-label" for="impersonation-log-from">{{ 'Started from'|trans }}</label>
                 <input type="date" name="from" id="impersonation-log-from" class="form-control" value="{{ from }}" data-testid="impersonation-log-from">
             </div>
-            <div class="col-md-3">
+            <div class="col-md">
                 <label class="form-label" for="impersonation-log-to">{{ 'Started until'|trans }}</label>
                 <input type="date" name="to" id="impersonation-log-to" class="form-control" value="{{ to }}" data-testid="impersonation-log-to">
             </div>
-            <div class="col-md-3 d-flex align-items-end gap-2">
-                <button type="submit" class="btn btn-primary">{{ 'Filter'|trans }}</button>
+            <div class="col-md-auto d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-outline-primary">{{ 'Filter'|trans }}</button>
                 <a href="{{ path(route) }}" class="btn btn-outline-secondary" data-testid="impersonation-log-reset">{{ 'Reset'|trans }}</a>
             </div>
         </form>
@@ -59,7 +59,7 @@
                 <div class="col-md-2"><button type="submit" class="btn btn-outline-secondary w-100">{{ 'Search'|trans }}</button></div>
                 {% if customer_filter %}
                     <div class="col-md-4">
-                        <span class="badge text-bg-light border" data-testid="impersonation-log-customer-filter">{{ 'Customer'|trans }}: {{ customer_filter }}
+                        <span class="badge text-bg-light border" data-testid="impersonation-log-customer-filter">{{ 'Customer'|trans }}{{ ':'|trans }} {{ customer_filter }}
                             <a href="{{ path(route, route_params|filter((value, key) => key != 'customer_id')) }}" class="ms-1" aria-label="{{ 'Clear the customer filter'|trans }}"><i class="bi bi-x-lg" aria-hidden="true"></i></a>
                         </span>
                     </div>

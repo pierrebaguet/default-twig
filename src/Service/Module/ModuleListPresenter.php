@@ -193,7 +193,7 @@ final readonly class ModuleListPresenter
             label: $this->translator->trans('Edit module info'),
             href: $this->urls->generate('admin.module.update', ['module_id' => $id]),
             grantedAttribute: AccessManager::UPDATE,
-            grantedSubject: AdminResources::MODULE,
+            grantedSubject: ['resource' => AdminResources::MODULE, 'module' => $code],
         );
 
         $actions[] = new RowAction(
@@ -246,7 +246,7 @@ final readonly class ModuleListPresenter
                 label: $this->translator->trans('Delete this module'),
                 modalTarget: '#module-delete-modal',
                 grantedAttribute: AccessManager::DELETE,
-                grantedSubject: AdminResources::MODULE,
+                grantedSubject: ['resource' => AdminResources::MODULE, 'module' => $code],
                 dataAttributes: ['module-id' => $id, 'module-label' => (string) $module->getTitle()],
                 inMenu: true,
             );

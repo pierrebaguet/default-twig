@@ -55,6 +55,10 @@
             <li class="nav-item"><a class="nav-link active" href="{{ path('admin.customer.account.view', { customer_id: customer.id }) }}" aria-current="page" data-testid="customer-account-tab-account">{{ 'Account'|trans }}</a></li>
         </ul>
 
+        {% if sale_unit_restricted() %}
+            <div class="alert alert-info" data-testid="account-sale-units-notice">{{ 'Only the orders and settlements of your sale units are listed. The credit limit, the outstanding, what is available and the age of what is owed cover the whole customer.'|trans }}</div>
+        {% endif %}
+
         <div class="row g-3 mb-3" data-testid="account-position">
             {% if position.has_right %}
                 {{ _self.tile('Credit limit'|trans, position.limit, 'bi-speedometer2', 'primary', 'account-limit') }}
@@ -91,7 +95,7 @@
                                 <dt class="col-sm-5 fw-normal text-muted">{{ 'Free delivery from'|trans }}</dt>
                                 <dd class="col-sm-7" dir="ltr">{{ terms.freeShipping ?? '-' }}</dd>
                                 <dt class="col-sm-5 fw-normal text-muted">{{ 'Early payment discount (%)'|trans }}</dt>
-                                <dd class="col-sm-7" dir="ltr">{{ terms.discount ?? '-' }}</dd>
+                                <dd class="col-sm-7" dir="ltr" data-testid="account-terms-discount">{{ terms.discount ?? '-' }}</dd>
                                 <dt class="col-sm-5 fw-normal text-muted">{{ 'Priority'|trans }}</dt>
                                 <dd class="col-sm-7 mb-0">{{ terms.priority }}</dd>
                             </dl>
@@ -212,7 +216,7 @@
                         lastPage: orders_last_page,
                         pageParam: 'orders_page',
                         fragment: 'account-orders',
-                        routeParams: { customer_id: customer.id },
+                        routeParams: { customer_id: customer.id, settlements_page: settlements_page > 1 ? settlements_page : null },
                         ariaLabel: 'Orders of the outstanding pagination'|trans,
                         testid: 'account-orders-pagination',
                     }) }}
@@ -240,7 +244,7 @@
                             </thead>
                             <tbody>
                                 {% for settlement in settlements %}
-                                    {% include '@BackOfficeDefaultTwig/credit/_settlement_row.html.twig' with { settlement: settlement, can_update: can_update, return_to: 'account' } only %}
+                                    {% include '@BackOfficeDefaultTwig/credit/_settlement_row.html.twig' with { settlement: settlement, can_update: can_update, can_change: not settlement.orderClosed, return_to: 'account' } only %}
                                 {% endfor %}
                             </tbody>
                         </table>
@@ -255,7 +259,7 @@
                         lastPage: settlements_last_page,
                         pageParam: 'settlements_page',
                         fragment: 'account-settlements',
-                        routeParams: { customer_id: customer.id },
+                        routeParams: { customer_id: customer.id, orders_page: orders_page > 1 ? orders_page : null },
                         ariaLabel: 'Settlements pagination'|trans,
                         testid: 'account-settlements-pagination',
                     }) }}

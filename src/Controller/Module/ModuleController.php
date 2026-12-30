@@ -151,6 +151,10 @@ final class ModuleController
             return new RedirectResponse($this->urls->generate(self::LIST_ROUTE));
         }
 
+        if ($denied = $this->access->check(self::RESOURCE, (string) $module->getCode(), AccessManager::UPDATE)) {
+            return $denied;
+        }
+
         $title = trim((string) $request->request->get('title', ''));
         if ($title === '') {
             $this->flashError($request, $this->translator->trans('The module title is required.'));
@@ -184,7 +188,8 @@ final class ModuleController
     #[Route('/module/toggle-activation/{module_id}', name: 'module.toggle-activation', methods: ['POST'], requirements: ['module_id' => '\d+'])]
     public function toggleActivation(int $module_id, Request $request): Response
     {
-        if (ModuleQuery::create()->findPk($module_id) === null) {
+        $module = ModuleQuery::create()->findPk($module_id);
+        if ($module === null) {
             return new RedirectResponse($this->urls->generate(self::LIST_ROUTE));
         }
 
@@ -200,6 +205,7 @@ final class ModuleController
             eventName: TheliaEvents::MODULE_TOGGLE_ACTIVATION,
             actionLabel: 'Module activation toggled',
             successRoute: self::LIST_ROUTE,
+            modules: [(string) $module->getCode()],
         );
     }
 
@@ -207,7 +213,8 @@ final class ModuleController
     public function delete(Request $request): Response
     {
         $moduleId = (int) ($request->request->get('module_id') ?? 0);
-        if (ModuleQuery::create()->findPk($moduleId) === null) {
+        $module = ModuleQuery::create()->findPk($moduleId);
+        if ($module === null) {
             return new RedirectResponse($this->urls->generate(self::LIST_ROUTE));
         }
 
@@ -222,14 +229,18 @@ final class ModuleController
             eventName: TheliaEvents::MODULE_DELETE,
             actionLabel: 'Module deletion',
             successRoute: self::LIST_ROUTE,
+            modules: [(string) $module->getCode()],
         );
     }
 
     #[Route('/module/update-position', name: 'module.update-position', methods: ['POST'])]
     public function updatePosition(Request $request): Response
     {
+        $moduleId = (int) $request->request->get('module_id', 0);
+        $module = ModuleQuery::create()->findPk($moduleId);
+
         $event = new UpdatePositionEvent(
-            (int) $request->request->get('module_id', 0),
+            $moduleId,
             (int) $request->request->get('mode', UpdatePositionEvent::POSITION_ABSOLUTE),
             (int) $request->request->get('position', 0),
         );
@@ -242,6 +253,7 @@ final class ModuleController
             eventName: TheliaEvents::MODULE_UPDATE_POSITION,
             actionLabel: 'Module reorder',
             successRoute: self::LIST_ROUTE,
+            modules: $module === null ? [] : [(string) $module->getCode()],
         );
     }
 

@@ -45,7 +45,7 @@ final class ProductType extends AbstractType
     {
         $builder
             ->add('ref', TextType::class, [
-                'constraints' => [new NotBlank()],
+                'constraints' => [new NotBlank(), FreeProductReference::constraint($this->translator)],
                 'label' => $this->translator->trans('Product reference'),
             ])
             ->add('title', TextType::class, [

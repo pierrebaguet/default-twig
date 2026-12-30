@@ -80,7 +80,7 @@ final class FrenchBackOfficeTextsTest extends WebIntegrationTestCase
         $page = (string) $this->client->getResponse()->getContent();
 
         self::assertStringContainsString('Définir comme adresse par défaut', $page);
-        self::assertStringContainsString('Définir cette adresse comme adresse par défaut de ce client ?', $page);
+        self::assertStringContainsString("Définir cette adresse comme adresse par défaut de ce client\u{00A0}?", $page);
         self::assertStringContainsString('Supprimer l&#039;adresse', $page);
     }
 
@@ -115,7 +115,7 @@ final class FrenchBackOfficeTextsTest extends WebIntegrationTestCase
         $name = (string) $export->setLocale('fr_FR')->getTitle();
 
         $crawler = $this->client->request('GET', '/admin/export/'.$export->getId().'?lang=fr');
-        self::assertSame('Export : '.$name, trim($crawler->filter('h1')->first()->text()), 'French puts a space before the colon.');
+        self::assertSame("Export\u{00A0}: ".$name, trim($crawler->filter('h1')->first()->text()), 'French puts a non-breaking space before the colon.');
 
         $crawler = $this->client->request('GET', '/admin/export/'.$export->getId().'?lang=en');
         self::assertMatchesRegularExpression('/^Export: \S/', trim($crawler->filter('h1')->first()->text()), 'English does not.');

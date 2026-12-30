@@ -20,6 +20,8 @@ use Thelia\Core\Event\Order\OrderEvent;
 use Thelia\Core\Event\TheliaEvents;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
+use Thelia\Domain\Sales\Service\PortfolioResolver;
+use Thelia\Domain\Sales\Service\SalesRepPortfolioService;
 use Thelia\Domain\Taxation\Enum\VatRegime;
 use Thelia\Domain\Taxation\OneStopShop\OneStopShopLedger;
 use Thelia\Domain\Taxation\OneStopShop\OneStopShopThreshold;
@@ -146,6 +148,21 @@ final class OneStopShopScreenTest extends WebIntegrationTestCase
         self::assertCount(0, $crawler->filter('[data-testid="one-stop-shop-notice"]'), 'Already under the one-stop shop: nothing to warn about.');
     }
 
+    public function testAThresholdCrossedLastYearIsStillSaidCrossed(): void
+    {
+        $lastYear = (int) date('Y') - 1;
+        $order = $this->invoicedOrder('DE');
+        $order->setInvoiceDate(new \DateTime($lastYear.'-11-15 10:00:00'))->save();
+        $this->line($order, 150.0, '19', 'DE');
+
+        $crawler = $this->client->request('GET', self::PAGE);
+        self::assertSame('crossed', $crawler->filter('[data-testid="one-stop-shop-threshold"]')->attr('data-state'));
+        self::assertStringContainsString('150', $crawler->filter('[data-testid="one-stop-shop-last-year"]')->text());
+
+        $crawler = $this->client->request('GET', '/admin');
+        self::assertStringContainsString((string) $lastYear, $crawler->filter('[data-testid="one-stop-shop-notice"]')->text());
+    }
+
     public function testAChangeOfOrderStatusMakesTheHomePageReadTheSalesAgain(): void
     {
         ConfigQuery::write(OneStopShopThreshold::CONFIG_KEY, '200');
@@ -185,6 +202,33 @@ final class OneStopShopScreenTest extends WebIntegrationTestCase
         self::assertCount(0, $crawler->filter('[data-testid="one-stop-shop-notice"]'));
     }
 
+    public function testASalesRepresentativeIsNotGivenTheSalesOfTheWholeShop(): void
+    {
+        $this->line($this->invoicedOrder('DE'), 150.0, '19', 'DE');
+        $rights = [AdminResources::TAX => [AccessManager::VIEW], AdminResources::CONFIG => [AccessManager::VIEW], 'admin.home' => [AccessManager::VIEW]];
+
+        $admin = $this->factory->restrictedAdmin($rights);
+        $this->signIn($admin);
+        $this->client->request('GET', self::PAGE);
+        self::assertSame(200, $this->client->getResponse()->getStatusCode(), 'An administrator who is not a representative reads it.');
+
+        $rep = $this->factory->restrictedAdmin($rights);
+        $this->getService(SalesRepPortfolioService::class)->markSalesRep((int) $rep->getId(), true);
+        $rep->setIsSalesRep(1);
+        $this->getService(PortfolioResolver::class)->reset();
+        $this->signIn($rep);
+
+        foreach ([self::PAGE, self::PAGE.'/export'] as $url) {
+            $this->client->request('GET', $url, $this->thisYear());
+            self::assertSame(404, $this->client->getResponse()->getStatusCode(), $url);
+        }
+
+        $crawler = $this->client->request('GET', '/admin');
+        self::assertCount(0, $crawler->filter('[data-testid="one-stop-shop-notice"]'));
+        $crawler = $this->client->request('GET', '/admin/configuration');
+        self::assertCount(0, $crawler->filter('a[href*="one-stop-shop"]'), 'No entry leads to a screen that does not exist.');
+    }
+
     public function testUnderTheOneStopShopATaxRuleThatLeavesAMemberStateUntaxedIsNamed(): void
     {
         $crawler = $this->client->request('GET', self::PAGE);
@@ -222,6 +266,7 @@ final class OneStopShopScreenTest extends WebIntegrationTestCase
     private function forgetTheSalesOfTheYear(): void
     {
         $this->getService('cache.app')->delete('bo_one_stop_shop_sales_'.date('Y'));
+        $this->getService('cache.app')->delete('bo_one_stop_shop_sales_'.((int) date('Y') - 1));
     }
 
     private function signIn(Admin $admin): void

@@ -140,7 +140,7 @@
                             <hr>
 
                             <label class="form-label" for="rule-product-categories">{{ 'Named products'|trans }}</label>
-                            <p class="form-text mt-0">{{ 'For the special cases a criterion cannot express: pick categories, load their products and tick the ones the rule names. A named product is covered whatever the other criteria say about it.'|trans }}</p>
+                            <p class="form-text mt-0">{{ 'For the special cases a criterion cannot express: pick categories, load their products and tick the ones the rule names. A named product is covered only if it also matches the other criteria.'|trans }}</p>
                             <div class="d-flex flex-wrap gap-2 align-items-end mb-2">
                                 <div class="flex-grow-1">
                                     <select id="rule-product-categories" multiple size="4" class="form-select" data-bo-catalog-price-rule-form-target="productCategories" data-testid="catalog-price-rule-product-categories">
@@ -198,6 +198,11 @@
                                             {{ 'Reserved, but no customer is named any more: nobody gets this price. Select customers again, or open the rule to everyone.'|trans }}
                                         </div>
                                     {% endif %}
+                                    {% if out_of_reach_customers_count|default(0) > 0 %}
+                                        <div class="form-text mb-1" data-testid="catalog-price-rule-customers-out-of-reach">
+                                            {{ 'Outside your portfolio and still targeted: %count% customer(s).'|trans({'%count%': out_of_reach_customers_count}) }}
+                                        </div>
+                                    {% endif %}
                                     {% include '@BackOfficeDefaultTwig/fragments/customer-multiselect.html.twig' with {
                                         name: 'rule_customers[]',
                                         choices: customer_choices,
@@ -205,6 +210,7 @@
                                         testid: 'catalog-price-rule-customers',
                                         id: 'rule-customers-select',
                                         with_email: can_target_customers,
+                                        search_url: path('admin.customers.picker'),
                                     } only %}
                                     <div class="form-text">{{ 'A reserved rule is resolved when the customer reads a price; its prices are not stored ahead of time.'|trans }}</div>
                                 </div>
@@ -290,7 +296,7 @@
                                 {% if coverage.dirty %}
                                     {{ 'The stored prices of this rule are pending: the scheduled command finishes them.'|trans }}
                                 {% elseif coverage.computed_at %}
-                                    {{ 'Stored prices computed on %date%.'|trans({'%date%': coverage.computed_at}) }}
+                                    {{ 'Stored prices computed on %date%.'|trans({'%date%': coverage.computed_at|format_datetime('medium', 'short')}) }}
                                 {% endif %}
                             </div>
                         </div>

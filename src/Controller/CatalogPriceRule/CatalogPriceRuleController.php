@@ -21,6 +21,7 @@ use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFailureMessage;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminFormAction;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminLogger;
+use BackOfficeDefaultTwigBundle\Service\Admin\RefusedSubmission;
 use BackOfficeDefaultTwigBundle\Service\CatalogPriceRule\CatalogPriceRuleEditContextBuilder;
 use BackOfficeDefaultTwigBundle\Service\CatalogPriceRule\CatalogPriceRuleEventFactory;
 use BackOfficeDefaultTwigBundle\Service\CatalogPriceRule\CatalogPriceRuleListPresenter;
@@ -85,6 +86,7 @@ final class CatalogPriceRuleController
         private readonly SaleToPriceRuleConverter $saleConverter,
         private readonly SaleRepository $sales,
         private readonly EditLocaleResolver $editLocale,
+        private readonly RefusedSubmission $refused,
     ) {
     }
 
@@ -120,7 +122,7 @@ final class CatalogPriceRuleController
             eventFactory: fn (FormInterface $validated): CatalogPriceRuleCreateEvent => $this->eventFactory->createEvent((array) $validated->getData(), $locale),
             actionLabel: 'Catalog price rule creation',
             successRoute: self::EDIT_ROUTE,
-            renderError: fn (): RedirectResponse => new RedirectResponse($this->urls->generate(self::LIST_ROUTE)),
+            renderError: fn (): Response => $this->refused->redisplay($request, $this->urls->generate(self::LIST_ROUTE)),
             successParametersResolver: static fn (CatalogPriceRuleCreateEvent $event): array => ['rule_id' => (int) $event->getCatalogPriceRule()?->getId()],
             describeForLog: static fn (CatalogPriceRuleCreateEvent $event): array => ['Catalog price rule created', $event->getCatalogPriceRule()?->getId()],
         );
@@ -163,7 +165,7 @@ final class CatalogPriceRuleController
             actionLabel: 'Catalog price rule update',
             successRoute: self::EDIT_ROUTE,
             successParameters: ['rule_id' => $rule_id],
-            renderError: fn (): RedirectResponse => new RedirectResponse($this->urls->generate(self::EDIT_ROUTE, ['rule_id' => $rule_id])),
+            renderError: fn (): Response => $this->refused->redisplay($request, $this->urls->generate(self::EDIT_ROUTE, ['rule_id' => $rule_id])),
         );
     }
 

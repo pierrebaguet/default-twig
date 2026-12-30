@@ -88,7 +88,9 @@ final class CustomerImpersonationBackOfficeTest extends WebIntegrationTestCase
         $location = (string) $response->headers->get('Location');
         self::assertStringContainsString('/impersonation/start?', $location);
         self::assertStringContainsString('_hash=', $location, 'The link is signed.');
-        self::assertStringNotContainsString((string) $this->mine->getId().'&', $location, 'The link names no customer.');
+        parse_str((string) parse_url($location, \PHP_URL_QUERY), $parameters);
+        self::assertEqualsCanonicalizing(['_expiration', '_hash', 'token'], array_keys($parameters), 'The link names no customer.');
+        self::assertNotSame((string) $this->mine->getId(), $parameters['token'], 'The token is not the id of the customer.');
     }
 
     public function testNoButtonAndARefusalWithoutTheRight(): void

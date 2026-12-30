@@ -129,6 +129,41 @@ final class CustomerSheetTest extends WebIntegrationTestCase
         self::assertCount(1, $crawler->filter('[data-testid="customer-kpi-customer-since"]'), 'The account age does not come from the orders.');
     }
 
+    public function testTheListKeepsTheOrderFiguresFromAnAdministratorWhoMayNotSeeTheOrders(): void
+    {
+        $customer = $this->customer();
+        $this->factory->order($customer, ['statusCode' => OrderStatus::CODE_PAID, 'postage' => '4321']);
+        $restricted = $this->factory->restrictedAdmin([AdminResources::CUSTOMER => [AccessManager::VIEW]]);
+        $restricted->eraseCredentials();
+        $full = $this->factory->admin();
+        $full->eraseCredentials();
+        $url = '/admin/customers?q='.urlencode((string) $customer->getEmail());
+
+        $this->injector->setAdmin($full);
+        $crawler = $this->client->request('GET', $url);
+        self::assertCount(1, $crawler->filter('tr[data-row-id] .bo-customer-total'), 'With the right on the orders the figures are listed.');
+        self::assertCount(1, $crawler->filter('[name="min_total"]'));
+
+        $this->injector->setAdmin($restricted);
+        $crawler = $this->client->request('GET', $url);
+        self::assertResponseIsSuccessful();
+        foreach (['.bo-customer-total', '.bo-customer-orders', '[name="min_total"]', '[name="min_orders"]', '[data-testid="customer-quick-filter-top_spenders"]'] as $selector) {
+            self::assertCount(0, $crawler->filter($selector), $selector);
+        }
+        self::assertStringNotContainsString('4321', (string) preg_replace('/[\s\x{00A0}\x{202F},.]/u', '', $crawler->filter('table')->text()));
+
+        // A range or a sort on the figures would tell them as surely as the columns.
+        $crawler = $this->client->request('GET', $url.'&min_total=999999&min_orders=5&order=total_spent&period=top_spenders');
+        self::assertStringContainsString((string) $customer->getEmail(), $crawler->filter('table')->text());
+        self::assertCount(0, $crawler->filter('[data-testid="customer-active-chip-total_spent"], [data-testid="customer-active-chip-order_count"]'));
+
+        $this->client->request('GET', '/admin/customers/filter-bounds');
+        self::assertResponseIsSuccessful();
+        $bounds = json_decode((string) $this->client->getResponse()->getContent(), true, 512, \JSON_THROW_ON_ERROR);
+        self::assertEquals(100, $bounds['total']['max'], 'The bounds are those of a shop without orders.');
+        self::assertEquals(5, $bounds['orders']['max']);
+    }
+
     public function testTheCartInProgressShowsItsContentItsAmountAndALinkToTheProduct(): void
     {
         $customer = $this->customer();

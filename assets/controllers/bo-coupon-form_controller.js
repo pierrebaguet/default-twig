@@ -116,7 +116,11 @@ export default class extends Controller {
             })
             .catch(() => {
                 if (this.hasInputsContainerTarget) {
-                    this.inputsContainerTarget.innerHTML = '';
+                    const alert = document.createElement('div');
+                    alert.className = 'alert alert-danger';
+                    alert.setAttribute('role', 'alert');
+                    alert.textContent = this.failureMessageValue;
+                    this.inputsContainerTarget.replaceChildren(alert);
                 }
             });
     }
@@ -156,7 +160,7 @@ export default class extends Controller {
         fetch(url, { credentials: 'same-origin' })
             .then((response) => (response.ok ? response.text() : Promise.reject(new Error(`HTTP ${response.status}`))))
             .then((html) => this.renderConditionInputs(html))
-            .catch(() => this.clearConditionInputs());
+            .catch(() => this.showConditionLoadFailure());
     }
 
     saveCondition() {
@@ -250,6 +254,12 @@ export default class extends Controller {
         this.conditionAlertTarget.classList.remove('d-none');
     }
 
+    /** Emptied, so that the fields of another condition are not taken for those that did not come. */
+    showConditionLoadFailure() {
+        this.clearConditionInputs();
+        this.showConditionAlert(this.failureMessageValue);
+    }
+
     hideConditionAlert() {
         if (this.hasConditionAlertTarget) {
             this.conditionAlertTarget.classList.add('d-none');
@@ -294,7 +304,7 @@ export default class extends Controller {
                 this.conditionTooltipTarget.textContent = this.conditionTypeSelectTarget.selectedOptions[0]?.dataset?.tooltip ?? '';
                 this.renderConditionInputs(html);
             })
-            .catch(() => this.clearConditionInputs());
+            .catch(() => this.showConditionLoadFailure());
     }
 
     refreshSummaries() {
@@ -310,16 +320,27 @@ export default class extends Controller {
                     this.conditionsListTarget.innerHTML = html;
                     this.attachConditionListeners();
                 }
+                this.hideConditionAlert();
                 this.clearConditionInputs();
                 this.conditionTypeSelectTarget.value = '';
                 if (this.hasConditionTooltipTarget) {
                     this.conditionTooltipTarget.textContent = '';
                 }
             })
-            .catch((error) => this.showConditionAlert(this.sentenceOf(error)));
+            .catch((error) => {
+                // The change is saved and only its display failed. The fields would add it a second time, and the
+                // buttons of the old list name positions that may have moved: neither is left to click.
+                this.clearConditionInputs();
+                this.conditionTypeSelectTarget.value = '';
+                if (this.hasConditionsListTarget) {
+                    this.conditionsListTarget.innerHTML = '';
+                }
+                this.showConditionAlert(this.sentenceOf(error));
+            });
     }
 
     renderConditionInputs(html) {
+        this.hideConditionAlert();
         if (this.hasConditionInputsTarget) {
             this.conditionInputsTarget.innerHTML = html;
         }

@@ -45,6 +45,10 @@ final readonly class StockReport
         public string $direction,
         public ?string $sortUrl,
         public ?array $export,
+        public ?float $totalSellingValue = null,
+        public int $withoutCostCount = 0,
+        public bool $withoutCostOnly = false,
+        public ?string $withoutCostUrl = null,
     ) {
     }
 }

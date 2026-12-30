@@ -20,6 +20,8 @@ use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
 use Thelia\Domain\Company\CompanyFacade;
 use Thelia\Domain\Company\DTO\CompanyData;
+use Thelia\Domain\Sales\Service\PortfolioResolver;
+use Thelia\Domain\Sales\Service\SalesRepPortfolioService;
 use Thelia\Model\AdminLogQuery;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\Map\TradeTermsTableMap;
@@ -144,6 +146,7 @@ final class TradeTermsBackOfficeTest extends WebIntegrationTestCase
         $crawler = $this->client->request('GET', self::LIST_URL.'/'.$set->getId());
         self::assertSame(200, $this->client->getResponse()->getStatusCode());
         self::assertSame('2000', $crawler->filter('#trade-terms-credit')->attr('value'), 'The limit is shown as it was typed, without the zeros of the column.');
+        self::assertSame('end_of_month', $crawler->filter('#trade-terms-start option[selected]')->attr('value'), 'The stored start of the delay is selected: saving the sheet again keeps it.');
         $this->terms('hundred', ['CreditLimit' => '100']);
         self::assertSame('100', $this->client->request('GET', self::LIST_URL.'/'.TradeTermsQuery::create()->findOneByCode('hundred')->getId())->filter('#trade-terms-credit')->attr('value'), 'A round limit keeps its zeros.');
 
@@ -344,6 +347,33 @@ final class TradeTermsBackOfficeTest extends WebIntegrationTestCase
         ];
     }
 
+    public function testASalesRepresentativeTouchesOnlyTheAssignmentsOfTheirPortfolio(): void
+    {
+        $set = $this->terms('portfolio');
+        $stranger = $this->factory->customer($this->factory->customerTitle());
+        $company = $this->getService(CompanyFacade::class)->create(new CompanyData(name: 'Out Of Reach'));
+        $assignment = (new \Thelia\Model\TradeTermsAssignment())->setTradeTermsId($set->getId())->setCustomerId($stranger->getId());
+        $assignment->save($this->getPropelConnection());
+
+        $rep = $this->factory->restrictedAdmin([
+            AdminResources::CUSTOMER_CREDIT => [AccessManager::VIEW, AccessManager::UPDATE],
+            AdminResources::CUSTOMER => [AccessManager::VIEW],
+            AdminResources::COMPANY => [AccessManager::VIEW],
+        ]);
+        $rep->eraseCredentials();
+        $this->getService(SalesRepPortfolioService::class)->markSalesRep((int) $rep->getId(), true);
+        $rep->setIsSalesRep(1);
+        $this->getService(PortfolioResolver::class)->reset();
+        $this->injector->setAdmin($rep);
+
+        $token = $this->sessionToken();
+        $base = self::LIST_URL.'/'.$set->getId().'/assignments';
+        $this->client->request('POST', $base.'/'.$assignment->getId().'/delete', ['_token' => $token]);
+        $this->client->request('POST', $base.'/companies/add', ['_token' => $token, 'company_id' => (string) $company->getId()]);
+
+        self::assertSame(1, TradeTermsAssignmentQuery::create()->filterByTradeTermsId($set->getId())->count(), 'Nothing was removed nor added.');
+    }
+
     private function sessionToken(): string
     {
         $html = (string) $this->client->request('GET', self::LIST_URL)->html();
@@ -363,6 +393,21 @@ final class TradeTermsBackOfficeTest extends WebIntegrationTestCase
         self::assertNotNull($delivery, 'The test shop has a delivery module.');
 
         return [(int) $payments[0]->getId(), (int) $payments[1]->getId(), (int) $delivery->getId()];
+    }
+
+    public function testTurningThePageOfTheAssignmentsKeepsTheSearchesTyped(): void
+    {
+        $set = $this->terms('many-assigned');
+        foreach (range(1, 26) as $i) {
+            $customer = $this->factory->customer($this->factory->customerTitle());
+            (new \Thelia\Model\TradeTermsAssignment())->setTradeTermsId($set->getId())->setCustomerId($customer->getId())->save($this->getPropelConnection());
+        }
+
+        $page = $this->client->request('GET', self::LIST_URL.'/'.$set->getId().'?tab=assignments&customer_search=Typed&company_search=Acme');
+        $next = (string) $page->filter('[data-testid$="pagination"] a')->last()->attr('href');
+
+        self::assertStringContainsString('customer_search=Typed', $next);
+        self::assertStringContainsString('company_search=Acme', $next);
     }
 
     /**

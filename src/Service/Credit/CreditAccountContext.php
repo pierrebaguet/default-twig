@@ -24,6 +24,7 @@ use Thelia\Domain\Credit\Service\CreditAccountService;
 use Thelia\Domain\Credit\Service\CreditAmount;
 use Thelia\Domain\Credit\Service\DuePaymentsReader;
 use Thelia\Domain\Credit\Service\OutstandingCalculator;
+use Thelia\Domain\SaleUnit\Access\AdminSaleUnitScope;
 use Thelia\Domain\TradeTerms\TradeTermsOrigin;
 use Thelia\Domain\TradeTerms\TradeTermsResolver;
 use Thelia\Model\Currency;
@@ -35,6 +36,8 @@ use Thelia\Model\Customer;
  * produce them, the credit position (limit, outstanding, available, block, overrun), the ageing, the
  * orders that make up the outstanding and the history of the settlements. The amounts reach the page
  * as formatted text, from the DECIMAL strings the core gives, with no rounding before the display.
+ * An administrator restricted to some sale units is listed the orders and settlements of those units
+ * only; the position and the ageing stay the ones of the whole customer, and the page says so.
  */
 final readonly class CreditAccountContext
 {
@@ -48,6 +51,7 @@ final readonly class CreditAccountContext
         private AdminAccessChecker $access,
         private UrlGeneratorInterface $urls,
         private TranslatorInterface $translator,
+        private AdminSaleUnitScope $saleUnitScope,
     ) {
     }
 
@@ -63,8 +67,9 @@ final readonly class CreditAccountContext
         $outstanding = $recalculate ? $this->calculator->outstandingWithoutMemo($customerId) : $position->outstanding;
         $available = null === $position->limit ? null : CreditAmount::subtract($position->limit, $outstanding);
         $ageing = $this->calculator->ageingOf($customerId);
-        $orders = $this->due->page(new DuePaymentsFilter(customerId: $customerId), $ordersPage);
-        $history = $this->settlements->pageOfCustomer($customerId, $settlementsPage);
+        $saleUnitIds = $this->saleUnitScope->allowedSaleUnitIds();
+        $orders = $this->due->page(new DuePaymentsFilter(customerId: $customerId, saleUnitIds: $saleUnitIds), $ordersPage);
+        $history = $this->settlements->pageOfCustomer($customerId, $settlementsPage, $saleUnitIds);
         $currencies = [];
         foreach (CurrencyQuery::create()->find() as $currency) {
             $currencies[(int) $currency->getId()] = (string) $currency->getCode();
@@ -104,7 +109,7 @@ final readonly class CreditAccountContext
                 'total' => $this->money->format($row->total, $locale, $row->currencyCode),
                 'settled' => $this->money->format($row->settled, $locale, $row->currencyCode),
                 'balance' => $this->money->format($row->balance, $locale, $row->currencyCode),
-                'balanceRaw' => CreditMoney::plain($row->balance),
+                'balanceRaw' => CreditMoney::field($row->balance, $row->currencyCode),
                 'daysOverdue' => $row->daysOverdue,
             ], $orders->rows),
             'orders_total' => $orders->total,
@@ -150,9 +155,17 @@ final readonly class CreditAccountContext
             },
             'delay' => $this->translator->trans('%days% days', ['%days%' => (int) $terms->getPaymentDelayDays()]),
             'start' => $terms->paymentDelayStart()->value === 'end_of_month' ? $this->translator->trans('End of month') : $this->translator->trans('Invoice date'),
-            'discount' => null === $terms->getEarlyPaymentDiscount() ? null : CreditMoney::plain($terms->getEarlyPaymentDiscount()).' %',
+            'discount' => null === $terms->getEarlyPaymentDiscount() ? null : $this->percent((float) $terms->getEarlyPaymentDiscount(), $locale),
             'freeShipping' => null === $terms->getFreeShippingFrom() ? null : $this->money->format($terms->getFreeShippingFrom(), $locale),
             'priority' => (int) $terms->getPriority(),
         ];
+    }
+
+    private function percent(float $value, string $locale): string
+    {
+        $formatter = new \NumberFormatter($locale, \NumberFormatter::DECIMAL);
+        $formatter->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, 6);
+
+        return $formatter->format($value).' %';
     }
 }

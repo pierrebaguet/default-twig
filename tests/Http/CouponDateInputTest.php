@@ -90,6 +90,17 @@ final class CouponDateInputTest extends WebIntegrationTestCase
         self::assertStringContainsString('start date', (string) $response->getContent());
     }
 
+    public function testADayThatIsNotOnTheCalendarIsRefused(): void
+    {
+        // Every part is written by its own letter, so that 31 February can be written in any format.
+        $impossible = strtr($this->dateFormat(), ['Y' => (string) ((int) date('Y') + 1), 'm' => '02', 'd' => '31', 'H' => '10', 'i' => '00', 's' => '00']);
+
+        $response = $this->submit('B1DATEFEB', ['expirationDate' => $impossible, 'startDate' => '']);
+
+        self::assertNull(CouponQuery::create()->findOneByCode('B1DATEFEB'), 'The coupon is not created.');
+        self::assertStringContainsString('alert-danger', (string) $response->getContent());
+    }
+
     public function testReadableDatesAreStillSaved(): void
     {
         $format = $this->dateFormat();

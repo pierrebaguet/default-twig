@@ -16,6 +16,11 @@
         </div>
     {% endif %}
 
+    {% if two_factor_key_missing|default(false) %}
+        <div class="alert alert-danger mb-0" role="alert" data-testid="two-factor-key-missing">
+            {{ 'Two-step verification cannot be enabled: THELIA_ENCRYPTION_KEY is missing or is not a valid key. Ask your technical team to generate one with "php Thelia thelia:secrets:generate-key" and declare it in the environment.'|trans }}
+        </div>
+    {% else %}
     <ol class="list-unstyled mb-0">
         <li class="mb-4">
             <p class="fw-semibold mb-2">{{ '1. Scan this QR code with your authenticator app'|trans }}</p>
@@ -70,6 +75,7 @@
             </form>
         </li>
     </ol>
+    {% endif %}
 
     <div class="text-center mt-4">
         <a class="text-decoration-none small" href="{{ path('admin.logout') }}">

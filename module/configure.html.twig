@@ -8,14 +8,14 @@
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ path('admin.home') }}">{{ 'Home'|trans }}</a></li>
             <li class="breadcrumb-item"><a href="/admin/modules">{{ 'Modules'|trans }}</a></li>
-            <li class="breadcrumb-item active" aria-current="page">{{ 'Configure'|trans }} : {{ module.code }} - {{ module.title }}</li>
+            <li class="breadcrumb-item active" aria-current="page">{{ 'Configure'|trans }}{{ ':'|trans }} {{ module.code }} - {{ module.title }}</li>
         </ol>
     </nav>
 {% endblock %}
 
 {% block content %}
     <div class="container-fluid" data-testid="module-configure-page">
-        <h1 class="h3 mb-3">{{ 'Configure'|trans }} : {{ module.code }} - {{ module.title }}</h1>
+        <h1 class="h3 mb-3">{{ 'Configure'|trans }}{{ ':'|trans }} {{ module.code }} - {{ module.title }}</h1>
 
         {{ safe_hook('module.configuration', { location: 'module_configuration', modulecode: module_code }) }}
     </div>

@@ -75,6 +75,7 @@
             { route: 'admin.checkout-step.list', label: 'Checkout steps'|trans, description: 'Choose the steps your customers go through to place an order, and their order.'|trans, icon: 'bi-signpost-split', resource: 'admin.configuration.checkout-step' },
             { route: 'admin.consent.default', label: 'Checkout consents'|trans, description: 'Add the boxes customers must tick before paying, such as accepting your terms of sale.'|trans, icon: 'bi-check2-square', resource: 'admin.configuration.consent' },
             { route: 'admin.gift-wrapping.default', label: 'Gift wrappings'|trans, description: 'Offer gift wrapping at checkout, free or paid.'|trans, icon: 'bi-gift', resource: 'admin.configuration.gift-wrapping' },
+            { route: 'admin.unpaid-followup-settings.default', label: 'Follow-up of unpaid orders'|trans, description: 'Remind customers who have not paid their order, and cancel it after a while.'|trans, icon: 'bi-hourglass-split', resource: 'admin.configuration' },
             { route: 'admin.order-return-settings.default', label: 'Returns'|trans, description: 'Let customers ask for a return, and set the period, the orders, the stock handling and when an unanswered request expires.'|trans, icon: 'bi-box-arrow-in-left', resource: 'admin.configuration.order-return-reason' },
             { route: 'admin.order-return-reason.default', label: 'Return reasons'|trans, description: 'Choose the reasons customers can give when they ask to return an order.'|trans, icon: 'bi-arrow-return-left', resource: 'admin.configuration.order-return-reason', enabled: thelia_config('order_return_enabled', '0') == '1' },
         ],
@@ -145,7 +146,7 @@
     },
 ] %}
 
-{% macro card(testid, url, title, description, icon, slug, link_id) %}
+{% macro card(testid, url, title, description, icon, slug, link_id = null) %}
     <div class="bo-settings__item">
         <a href="{{ url }}"{% if link_id %} id="{{ link_id }}"{% endif %} class="card h-100 text-decoration-none bo-settings__card" aria-labelledby="bo-settings-title-{{ slug }}" aria-describedby="bo-settings-desc-{{ slug }}"{% if testid %} data-testid="{{ testid }}"{% endif %}>
             <span class="card-body d-flex align-items-start gap-3">

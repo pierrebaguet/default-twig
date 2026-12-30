@@ -19,6 +19,7 @@ use Thelia\Model\AdminQuery;
 use Thelia\Model\OrderQuery;
 use Thelia\Model\OrderSettlement;
 use Thelia\Model\OrderSettlementQuery;
+use Thelia\Model\OrderStatusQuery;
 
 /**
  * The settlements entered on the orders, read for the screens: the history of a customer a page at a
@@ -35,11 +36,15 @@ final readonly class CreditSettlementRepository
     }
 
     /**
+     * @param list<int>|null $saleUnitIds the sale units the orders are kept to, null for every order
+     *
      * @return array{rows: list<array<string, mixed>>, total: int, page: int, lastPage: int}
      */
-    public function pageOfCustomer(int $customerId, int $page): array
+    public function pageOfCustomer(int $customerId, int $page, ?array $saleUnitIds = null): array
     {
-        $query = OrderSettlementQuery::create()->useOrderQuery()->filterByCustomerId($customerId)->endUse();
+        $orders = OrderSettlementQuery::create()->useOrderQuery()->filterByCustomerId($customerId);
+        null === $saleUnitIds || $orders->filterBySaleUnitId($saleUnitIds, Criteria::IN);
+        $query = $orders->endUse();
         $total = (clone $query)->count();
         $lastPage = max(1, (int) ceil($total / self::PAGE_SIZE));
         $page = min(max(1, $page), $lastPage);
@@ -72,10 +77,12 @@ final readonly class CreditSettlementRepository
             null !== $settlement->getCancelledByAdminId() && $adminIds[] = (int) $settlement->getCancelledByAdminId();
         }
 
-        $orders = [];
+        $orders = $closedOrders = [];
         if ([] !== $orderIds) {
-            foreach (OrderQuery::create()->filterById(array_values(array_unique($orderIds)), Criteria::IN)->select(['Id', 'Ref'])->find() as $order) {
+            $closedStatusIds = [...OrderStatusQuery::getCanceledStatusIdList(), ...OrderStatusQuery::getRefundedStatusIdList()];
+            foreach (OrderQuery::create()->filterById(array_values(array_unique($orderIds)), Criteria::IN)->select(['Id', 'Ref', 'StatusId'])->find() as $order) {
                 $orders[(int) $order['Id']] = (string) $order['Ref'];
+                $closedOrders[(int) $order['Id']] = \in_array((int) $order['StatusId'], $closedStatusIds, true);
             }
         }
         $logins = [];
@@ -106,6 +113,8 @@ final readonly class CreditSettlementRepository
                 'id' => (int) $settlement->getId(),
                 'orderId' => (int) $settlement->getOrderId(),
                 'orderRef' => $orders[(int) $settlement->getOrderId()] ?? '#'.$settlement->getOrderId(),
+                // Cancelled or refunded: the core refuses to change a settlement of it.
+                'orderClosed' => $closedOrders[(int) $settlement->getOrderId()] ?? false,
                 'amount' => (string) $settlement->getAmount(),
                 'currencyId' => (int) $settlement->getCurrencyId(),
                 'paidAt' => $settlement->getPaidAt(),

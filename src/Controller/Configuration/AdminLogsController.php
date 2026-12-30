@@ -34,6 +34,12 @@ final class AdminLogsController
     private const LIST_TEMPLATE = '@BackOfficeDefaultTwig/configuration/admin-logs/list.html.twig';
     private const ENTRIES_TEMPLATE = '@BackOfficeDefaultTwig/configuration/admin-logs/_entries.html.twig';
 
+    /** The resource the core writes sign-ins and passwords under. */
+    private const SIGN_IN_RESOURCE = 'admin';
+
+    /** The login the core writes when nobody is signed in, a refused sign-in for one. */
+    private const NO_ACCOUNT_LOGIN = '<no login>';
+
     public function __construct(
         private readonly AdminAccessChecker $access,
         private readonly Environment $twig,
@@ -88,8 +94,8 @@ final class AdminLogsController
     }
 
     /**
-     * @param list<array{date: string, admin: string, resource: string, action: string, resource_id: ?int, message: string}> $entries
-     * @param array<string, mixed>                                                                                           $selected
+     * @param list<array{date: ?\DateTimeInterface, admin: string, resource: string, action: string, resource_id: ?int, message: string}> $entries
+     * @param array<string, mixed>                                                                                                        $selected
      *
      * @return array<string, mixed>
      */
@@ -97,6 +103,8 @@ final class AdminLogsController
     {
         return [
             'entries' => $entries,
+            'sign_in_resource' => self::SIGN_IN_RESOURCE,
+            'no_account_login' => self::NO_ACCOUNT_LOGIN,
             'admins' => AdminQuery::create()->orderByLogin()->find(),
             'resources' => ResourceQuery::create()->orderByCode()->find(),
             'modules' => ModuleQuery::create()->orderByCode()->find(),
@@ -112,7 +120,7 @@ final class AdminLogsController
     /**
      * @param iterable<AdminLog> $entries
      *
-     * @return list<array{date: string, admin: string, resource: string, action: string, resource_id: ?int, message: string}>
+     * @return list<array{date: ?\DateTimeInterface, admin: string, resource: string, action: string, resource_id: ?int, message: string}>
      */
     private function formatEntries(iterable $entries): array
     {
@@ -120,7 +128,7 @@ final class AdminLogsController
 
         foreach ($entries as $entry) {
             $rows[] = [
-                'date' => $entry->getCreatedAt()?->format('Y-m-d H:i:s') ?? '',
+                'date' => $entry->getCreatedAt(),
                 'admin' => (string) $entry->getAdminLogin(),
                 'resource' => (string) $entry->getResource(),
                 'action' => (string) $entry->getAction(),

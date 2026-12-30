@@ -17,6 +17,7 @@ namespace BackOfficeDefaultTwigBundle\Service\OrderReturn;
 use BackOfficeDefaultTwigBundle\Repository\OrderReturnRepository;
 use BackOfficeDefaultTwigBundle\Service\Customer\CustomerCell;
 use BackOfficeDefaultTwigBundle\Service\I18n\CountryStateProvider;
+use BackOfficeDefaultTwigBundle\Service\I18n\LocalizedDate;
 use BackOfficeDefaultTwigBundle\Service\I18n\MoneyFormatter;
 use BackOfficeDefaultTwigBundle\UiComponents\DataTable\RowAction;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -116,7 +117,7 @@ final readonly class OrderReturnListRowPresenter
         return [
             'id' => $returnId,
             'ref' => (string) $orderReturn->getRef(),
-            'order_html' => $this->renderOrder($orderReturn, $returnId),
+            'order_html' => $this->renderOrder($orderReturn, $returnId, $locale),
             'customer_html' => $countryIds === null ? '' : $this->renderCustomer($orderReturn, $this->countries->countriesById($locale)[$countryIds[(int) $orderReturn->getOrderId()] ?? 0] ?? null, $linkCustomers),
             'products_html' => $this->renderProducts($lines[$returnId] ?? [], $locale, $linkProducts),
             'reason' => $this->reason($orderReturn, $reasonTitles),
@@ -133,7 +134,7 @@ final readonly class OrderReturnListRowPresenter
      * The order the return is about, with the reference of the return and the date
      * it was asked for underneath, and a mark when the merchant opened it.
      */
-    private function renderOrder(OrderReturn $orderReturn, int $returnId): string
+    private function renderOrder(OrderReturn $orderReturn, int $returnId, string $locale): string
     {
         // order_id is a required column behind a RESTRICT foreign key.
         $order = $orderReturn->getOrder();
@@ -145,7 +146,7 @@ final readonly class OrderReturnListRowPresenter
             htmlspecialchars((string) $order->getRef(), \ENT_QUOTES | \ENT_HTML5),
             htmlspecialchars($this->urls->generate(self::DETAIL_ROUTE, ['order_return_id' => $returnId]), \ENT_QUOTES | \ENT_HTML5),
             htmlspecialchars($ref !== '' ? $ref : '#'.$returnId, \ENT_QUOTES | \ENT_HTML5),
-            $this->renderDate($orderReturn),
+            $this->renderDate($orderReturn, $locale),
         );
 
         if (!$orderReturn->getCreatedByAdmin()) {
@@ -295,7 +296,7 @@ final readonly class OrderReturnListRowPresenter
         return $title !== '' ? $title : trim((string) $orderReturn->getCustomerComment());
     }
 
-    private function renderDate(OrderReturn $orderReturn): string
+    private function renderDate(OrderReturn $orderReturn, string $locale): string
     {
         $createdAt = $orderReturn->getCreatedAt();
 
@@ -303,7 +304,7 @@ final readonly class OrderReturnListRowPresenter
             return '<span class="text-muted">-</span>';
         }
 
-        $display = $createdAt->format('d/m/Y H:i');
+        $display = LocalizedDate::minute($createdAt, $locale);
 
         return \sprintf(
             '<time datetime="%s" title="%s">%s</time>',

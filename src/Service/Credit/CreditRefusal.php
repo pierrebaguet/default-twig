@@ -39,6 +39,7 @@ final readonly class CreditRefusal
         if ($refusal instanceof InvalidSettlementException) {
             return match (true) {
                 str_contains($message, 'must be a positive amount') => $this->translator->trans('The amount of a settlement must be greater than zero.'),
+                str_contains($message, 'is more precise than the currency') => $this->translator->trans('This amount has too many decimals for the currency, which holds %count%: round it, then save again.', ['%count%' => preg_match('/which has (\d+) decimals/', $message, $currency) ? $currency[1] : '2']),
                 str_contains($message, 'exceeds the') => $this->translator->trans('The settlement exceeds what is left to settle on this order.'),
                 str_contains($message, 'needs its method') => $this->translator->trans('A settlement needs its method.'),
                 str_contains($message, 'cancellation reason') && str_contains($message, 'needs its') => $this->translator->trans('A cancellation needs its reason.'),

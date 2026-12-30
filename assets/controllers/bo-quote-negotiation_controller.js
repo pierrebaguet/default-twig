@@ -22,6 +22,7 @@ export default class extends Controller {
         searchUrl: String,
         autosaveUrl: String,
         nextIndex: { type: Number, default: 0 },
+        unsaved: Boolean,
     };
 
     connect() {
@@ -29,7 +30,8 @@ export default class extends Controller {
         this.searchRequest = null;
         this.searchTimer = null;
         this.results = [];
-        this.dirty = false;
+        // A screen shown again after a refusal holds changes the server did not keep.
+        this.dirty = this.unsavedValue;
         this.changes = 0;
         this.saveTimer = null;
         this.saveRequest = null;

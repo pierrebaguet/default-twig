@@ -14,15 +14,15 @@
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="{{ path('admin.home') }}">{{ 'Home'|trans }}</a></li>
-            <li class="breadcrumb-item">{{ 'Reports'|trans }}</li>
+            <li class="breadcrumb-item">{{ 'Statistics'|trans }}</li>
             <li class="breadcrumb-item active" aria-current="page">{{ 'Customer loyalty'|trans }}</li>
         </ol>
     </nav>
 {% endblock %}
 
-{% macro cohort_shade(share) %}{% apply spaceless %}
-    {% if share >= 0.5 %}bg-primary bg-opacity-50{% elseif share >= 0.25 %}bg-primary bg-opacity-25{% elseif share > 0 %}bg-primary bg-opacity-10{% endif %}
-{% endapply %}{% endmacro %}
+{% macro cohort_shade(share) %}
+    {%- if share >= 0.5 %}bg-primary bg-opacity-50{% elseif share >= 0.25 %}bg-primary bg-opacity-25{% elseif share > 0 %}bg-primary bg-opacity-10{% endif -%}
+{% endmacro %}
 
 {% block content %}
     {% import _self as customers %}
@@ -169,7 +169,7 @@
                                             {% else %}
                                                 <td class="text-end {{ customers.cohort_shade(cell.share) }}" data-testid="report-cohort-cell">
                                                     <div>{{ cell.share|format_number({fraction_digit: 1}, 'percent') }}</div>
-                                                    <div class="small text-muted">{{ cell.activeCustomers|format_number }}</div>
+                                                    <div class="small{{ cell.share > 0 ? '' : ' text-muted' }}">{{ cell.activeCustomers|format_number }}</div>
                                                 </td>
                                             {% endif %}
                                         {% endfor %}

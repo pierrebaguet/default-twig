@@ -71,8 +71,8 @@ final readonly class QuoteListRowPresenter
                     ? '<span class="text-muted">-</span>'
                     : '<span class="fw-semibold" dir="ltr">'.htmlspecialchars($this->money->format((float) $quote['totalTaxed'], $locale, '' === $quote['currencyCode'] ? null : $quote['currencyCode'])).'</span>'
                         .($quote['amountAskedByBuyer'] ? '<div class="text-muted small" data-testid="quote-total-asked">'.htmlspecialchars($this->translator->trans('Requested amount')).'</div>' : ''),
-                'valid_until_html' => $this->day($quote['validUntil']),
-                'created_html' => $this->day($quote['createdAt']),
+                'valid_until_html' => $this->day($quote['validUntil'], $locale),
+                'created_html' => $this->day($quote['createdAt'], $locale),
                 '_actions' => [
                     new RowAction(
                         kind: 'edit',
@@ -112,17 +112,19 @@ final readonly class QuoteListRowPresenter
 
         $name = htmlspecialchars($quote['companyName']);
 
-        return $link
-            ? \sprintf('<a href="%s" class="text-decoration-none">%s</a>', htmlspecialchars($this->urls->generate('admin.company.view', ['company_id' => $quote['companyId']])), $name)
-            : $name;
+        if ($link) {
+            $name = \sprintf('<a href="%s" class="text-decoration-none">%s</a>', htmlspecialchars($this->urls->generate('admin.company.view', ['company_id' => $quote['companyId']])), $name);
+        }
+
+        return '<div class="bo-datatable__wrap">'.$name.'</div>';
     }
 
-    private function day(?\DateTimeImmutable $day): string
+    private function day(?\DateTimeImmutable $day, string $locale): string
     {
         if (null === $day) {
             return '<span class="text-muted">-</span>';
         }
 
-        return \sprintf('<time datetime="%s">%s</time>', htmlspecialchars($day->format('Y-m-d')), htmlspecialchars($day->format('d/m/Y')));
+        return \sprintf('<time datetime="%s">%s</time>', htmlspecialchars($day->format('Y-m-d')), htmlspecialchars((string) (new \IntlDateFormatter($locale, \IntlDateFormatter::MEDIUM, \IntlDateFormatter::NONE))->format($day)));
     }
 }

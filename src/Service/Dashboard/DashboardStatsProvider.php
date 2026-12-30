@@ -28,6 +28,7 @@ use BackOfficeDefaultTwigBundle\Service\Catalog\ProductFilters;
 use BackOfficeDefaultTwigBundle\Service\I18n\MoneyFormatter;
 use BackOfficeDefaultTwigBundle\Service\Listing\FolderListQuery;
 use BackOfficeDefaultTwigBundle\Service\Order\OrderAccess;
+use BackOfficeDefaultTwigBundle\Service\Order\UnpaidFollowupThreshold;
 use BackOfficeDefaultTwigBundle\Service\Publication\ContentPublicationSupport;
 use BackOfficeDefaultTwigBundle\Service\Publication\PublicationStateFilter;
 use BackOfficeDefaultTwigBundle\Service\Purchasing\PurchasingSupport;
@@ -61,7 +62,6 @@ use Thelia\Model\OrderQuery;
  */
 final readonly class DashboardStatsProvider
 {
-    private const UNPAID_FOLLOWUP_HOURS = 48;
     /**
      * How long a return request may wait for an answer before the dashboard says
      * so. A merchant who leaves a customer without a word for two days has an
@@ -103,6 +103,7 @@ final readonly class DashboardStatsProvider
         private SearchLogScreens $searchLogScreens,
         private LoggerInterface $logger,
         private PurchasingSupport $purchasingSupport,
+        private UnpaidFollowupThreshold $unpaidThreshold,
         // Null on a core without the replenishment: the service is left out of the container then.
         private ?ReplenishmentScreen $replenishment = null,
     ) {
@@ -206,7 +207,7 @@ final readonly class DashboardStatsProvider
         return new DashboardData(
             range: $range,
             kpis: $kpis,
-            chart: $canViewOrders ? $this->orders->getDailyBuckets($range) : ['labels' => [], 'revenue' => []],
+            chart: $canViewOrders ? $this->orders->getDailyBuckets($range, $locale) : ['labels' => [], 'revenue' => []],
             statusBreakdown: $canViewOrders ? $this->orders->getStatusBreakdown($locale) : [],
             recentOrders: $recentOrders,
             recentOrderAmounts: $this->orders->findTotalAmountByOrder(
@@ -323,10 +324,11 @@ final readonly class DashboardStatsProvider
             return $this->appendPublicationAlerts($this->appendReturnAlert($alerts));
         }
 
-        $unpaid = $this->orders->countUnpaidOlderThan(self::UNPAID_FOLLOWUP_HOURS);
+        $age = $this->unpaidThreshold->current();
+        $unpaid = $this->orders->countUnpaidPast($age);
         if ($unpaid > 0) {
             $alerts[] = [
-                'label' => $this->translator->trans('%count% unpaid orders over 48h', ['%count%' => $unpaid]),
+                'label' => $this->translator->trans('%count% unpaid orders over %hours%h', ['%count%' => $unpaid, '%hours%' => $age->shortestHours()]),
                 'count' => $unpaid,
                 'href' => $this->urls->generate('admin.order.list', ['status_ids' => $this->orders->unpaidStatusIds()]),
                 'icon' => 'bi-exclamation-triangle-fill',

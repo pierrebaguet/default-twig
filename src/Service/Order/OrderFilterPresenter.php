@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Service\Order;
 
+use BackOfficeDefaultTwigBundle\Service\I18n\LocalizedDate;
 use BackOfficeDefaultTwigBundle\Service\I18n\MoneyFormatter;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -84,8 +85,7 @@ final readonly class OrderFilterPresenter
             'max_amount_input' => $this->formatNumber($filters->maxAmount),
             'min_items_input' => $filters->minItems !== null ? (string) $filters->minItems : '',
             'max_items_input' => $filters->maxItems !== null ? (string) $filters->maxItems : '',
-            'amount_slider' => $this->catalog->amountBounds(),
-            'items_slider' => $this->catalog->itemsBounds(),
+            'bounds_url' => $this->urls->generate('admin.order.filter_bounds'),
             'coupon_value' => $this->triStateValue($filters->hasCoupon),
             'tracking_value' => $this->triStateValue($filters->hasTracking),
             'preorder_value' => $this->triStateValue($filters->hasPreorder),
@@ -128,7 +128,7 @@ final readonly class OrderFilterPresenter
             );
         }
 
-        $rangeLabel = $this->dateRangeLabel($filters->createdFrom, $filters->createdTo);
+        $rangeLabel = $this->dateRangeLabel($filters->createdFrom, $filters->createdTo, $locale);
         if ($rangeLabel !== '') {
             $chips[] = $this->chip(
                 $filters,
@@ -303,21 +303,21 @@ final readonly class OrderFilterPresenter
         return $index;
     }
 
-    private function dateRangeLabel(?\DateTimeImmutable $from, ?\DateTimeImmutable $to): string
+    private function dateRangeLabel(?\DateTimeImmutable $from, ?\DateTimeImmutable $to, string $locale): string
     {
         if ($from === null && $to === null) {
             return '';
         }
 
         if ($from !== null && $to !== null) {
-            return $from->format('d/m/Y').' - '.$to->format('d/m/Y');
+            return LocalizedDate::day($from, $locale).' - '.LocalizedDate::day($to, $locale);
         }
 
         if ($from !== null) {
-            return $this->translator->trans('from %date%', ['%date%' => $from->format('d/m/Y')]);
+            return $this->translator->trans('from %date%', ['%date%' => LocalizedDate::day($from, $locale)]);
         }
 
-        return $this->translator->trans('until %date%', ['%date%' => $to->format('d/m/Y')]);
+        return $this->translator->trans('until %date%', ['%date%' => LocalizedDate::day($to, $locale)]);
     }
 
     private function amountRangeLabel(?float $min, ?float $max, string $locale): string

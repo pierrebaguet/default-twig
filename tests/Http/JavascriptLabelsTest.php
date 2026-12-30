@@ -93,7 +93,7 @@ final class JavascriptLabelsTest extends WebIntegrationTestCase
 
         $html = $this->page('/admin/document/type/product/'.$product->getId().'/list-ajax');
 
-        self::assertStringContainsString('data-bo-file-list-confirm-delete-value="Êtes-vous sûr ?"', $html);
+        self::assertStringContainsString("data-bo-file-list-confirm-delete-value=\"Êtes-vous sûr\u{00A0}?\"", $html);
     }
 
     public function testTheMailingTestPassesItsMissingAddressTextInTheAdminLanguage(): void

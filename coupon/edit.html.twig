@@ -33,6 +33,7 @@
          data-controller="bo-coupon-form"
          data-bo-coupon-form-draw-inputs-url-value="{{ path('admin.coupon.draw.inputs.ajax', { couponServiceId: '__SERVICE__' }) }}"
          data-bo-coupon-form-automatic-mode-value="{{ trigger_mode_automatic }}"
+         data-bo-coupon-form-failure-message-value="{{ 'The request failed. Reload the page and try again.'|trans }}"
          {% if is_update %}
          data-bo-coupon-form-coupon-id-value="{{ coupon_id }}"
          data-bo-coupon-form-save-condition-url-value="{{ path('admin.coupon.condition.save', { couponId: coupon_id }) }}"
@@ -42,7 +43,6 @@
          data-bo-coupon-form-delete-condition-url-value="{{ path('admin.coupon.condition.delete', { couponId: coupon_id, conditionIndex: 888888 }) }}"
          data-bo-coupon-form-delete-confirm-value="{{ 'Do you really want to delete this condition?'|trans }}"
          data-bo-coupon-form-everyone-confirm-value="{{ 'This will make the coupon available to everyone. Continue?'|trans }}"
-         data-bo-coupon-form-failure-message-value="{{ 'The request failed. Reload the page and try again.'|trans }}"
          {% endif %}
     >
         <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">

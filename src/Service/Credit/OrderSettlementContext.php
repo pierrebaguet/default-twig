@@ -21,6 +21,7 @@ use Thelia\Core\Security\AccessManager;
 use Thelia\Domain\Credit\Service\CreditAmount;
 use Thelia\Domain\Credit\Service\OutstandingCalculator;
 use Thelia\Model\Order;
+use Thelia\Model\OrderStatusQuery;
 
 /**
  * The settlements block of the sheet of an order: what the order costs, what was settled, what is
@@ -51,16 +52,19 @@ final readonly class OrderSettlementContext
         $code = (string) $order->getCurrency()->getCode();
         $total = $this->calculator->totalOfOrder($orderId);
         $settled = $this->calculator->settledOnOrder($orderId);
-        $balance = CreditAmount::subtract($total, $settled);
+        // A cancelled or refunded order owes nothing: the core refuses any settlement on it.
+        $closed = \in_array((int) $order->getStatusId(), [...OrderStatusQuery::getCanceledStatusIdList(), ...OrderStatusQuery::getRefundedStatusIdList()], true);
+        $balance = $closed ? '0' : CreditAmount::subtract($total, $settled);
 
         return [
             'order_id' => $orderId,
             'total' => $this->money->format($total, $locale, $code),
             'settled' => $this->money->format($settled, $locale, $code),
             'balance' => $this->money->format($balance, $locale, $code),
-            'balance_raw' => CreditAmount::compare($balance, '0') > 0 ? CreditMoney::plain($balance) : '',
+            'balance_raw' => CreditAmount::compare($balance, '0') > 0 ? CreditMoney::field($balance, $code) : '',
             'is_settled' => CreditAmount::compare($balance, '0') <= 0,
             'can_update' => $this->access->can(CreditWriteGate::RESOURCE, AccessManager::UPDATE),
+            'is_closed' => $closed,
             'settlements' => array_map(fn (array $row): array => $row + [
                 'amountText' => $this->money->format($row['amount'], $locale, $code),
                 'amountPlain' => CreditMoney::plain($row['amount']),

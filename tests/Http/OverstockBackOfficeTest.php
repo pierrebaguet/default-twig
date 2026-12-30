@@ -17,11 +17,15 @@ namespace BackOfficeDefaultTwigBundle\Tests\Http;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
+use Thelia\Core\Serializer\SerializerManager;
 use Thelia\Domain\Catalog\Stock\OutOfStockPolicy;
+use Thelia\Domain\DataTransfer\ExportHandler;
 use Thelia\Domain\Purchasing\Replenishment\OverstockCalculator;
 use Thelia\Domain\Purchasing\SupplierOrder\SupplierOrderService;
 use Thelia\Model\ConfigQuery;
 use Thelia\Model\Currency;
+use Thelia\Model\ExportQuery;
+use Thelia\Model\LangQuery;
 use Thelia\Model\OrderProduct;
 use Thelia\Model\OrderStatus;
 use Thelia\Model\ProductSaleElements;
@@ -217,7 +221,7 @@ final class OverstockBackOfficeTest extends WebIntegrationTestCase
 
     public function testTheFormOfAScheduledReportHidesThePeriodOfAnExportWithoutRange(): void
     {
-        $this->as([AdminResources::EXPORT => self::ALL]);
+        $this->as([AdminResources::EXPORT => self::ALL, AdminResources::ORDER => self::ALL]);
         $crawler = $this->client->request('GET', '/admin/scheduled-reports/new');
 
         self::assertSame(200, $this->client->getResponse()->getStatusCode());
@@ -256,6 +260,123 @@ final class OverstockBackOfficeTest extends WebIntegrationTestCase
 
         self::assertStringContainsString($order->getRef(), $cell->text());
         self::assertCount(0, $cell->filter('a'));
+    }
+
+    public function testTheOrderedQuantityLeavesTheDraftsOutAndShowsThemInABadge(): void
+    {
+        [$mixed, $plain] = $this->withOrderAndDraft();
+        $this->as([AdminResources::PRODUCT => [AccessManager::VIEW]]);
+
+        foreach (['en_US' => ['Ordered', '4 in draft'], 'fr_FR' => ['Commandé', '4 en brouillon']] as $locale => [$header, $badge]) {
+            $crawler = $this->client->request('GET', '/admin/reports/overstock?lang='.$locale);
+
+            self::assertSame(200, $this->client->getResponse()->getStatusCode(), $locale);
+            self::assertStringContainsString($header, $crawler->filter('thead')->text(), $locale);
+            self::assertStringNotContainsString('%quantity%', (string) $crawler->html(), $locale.': no raw key');
+            self::assertSame('10', preg_replace('/\D.*$/s', '', trim($this->rowOf($crawler, $mixed)->filter('[data-testid="overstock-expected"]')->text())), $locale.': ordered without the draft');
+            self::assertStringContainsString($badge, $this->rowOf($crawler, $mixed)->filter('[data-testid="overstock-in-draft"]')->text(), $locale);
+            self::assertCount(0, $this->rowOf($crawler, $plain)->filter('[data-testid="overstock-in-draft"]'), $locale.': no draft, no badge');
+        }
+
+        self::assertStringNotContainsString('Ordered', $this->client->request('GET', '/admin/reports/overstock?lang=fr_FR')->filter('thead')->text(), 'no raw English header in French');
+    }
+
+    public function testNothingOrderedReadsAsADashAndKeepsTheDraftBadge(): void
+    {
+        [, $plain] = $this->withOrderAndDraft();
+        $drafted = $this->selling(400.0, null);
+        $service = $this->getService(SupplierOrderService::class);
+        $supplier = (new Supplier())->setName('Overstock draft only')->setCurrencyId(Currency::getDefaultCurrency()->getId());
+        $supplier->save($this->getPropelConnection());
+        $service->addLine($service->createDraft($supplier->getId())->getId(), $drafted->getId(), 4.0, 'en_US');
+
+        $this->as([AdminResources::PRODUCT => [AccessManager::VIEW]]);
+        $crawler = $this->client->request('GET', '/admin/reports/overstock');
+
+        $cell = $this->rowOf($crawler, $plain)->filter('[data-testid="overstock-expected"]');
+        self::assertSame('-', trim($cell->text()));
+        self::assertCount(1, $cell->filter('span.text-muted'));
+
+        $cell = $this->rowOf($crawler, $drafted)->filter('[data-testid="overstock-expected"]');
+        self::assertSame('-', trim($cell->filter('span.text-muted')->text()));
+        self::assertStringContainsString('4 in draft', $cell->filter('[data-testid="overstock-in-draft"]')->text());
+    }
+
+    public function testTheOrderedAndDraftQuantitiesKeepTheirDecimals(): void
+    {
+        $item = $this->selling(400.0, null);
+        $item->setQuantityDecimals(1)->save($this->getPropelConnection());
+        $service = $this->getService(SupplierOrderService::class);
+        $supplier = (new Supplier())->setName('Overstock decimals')->setCurrencyId(Currency::getDefaultCurrency()->getId());
+        $supplier->save($this->getPropelConnection());
+        $sent = $service->createDraft($supplier->getId());
+        $service->addLine($sent->getId(), $item->getId(), 2.5, 'en_US');
+        $service->markSent($sent->getId(), new \DateTimeImmutable('today'));
+        $service->addLine($service->createDraft($supplier->getId())->getId(), $item->getId(), 1.5, 'en_US');
+        $item->setQuantityDecimals(0)->save($this->getPropelConnection());
+        $this->as([AdminResources::PRODUCT => [AccessManager::VIEW]]);
+
+        foreach (['en_US' => '2.5 1.5 in draft', 'fr_FR' => '2,5 1,5 en brouillon'] as $locale => $expected) {
+            $row = $this->rowOf($this->client->request('GET', '/admin/reports/overstock?lang='.$locale), $item);
+
+            self::assertSame($expected, trim($row->filter('[data-testid="overstock-expected"]')->text()), $locale);
+        }
+    }
+
+    public function testTheOrderedQuantityAndTheBadgeOfTheScreenAreThoseOfTheExport(): void
+    {
+        [$mixed] = $this->withOrderAndDraft();
+        $this->as([AdminResources::PRODUCT => [AccessManager::VIEW]]);
+        $row = $this->rowOf($this->client->request('GET', '/admin/reports/overstock'), $mixed);
+
+        $event = $this->getService(ExportHandler::class)->export(
+            ExportQuery::create()->findOneByRef('thelia.export.overstock') ?? self::fail('No overstock export.'),
+            $this->getService(SerializerManager::class)->get('thelia.csv'),
+            null,
+            LangQuery::create()->findOneByLocale('en_US'),
+            false,
+            false,
+            null,
+            null,
+            null,
+            null,
+            false,
+        );
+        $handle = fopen($event->getFilePath(), 'r');
+        $headers = fgetcsv($handle, null, ',', '"', '');
+        $exported = null;
+
+        while (false !== ($line = fgetcsv($handle, null, ',', '"', ''))) {
+            if (\count($line) === \count($headers) && $mixed->getRef() === array_combine($headers, $line)['Reference']) {
+                $exported = array_combine($headers, $line);
+            }
+        }
+
+        fclose($handle);
+        @unlink($event->getFilePath());
+
+        self::assertNotNull($exported, 'the item is in the export');
+        self::assertSame($exported['On order'], preg_replace('/\D.*$/s', '', trim($row->filter('[data-testid="overstock-expected"]')->text())));
+        self::assertSame($exported['In draft'], preg_replace('/\D.*$/s', '', trim($row->filter('[data-testid="overstock-in-draft"]')->text())));
+    }
+
+    /**
+     * @return array{ProductSaleElements, ProductSaleElements} an item at 10 ordered and 4 in draft, then one without any
+     */
+    private function withOrderAndDraft(): array
+    {
+        $mixed = $this->selling(400.0, null);
+        $plain = $this->selling(400.0, null);
+        $service = $this->getService(SupplierOrderService::class);
+        $supplier = (new Supplier())->setName('Overstock ordered')->setCurrencyId(Currency::getDefaultCurrency()->getId());
+        $supplier->save($this->getPropelConnection());
+        $sent = $service->createDraft($supplier->getId());
+        $service->addLine($sent->getId(), $mixed->getId(), 10.0, 'en_US');
+        $service->markSent($sent->getId(), new \DateTimeImmutable('today'));
+        $draft = $service->createDraft($supplier->getId());
+        $service->addLine($draft->getId(), $mixed->getId(), 4.0, 'en_US');
+
+        return [$mixed, $plain];
     }
 
     private function rowOf(\Symfony\Component\DomCrawler\Crawler $crawler, ProductSaleElements $item): \Symfony\Component\DomCrawler\Crawler

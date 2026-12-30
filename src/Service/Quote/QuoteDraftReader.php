@@ -92,7 +92,8 @@ final readonly class QuoteDraftReader
 
         $day = \DateTimeImmutable::createFromFormat('!Y-m-d', trim($text));
 
-        return false === $day ? throw new QuoteRefusedException($this->translator->trans('The last valid day is not a valid date.')) : $day;
+        // A day that is not on the calendar (31 February) is read as one of the next month: refuse it.
+        return false === $day || $day->format('Y-m-d') !== trim($text) ? throw new QuoteRefusedException($this->translator->trans('The last valid day is not a valid date.')) : $day;
     }
 
     /**

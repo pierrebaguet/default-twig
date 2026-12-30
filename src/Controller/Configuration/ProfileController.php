@@ -316,7 +316,7 @@ final class ProfileController
             'edit_language_id' => (int) $editLang->getId(),
             'update_form' => $updateForm->createView(),
             'resources' => ResourceQuery::create()->orderByCode()->find(),
-            'modules' => ModuleQuery::create()->filterByActivate(1)->orderByCode()->find(),
+            'modules' => ModuleQuery::create()->orderByCode()->find(),
             'resource_access' => $this->buildAccessMap($profile, 'Resource'),
             'module_access' => $this->buildAccessMap($profile, 'Module'),
             'access_codes' => [

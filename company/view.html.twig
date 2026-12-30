@@ -41,7 +41,7 @@
         {% endif %}
 
         <ul class="nav nav-tabs mb-3" data-testid="company-tabs">
-            {% for name, label in { infos: 'Details'|trans, buyers: 'Buyers'|trans, addresses: 'Addresses'|trans, orders: 'Orders'|trans } %}
+            {% for name, label in { infos: 'Details'|trans, buyers: 'Buyers'|trans, addresses: 'Addresses'|trans, orders: 'Orders'|trans }|filter((label, name) => name != 'orders' or orders_visible) %}
                 <li class="nav-item">
                     <a class="nav-link{{ tab == name ? ' active' : '' }}" href="{{ path('admin.company.view', { company_id: company.id, tab: name }) }}"{% if tab == name %} aria-current="page"{% endif %} data-testid="company-tab-{{ name }}">{{ label }}{% if name == 'buyers' %} <span class="badge text-bg-light border">{{ buyer_count }}</span>{% endif %}</a>
                 </li>

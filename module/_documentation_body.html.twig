@@ -1,4 +1,4 @@
-<h3 class="h6 text-uppercase text-body-secondary mb-3">{{ 'Module documentation'|trans }} : {{ module.title ?: module.code }}</h3>
+<h3 class="h6 text-uppercase text-body-secondary mb-3">{{ 'Module documentation'|trans }}{{ ':'|trans }} {{ module.title ?: module.code }}</h3>
 
 {% if documentation %}
     <div class="bo-markdown-body">{{ documentation|raw }}</div>

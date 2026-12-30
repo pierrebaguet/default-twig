@@ -15,13 +15,14 @@ declare(strict_types=1);
 namespace BackOfficeDefaultTwigBundle\Service\Credit;
 
 use Thelia\Domain\Credit\Service\CreditAmount;
+use Thelia\Domain\Payment\Service\CurrencyMinorUnit;
 use Thelia\Model\Currency;
 
 /**
  * Formats the amounts of the credit screens, read as DECIMAL strings, the way the admin reads
  * them: the currency code and the locale of the interface. The amounts are added and compared as
- * strings by the core and rounded here once, to the cent, at the moment they are displayed, never
- * before: an outstanding shown is the one that was computed.
+ * strings by the core and rounded here once, to the decimals of their currency, at the moment they are
+ * displayed, never before: an outstanding shown is the one that was computed.
  */
 final readonly class CreditMoney
 {
@@ -35,7 +36,17 @@ final readonly class CreditMoney
     {
         $code = $currencyCode ?? (string) Currency::getDefaultCurrency()->getCode();
 
-        return (new \NumberFormatter($locale, \NumberFormatter::CURRENCY))->formatCurrency(self::cents($decimal) / 100, $code);
+        return (new \NumberFormatter($locale, \NumberFormatter::CURRENCY))->formatCurrency((float) CreditAmount::round($decimal, CurrencyMinorUnit::decimalsOf($code)), $code);
+    }
+
+    /**
+     * The amount proposed in a field: rounded to the decimals of its currency, what a settlement accepts.
+     */
+    public static function field(string $decimal, string $currencyCode): string
+    {
+        $decimals = CurrencyMinorUnit::decimalsOf($currencyCode);
+
+        return number_format((float) CreditAmount::round($decimal, $decimals), $decimals, '.', '');
     }
 
     /**

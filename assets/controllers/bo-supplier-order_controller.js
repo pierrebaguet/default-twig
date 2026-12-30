@@ -19,6 +19,7 @@ export default class extends Controller {
     static values = {
         searchUrl: String,
         addUrl: String,
+        sheetUrl: String,
         token: String,
         currency: String,
         locale: String,
@@ -173,7 +174,8 @@ export default class extends Controller {
 
         this.#say(data.title ?? '', false);
         if (this.reloadValue) {
-            window.location.reload();
+            // Not a reload: after a refusal the page is the answer to a POST, which would be sent again.
+            window.location.assign(this.sheetUrlValue);
 
             return;
         }
@@ -184,12 +186,14 @@ export default class extends Controller {
 
     async #refreshRegion() {
         try {
-            const response = await fetch(window.location.href, { credentials: 'same-origin' });
+            // Not the address of the page: after a refusal it is the one the form was posted to.
+            const response = await fetch(this.sheetUrlValue, { credentials: 'same-origin' });
             const html = new DOMParser().parseFromString(await response.text(), 'text/html');
             const fresh = html.querySelector('[data-bo-supplier-order-target="region"]');
-            if (fresh) {
-                this.regionTarget.replaceWith(fresh);
+            if (!response.ok || !fresh) {
+                throw new Error(`HTTP ${response.status}`);
             }
+            this.regionTarget.replaceWith(fresh);
         } catch {
             this.#say(this.errorValue, true);
         }

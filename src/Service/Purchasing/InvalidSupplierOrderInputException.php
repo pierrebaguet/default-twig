@@ -24,6 +24,7 @@ final class InvalidSupplierOrderInputException extends \DomainException
     public const string RECEPTION_NOT_LAST = 'reception_not_last';
     public const string INVALID_DATE = 'invalid_date';
     public const string INVALID_NUMBER = 'invalid_number';
+    public const string EXPECTED_DATE_REMOVAL = 'expected_date_removal';
 
     private function __construct(private readonly string $reason, string $message)
     {
@@ -43,6 +44,11 @@ final class InvalidSupplierOrderInputException extends \DomainException
     public static function invalidNumber(string $value): self
     {
         return new self(self::INVALID_NUMBER, \sprintf('"%s" is not a number.', $value));
+    }
+
+    public static function expectedDateRemoval(int $id): self
+    {
+        return new self(self::EXPECTED_DATE_REMOVAL, \sprintf('The expected date of the supplier order %d cannot be removed.', $id));
     }
 
     public function getReason(): string

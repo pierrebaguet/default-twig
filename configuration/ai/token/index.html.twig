@@ -87,8 +87,8 @@
                             <td>{{ row.label }}{% if row.trifecta %} <span class="badge text-bg-danger" data-testid="ai-token-row-trifecta">{{ 'Trifecta'|trans }}</span>{% endif %}</td>
                             <td><code>{{ row.prefix }}…</code></td>
                             <td>{{ row.reach }}</td>
-                            <td>{{ row.expires_at }}</td>
-                            <td>{{ row.last_used_at }}</td>
+                            <td>{{ row.expires_at ? row.expires_at|format_date('medium') }}</td>
+                            <td>{{ row.last_used_at ? row.last_used_at|format_datetime('medium', 'short') : 'Never used'|trans }}</td>
                             <td><span class="badge text-bg-{{ row.state == 'active' ? 'success' : 'secondary' }}">{{ row.state_label }}</span></td>
                             <td class="text-end">
                                 {% if row.state == 'active' %}

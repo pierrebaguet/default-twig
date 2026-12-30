@@ -14,6 +14,8 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Service\Coupon;
 
+use BackOfficeDefaultTwigBundle\Service\Coupon\Extension\CouponTypeFragmentInterface;
+use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Thelia\Domain\Promotion\Coupon\Type\AbstractRemoveOnAttributeValues;
 use Thelia\Domain\Promotion\Coupon\Type\AbstractRemoveOnCategories;
@@ -34,8 +36,10 @@ use Twig\Environment;
  * Renders BO Twig inputs for the active coupon type.
  *
  * For native types, a dedicated Twig partial is rendered with explicit parameters.
- * For third-party types (unknown service ids), a generic amount-only fallback is rendered
- * so the field name expected by the legacy {@see CouponInterface::getEffects()} is preserved.
+ * For third-party types (unknown service ids), the fragment a module declares through a
+ * {@see CouponTypeFragmentInterface} service is rendered; without one, a generic amount-only
+ * fallback is, so the field name expected by the legacy {@see CouponInterface::getEffects()}
+ * is preserved.
  *
  * The fragment is normally filled from what the coupon type made of its stored
  * effects. When a save was refused, it is filled from what the merchant just
@@ -76,6 +80,8 @@ final readonly class CouponInputsRenderer
         'thelia.coupon.type.remove_percentage_on_attribute_av' => true,
     ];
 
+    private const DEFAULT_TEMPLATE = '@BackOfficeDefaultTwig/coupon/type-fragments/remove-x.html.twig';
+
     private const SERVICE_FREE_PRODUCT = 'thelia.coupon.type.free_product';
 
     private const SERVICE_BUY_X_GET_Y = 'thelia.coupon.type.buy_x_get_y';
@@ -83,6 +89,9 @@ final readonly class CouponInputsRenderer
     public function __construct(
         private Environment $twig,
         private RequestStack $requestStack,
+        /** @var iterable<CouponTypeFragmentInterface> the fragments of the modules, asked after the types of the core */
+        #[AutowireIterator('thelia.bo_twig.coupon_type_fragment')]
+        private iterable $moduleFragments = [],
     ) {
     }
 
@@ -104,6 +113,11 @@ final readonly class CouponInputsRenderer
         ];
 
         $template = $this->resolveTemplate($serviceId);
+        $moduleFragment = null;
+        if ($template === null) {
+            $moduleFragment = $this->moduleFragmentFor($serviceId);
+            $template = $moduleFragment?->template() ?? self::DEFAULT_TEMPLATE;
+        }
         $params['service_id'] = $serviceId;
 
         if ($this->needsCategoriesPicker($serviceId)) {
@@ -152,7 +166,22 @@ final readonly class CouponInputsRenderer
             $params['offered_category_id'] = $this->reflectProperty($manager, 'offeredCategoryId');
         }
 
+        if ($moduleFragment !== null) {
+            $params = array_merge($params, $moduleFragment->parameters($manager, $postedEffects));
+        }
+
         return $this->twig->render($template, $params);
+    }
+
+    private function moduleFragmentFor(string $serviceId): ?CouponTypeFragmentInterface
+    {
+        foreach ($this->moduleFragments as $fragment) {
+            if ($fragment->supports($serviceId)) {
+                return $fragment;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -438,7 +467,7 @@ final readonly class CouponInputsRenderer
         return $lang?->getLocale() ?? 'en_US';
     }
 
-    private function resolveTemplate(string $serviceId): string
+    private function resolveTemplate(string $serviceId): ?string
     {
         return match (true) {
             isset(self::SERVICE_AMOUNT_AND_PERCENTAGE[$serviceId]) => '@BackOfficeDefaultTwig/coupon/type-fragments/remove-x-amount.html.twig',
@@ -451,7 +480,7 @@ final readonly class CouponInputsRenderer
             isset(self::SERVICE_ON_ATTRIBUTE_AV_PERCENT[$serviceId]) => '@BackOfficeDefaultTwig/coupon/type-fragments/remove-percentage-on-attributes.html.twig',
             $serviceId === self::SERVICE_FREE_PRODUCT => '@BackOfficeDefaultTwig/coupon/type-fragments/free-product.html.twig',
             $serviceId === self::SERVICE_BUY_X_GET_Y => '@BackOfficeDefaultTwig/coupon/type-fragments/buy-x-get-y.html.twig',
-            default => '@BackOfficeDefaultTwig/coupon/type-fragments/remove-x.html.twig',
+            default => null,
         };
     }
 

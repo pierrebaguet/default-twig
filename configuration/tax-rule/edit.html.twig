@@ -19,7 +19,7 @@
     {{ safe_hook('tax-rule-edit.top', { tax_rule_id: tax_rule.id }) }}
 
     <div class="container-fluid" data-testid="tax-rule-edit-page">
-        <h1 class="h3 mb-3">{{ 'Edit tax rule'|trans }}: <span class="text-muted" data-testid="tax-rule-edit-title">{{ tax_rule.title ?: ('#' ~ tax_rule.id) }}</span></h1>
+        <h1 class="h3 mb-3">{{ 'Edit tax rule'|trans }}{{ ':'|trans }} <span class="text-muted" data-testid="tax-rule-edit-title">{{ tax_rule.title ?: ('#' ~ tax_rule.id) }}</span></h1>
 
         <div class="bo-tab-bar" data-controller="bo-tab-overflow" data-bo-tab-overflow-more-label-value="{{ 'More'|trans }}">
             <ul class="nav nav-tabs" role="tablist" data-testid="tax-rule-edit-tabs">
