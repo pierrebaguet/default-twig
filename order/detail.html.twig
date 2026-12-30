@@ -248,7 +248,8 @@
                     {% endset %}
                     {% set unit_html %}
                         {% if priced %}
-                            {% if item.was_in_promo %}
+                            {# A price changed by hand is kept as a promotional price: it is only shown as one when it is lower. #}
+                            {% if item.was_in_promo and item.price < item.list_price %}
                                 <div class="small" data-testid="order-item-promo">
                                     <span class="badge text-bg-warning">{{ 'Promo'|trans }}</span>
                                     <del class="text-muted" title="{{ 'Price before the promotion'|trans }}"><span dir="ltr">{{ (amounts_taxed ? item.list_taxed_price : item.list_price)|format_currency(currency.code) }}</span></del>
