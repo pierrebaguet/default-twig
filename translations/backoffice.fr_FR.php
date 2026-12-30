@@ -5278,7 +5278,7 @@ return [
     'This flag is technical: only the environment variable %variable% switches it.' => 'Ce drapeau est technique : seule la variable d\'environnement %variable% le bascule.',
     'See which features delivered ahead of time are on, and switch on the ones you may.' => 'Voyez quelles fonctionnalités livrées en avance sont activées, et activez celles qui vous reviennent.',
     'VAT regime for consumers of other member states' => 'Régime de TVA des particuliers des autres États membres',
-    'A declaration to your tax office: changing it changes the VAT of the next orders. Under the one-stop shop, give each member state a tax in your tax rules.' => 'Une déclaration faite à votre service des impôts : la changer change la TVA des prochaines commandes. Sous le guichet unique, donnez une taxe à chaque État membre dans vos règles de taxe.',
+    'Choose the regime you declared to your tax office. Thelia declares nothing for you: this choice only changes the VAT of the next orders. Under the one-stop shop, give each member state a tax in your tax rules.' => 'Choisissez le régime que vous avez déclaré à votre service des impôts. Thelia ne déclare rien à votre place : ce choix change seulement la TVA des prochaines commandes. Sous le guichet unique, donnez une taxe à chaque État membre dans vos règles de taxe.',
     'Per country tax rules — the taxes of the delivery country in your tax rules' => 'Règles de taxe par pays — les taxes du pays de livraison dans vos règles de taxe',
     'National — the VAT of the shop country, below the yearly threshold' => 'National — la TVA du pays de la boutique, sous le seuil annuel',
     'One-stop shop (OSS) — the VAT of the consumer country' => 'Guichet unique (OSS) — la TVA du pays du consommateur',
