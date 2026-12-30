@@ -28,9 +28,6 @@ final readonly class UnpaidFollowupOverview
     public const OFF = 'off';
     public const STOPPED = 'stopped';
 
-    /** The most orders one run of the scheduled task follows up. */
-    private const ORDERS_PER_RUN = 100;
-
     public function __construct(
         private UnpaidFollowupSettings $settings,
         private UnpaidOrderFollowup $followup,
@@ -41,27 +38,33 @@ final readonly class UnpaidFollowupOverview
     }
 
     /**
-     * @return array{state: string, errors: list<string>, next_run: ?array{reminded: int, cancelled: int}}
+     * @return array{
+     *     state: string,
+     *     errors: list<string>,
+     *     next_run: ?array{reminded: int, cancelled: int, runs: int, per_run: int},
+     *     unpaid: int,
+     * } where reminded and cancelled count every order due now, and unpaid is read only while the follow-up is off
      */
     public function of(string $stored): array
     {
         try {
             $schedule = $this->settings->parse($stored);
         } catch (InvalidUnpaidFollowupScheduleException $exception) {
-            return ['state' => self::STOPPED, 'errors' => $this->reasons($stored, $exception), 'next_run' => null];
+            return ['state' => self::STOPPED, 'errors' => $this->reasons($stored, $exception), 'next_run' => null, 'unpaid' => 0];
         }
 
         if ($schedule->isEmpty()) {
-            return ['state' => self::OFF, 'errors' => [], 'next_run' => null];
+            return ['state' => self::OFF, 'errors' => [], 'next_run' => null, 'unpaid' => $this->followup->countUnpaid(new \DateTimeImmutable())];
         }
 
-        $nextRun = ['reminded' => 0, 'cancelled' => 0];
+        $forecast = $this->followup->forecast(new \DateTimeImmutable());
 
-        foreach ($this->followup->dueFollowups(new \DateTimeImmutable(), self::ORDERS_PER_RUN) as $due) {
-            ++$nextRun[$due->step->isCancellation() ? 'cancelled' : 'reminded'];
-        }
-
-        return ['state' => self::ACTIVE, 'errors' => [], 'next_run' => $nextRun];
+        return ['state' => self::ACTIVE, 'errors' => [], 'next_run' => [
+            'reminded' => $forecast->reminders,
+            'cancelled' => $forecast->cancellations,
+            'runs' => $forecast->runsNeeded(),
+            'per_run' => UnpaidOrderFollowup::ORDERS_PER_RUN,
+        ], 'unpaid' => 0];
     }
 
     /**

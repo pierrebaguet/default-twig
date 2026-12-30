@@ -313,6 +313,35 @@ final class UnpaidFollowupSettingsBackOfficeTest extends WebIntegrationTestCase
         self::assertSame('At the next run: no order is concerned.', trim($this->client->request('GET', self::URL)->filter('[data-testid="unpaid-followup-next-run"]')->text()));
     }
 
+    public function testEveryConcernedOrderIsCountedPastWhatOneRunFollowsUp(): void
+    {
+        // Nothing but the orders below is old enough for any step.
+        Propel::getConnection()->exec('UPDATE `order` SET created_at = NOW()');
+
+        for ($placed = 0; $placed < 101; ++$placed) {
+            $this->orderPlacedHoursAgo(200);
+        }
+
+        $this->store('[{"delay_hours":168,"type":"cancel"}]', '');
+
+        self::assertSame(
+            'Orders concerned now: 101 orders cancelled. The scheduled task follows up 100 orders at a time: 2 runs are needed.',
+            preg_replace('/\s+/', ' ', trim($this->client->request('GET', self::URL)->filter('[data-testid="unpaid-followup-next-run"]')->text())),
+        );
+    }
+
+    public function testAShopWithoutAScheduleIsToldHowManyOrdersAreUnpaid(): void
+    {
+        Propel::getConnection()->exec('UPDATE `order` SET outstanding = 1');
+        $this->orderPlacedHoursAgo(1);
+        $this->orderPlacedHoursAgo(400);
+        $this->store('', '');
+
+        $crawler = $this->client->request('GET', self::URL);
+
+        self::assertStringStartsWith('Unpaid orders today: 2.', trim($crawler->filter('[data-testid="unpaid-followup-unpaid-orders"]')->text()));
+    }
+
     public function testASettingThatIsNotJsonIsShownWithItsReasonAndKept(): void
     {
         $stored = '[{"delay_hours":';
