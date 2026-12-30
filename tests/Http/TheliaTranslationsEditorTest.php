@@ -139,6 +139,18 @@ final class TheliaTranslationsEditorTest extends WebIntegrationTestCase
         self::assertSame('Payer par chèque', $this->shopOverrideCatalogue()[self::TEXT] ?? null, 'The translation goes to the shop\'s override.');
     }
 
+    public function testTranslatorsAreSentToTheProjectOfTheliaOnItsPlatform(): void
+    {
+        $crawler = $this->client->request('GET', self::SCREEN_URL, [
+            'item_to_translate' => 'mo',
+            'item_name' => $this->cheque()->getId(),
+            'module_part' => 'fo.default',
+            'edit_language_id' => $this->languageId('fr_FR'),
+        ]);
+
+        self::assertSame(['https://crowdin.com/project/thelia'], $crawler->filter('[data-testid="translations-crowdin-warning"] a')->extract(['href']));
+    }
+
     public function testTheScreenOfAModuleComposerInstalledOffersNoDeveloperMode(): void
     {
         $crawler = $this->client->request('GET', self::SCREEN_URL, [
