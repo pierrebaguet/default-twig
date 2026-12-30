@@ -1722,6 +1722,7 @@ return [
     'Comment (optional)' => 'Commentaire (facultatif)',
     'Refund now' => 'Rembourser maintenant',
     'Record the refund' => 'Enregistrer le remboursement',
+    'Once nothing is left to refund, the order becomes refunded: the items not shipped yet go back in stock, the shipped ones when their return is received.' => 'Quand il ne reste plus rien à rembourser, la commande passe à « Remboursée » : les articles pas encore expédiés reviennent en stock, ceux déjà expédiés à la réception de leur retour.',
     'The payment module of this order cannot refund through its provider: this records a refund made another way, such as a bank transfer. No money is sent.' => 'Le module de paiement de cette commande ne sait pas rembourser chez son prestataire : vous enregistrez ici un remboursement fait autrement, par virement par exemple. Aucun argent n’est envoyé.',
     'Choose why the money is given back.' => 'Indiquez pourquoi l’argent est rendu.',
     'How this order can be refunded has changed since the page was loaded. Read the payment card again before refunding.' => 'La façon de rembourser cette commande a changé depuis l’affichage de la page. Relisez le bloc paiement avant de rembourser.',
