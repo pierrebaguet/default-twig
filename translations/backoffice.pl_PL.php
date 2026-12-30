@@ -753,6 +753,7 @@ return [
     'Last name' => 'Nazwisko',
     'Last order' => 'Ostatnie zamówienie',
     'last updated on' => 'ostatnio zaktualizowano',
+    'Left empty, the shop shows no price per unit of measure.' => 'Jeśli pole pozostanie puste, sklep nie pokaże ceny za jednostkę miary.',
     'Less than' => 'Mniejszy niż',
     'Less than or equal' => 'Mniejszy lub równy',
     'Library' => 'Biblioteka',

@@ -754,6 +754,7 @@ return [
     'Last name' => 'Příjmení',
     'Last order' => 'Poslední objednávka',
     'last updated on' => 'naposledy aktualizováno',
+    'Left empty, the shop shows no price per unit of measure.' => 'Zůstane-li pole prázdné, obchod nezobrazí cenu za měrnou jednotku.',
     'Less than' => 'Menší než',
     'Less than or equal' => 'Menší než nebo rovno',
     'Library' => 'Knihovna',

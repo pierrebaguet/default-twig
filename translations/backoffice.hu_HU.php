@@ -753,6 +753,7 @@ return [
     'Last name' => 'Vezetéknév',
     'Last order' => 'Utolsó megrendelés',
     'last updated on' => 'utolsó frissítés:',
+    'Left empty, the shop shows no price per unit of measure.' => 'Ha üresen marad, a bolt nem jelenít meg egységárat.',
     'Less than' => 'Kisebb mint',
     'Less than or equal' => 'Kisebb vagy egyenlő',
     'Library' => 'Könyvtár',

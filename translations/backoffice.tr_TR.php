@@ -753,6 +753,7 @@ return [
     'Last name' => 'Soyadı',
     'Last order' => 'Son sipariş',
     'last updated on' => 'son güncelleme:',
+    'Left empty, the shop shows no price per unit of measure.' => 'Boş bırakılırsa mağaza ölçü birimi başına fiyat göstermez.',
     'Less than' => 'Küçüktür',
     'Less than or equal' => 'Küçük veya eşittir',
     'Library' => 'Kütüphane',

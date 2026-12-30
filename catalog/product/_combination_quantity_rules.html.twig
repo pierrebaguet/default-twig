@@ -59,10 +59,11 @@
         <label class="form-label small mb-1" for="{{ dom_id }}reference-unit-quantity">{{ 'Price shown per'|trans }}</label>
         <input type="text" inputmode="decimal" autocomplete="off" class="form-control form-control-sm text-end"
                id="{{ dom_id }}reference-unit-quantity" name="reference_unit_quantity{{ key }}" value="{{ rule.reference_unit_quantity }}"
-               placeholder="1"
+               aria-describedby="{{ dom_id }}reference-unit-quantity-help"
                data-bo-pse-reference-price-target="referenceUnitQuantity" data-bulk-field="reference-quantity"
                data-action="change->bo-pse-reference-price#compute"
                data-testid="quantity-rules-reference-quantity-{{ rule.id }}">
+        <div id="{{ dom_id }}reference-unit-quantity-help" class="form-text">{{ 'Left empty, the shop shows no price per unit of measure.'|trans }}</div>
     </div>
     <p class="form-text bo-quantity-rules__note mb-0">
         <i class="bi bi-info-circle" aria-hidden="true"></i>

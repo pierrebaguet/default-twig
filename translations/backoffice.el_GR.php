@@ -753,6 +753,7 @@ return [
     'Last name' => 'Επώνυμο',
     'Last order' => 'Τελευταία παραγγελία',
     'last updated on' => 'τελευταία ενημέρωση στις',
+    'Left empty, the shop shows no price per unit of measure.' => 'Αν μείνει κενό, το κατάστημα δεν εμφανίζει τιμή ανά μονάδα μέτρησης.',
     'Less than' => 'Μικρότερο από',
     'Less than or equal' => 'Μικρότερο ή ίσο',
     'Library' => 'Βιβλιοθήκη',

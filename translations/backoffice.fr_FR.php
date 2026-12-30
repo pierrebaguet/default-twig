@@ -335,6 +335,7 @@ return [
     'Keep these backup codes somewhere safe. Each one works once, and they will not be shown again.' => 'Conservez ces codes de secours en lieu sûr. Chacun ne fonctionne qu\'une fois, et ils ne seront plus affichés.',
     'Leave it at zero to offer the wrapping.' => 'Laissez zéro pour offrir l\'emballage.',
     'In %currency%, the default currency. An order in another currency is charged this price at its rate.' => 'En %currency%, la devise par défaut. Une commande dans une autre devise est facturée de ce prix à son taux.',
+    'Left empty, the shop shows no price per unit of measure.' => 'Si ce champ est vide, la boutique n\'affiche pas de prix à l\'unité de mesure.',
     'Lines' => 'Lignes',
     'Link valid until %date%' => 'Lien valable jusqu\'au %date%',
     'Lower bound: cleared when the shopper goes back to the cart.' => 'Valeur minimale : effacé si l\'acheteur revient au panier.',

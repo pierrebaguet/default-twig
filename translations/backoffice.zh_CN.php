@@ -753,6 +753,7 @@ return [
     'Last name' => '姓氏',
     'Last order' => '最近订单',
     'last updated on' => '最后更新于',
+    'Left empty, the shop shows no price per unit of measure.' => '留空时，商店不显示单位计量价格。',
     'Less than' => '小于',
     'Less than or equal' => '小于等于',
     'Library' => '资源库',

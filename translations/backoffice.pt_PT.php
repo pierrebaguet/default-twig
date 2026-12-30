@@ -754,6 +754,7 @@ return [
     'Last name' => 'Apelido',
     'Last order' => 'Última encomenda',
     'last updated on' => 'última atualização em',
+    'Left empty, the shop shows no price per unit of measure.' => 'Se ficar vazio, a loja não mostra o preço por unidade de medida.',
     'Less than' => 'Menor que',
     'Less than or equal' => 'Menor ou igual',
     'Library' => 'Biblioteca',

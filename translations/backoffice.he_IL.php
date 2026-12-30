@@ -753,6 +753,7 @@ return [
     'Last name' => 'שם משפחה',
     'Last order' => 'הזמנה אחרונה',
     'last updated on' => 'עודכן לאחרונה ב',
+    'Left empty, the shop shows no price per unit of measure.' => 'אם השדה ריק, החנות אינה מציגה מחיר ליחידת מידה.',
     'Less than' => 'קטן מ-',
     'Less than or equal' => 'קטן מ- או שווה ל-',
     'Library' => 'ספרייה',

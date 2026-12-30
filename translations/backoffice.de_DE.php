@@ -760,6 +760,7 @@ return [
     'Last name' => 'Nachname',
     'Last order' => 'Letzte Bestellung',
     'last updated on' => 'zuletzt aktualisiert am',
+    'Left empty, the shop shows no price per unit of measure.' => 'Bleibt das Feld leer, zeigt der Shop keinen Preis je Maßeinheit an.',
     'Less than' => 'Kleiner als',
     'Less than or equal' => 'Kleiner oder gleich',
     'Library' => 'Bibliothek',

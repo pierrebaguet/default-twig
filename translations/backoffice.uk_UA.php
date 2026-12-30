@@ -753,6 +753,7 @@ return [
     'Last name' => 'Прізвище',
     'Last order' => 'Останнє замовлення',
     'last updated on' => 'останнє оновлення',
+    'Left empty, the shop shows no price per unit of measure.' => 'Якщо залишити поле порожнім, магазин не покаже ціну за одиницю виміру.',
     'Less than' => 'Менше ніж',
     'Less than or equal' => 'Менше або рівне',
     'Library' => 'Бібліотека',

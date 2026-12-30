@@ -753,6 +753,7 @@ return [
     'Last name' => 'Nama belakang',
     'Last order' => 'Pesanan terakhir',
     'last updated on' => 'terakhir diperbarui pada',
+    'Left empty, the shop shows no price per unit of measure.' => 'Jika dikosongkan, toko tidak menampilkan harga per satuan ukuran.',
     'Less than' => 'Kurang dari',
     'Less than or equal' => 'Kurang dari atau sama dengan',
     'Library' => 'Pustaka',

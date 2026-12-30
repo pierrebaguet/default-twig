@@ -803,6 +803,7 @@ return [
     'Last name' => 'Apellido',
     'Last order' => 'Último pedido',
     'last updated on' => 'última actualización el',
+    'Left empty, the shop shows no price per unit of measure.' => 'Si se deja vacío, la tienda no muestra ningún precio por unidad de medida.',
     'Less than' => 'Menor que',
     'Less than or equal' => 'Menor o igual que',
     'Library' => 'Biblioteca',

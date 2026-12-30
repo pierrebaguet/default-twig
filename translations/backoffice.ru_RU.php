@@ -754,6 +754,7 @@ return [
     'Last name' => 'Фамилия',
     'Last order' => 'Последний заказ',
     'last updated on' => 'последнее обновление',
+    'Left empty, the shop shows no price per unit of measure.' => 'Если оставить поле пустым, магазин не покажет цену за единицу измерения.',
     'Less than' => 'Меньше чем',
     'Less than or equal' => 'Меньше или равно',
     'Library' => 'Библиотека',

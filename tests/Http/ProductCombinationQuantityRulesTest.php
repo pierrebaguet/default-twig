@@ -109,6 +109,20 @@ final class ProductCombinationQuantityRulesTest extends WebIntegrationTestCase
         self::assertCount(9, $crawler->filter(\sprintf('select[name="unit_code[%d]"] option[value!=""]', $bottle->getId())), 'Every unit the core knows.');
     }
 
+    /** The shop shows no price per unit of measure without that quantity: an empty field must not look filled. */
+    public function testTheEmptyReferenceQuantitySuggestsNoValueAndSaysWhatItDoes(): void
+    {
+        $this->loginFullAdmin();
+        [$product, $first] = $this->productWithCombinations(1);
+
+        $crawler = $this->client->request('GET', '/admin/products/combinations/tab?product_id='.$product->getId());
+        $field = $crawler->filter(\sprintf('input[name="reference_unit_quantity[%d]"]', $first->getId()));
+
+        self::assertSame('', $field->attr('value'));
+        self::assertNull($field->attr('placeholder'));
+        self::assertStringContainsString('Left empty, the shop shows no price per unit of measure.', $crawler->filter('#'.$field->attr('aria-describedby'))->text());
+    }
+
     public function testTheDeprecatedApplyToEveryCombinationStillSpreadsTheRulesOfTheSource(): void
     {
         $this->loginFullAdmin();

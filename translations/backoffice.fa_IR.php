@@ -753,6 +753,7 @@ return [
     'Last name' => 'نام خانوادگی',
     'Last order' => 'آخرین سفارش',
     'last updated on' => 'آخرین به‌روزرسانی در',
+    'Left empty, the shop shows no price per unit of measure.' => 'اگر خالی بماند، فروشگاه قیمتی برای واحد اندازه‌گیری نشان نمی‌دهد.',
     'Less than' => 'کمتر از',
     'Less than or equal' => 'کمتر از یا مساوی',
     'Library' => 'کتابخانه',

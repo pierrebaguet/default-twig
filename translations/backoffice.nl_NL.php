@@ -755,6 +755,7 @@ return [
     'Last name' => 'Achternaam',
     'Last order' => 'Laatste bestelling',
     'last updated on' => 'laatst bijgewerkt op',
+    'Left empty, the shop shows no price per unit of measure.' => 'Als dit leeg blijft, toont de winkel geen prijs per maateenheid.',
     'Less than' => 'Kleiner dan',
     'Less than or equal' => 'Kleiner dan of gelijk aan',
     'Library' => 'Bibliotheek',
