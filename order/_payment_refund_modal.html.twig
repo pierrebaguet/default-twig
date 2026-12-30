@@ -49,6 +49,7 @@
                     {% if in_full|default(false) %}
                         <div class="form-text mb-3" data-testid="order-payment-refund-in-full-help">{{ 'For now the provider gives this payment back in full only.'|trans }}</div>
                     {% endif %}
+                    <div class="form-text mb-3" data-testid="order-payment-refund-stock-help">{{ 'Once nothing is left to refund, the order becomes refunded: the items not shipped yet go back in stock, the shipped ones when their return is received.'|trans }}</div>
                     <label for="order-payment-refund-reason" class="form-label">{{ 'Reason'|trans }}</label>
                     <select id="order-payment-refund-reason" name="reason" class="form-select mb-3" required data-testid="order-payment-refund-reason">
                         {% for reason in reasons %}

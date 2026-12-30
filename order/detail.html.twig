@@ -651,7 +651,9 @@
                 <div class="card mb-3" data-testid="order-payment">
                     <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
                         <span>{{ 'Payment'|trans }}</span>
-                        {% if payment.is_paid %}
+                        {% if payment.is_paid and payment_paid_by_hand %}
+                            <span class="badge text-bg-warning" data-testid="order-payment-paid-by-hand">{{ 'Paid, recorded by hand'|trans }}</span>
+                        {% elseif payment.is_paid %}
                             <span class="badge text-bg-success">{{ 'Paid'|trans }}</span>
                         {% endif %}
                     </div>

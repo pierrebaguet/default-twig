@@ -7,7 +7,7 @@
       - form:     the settings form
       - errors:   refusals of the submitted form
       - stored:   the stored schedule, as written
-      - overview: { state: active | off | stopped, errors, next_run: { reminded, cancelled }|null }
+      - overview: { state: active | off | stopped, errors, next_run: { reminded, cancelled, runs, per_run }|null, unpaid }
       - timeline: list of { hours, cancellation } of the steps in the form
 #}
 
@@ -174,13 +174,20 @@
                 <div class="alert alert-info" data-testid="unpaid-followup-next-run">
                     {% if parts is empty %}
                         {{ 'At the next run: no order is concerned.'|trans }}
-                    {% else %}
+                    {% elseif overview.next_run.runs <= 1 %}
                         {{ 'At the next run: %actions%.'|trans({'%actions%': parts|join(' ' ~ 'and'|trans ~ ' ')}) }}
+                    {% else %}
+                        {{ 'Orders concerned now: %actions%.'|trans({'%actions%': parts|join(' ' ~ 'and'|trans ~ ' ')}) }}
+                        {{ 'The scheduled task follows up %per_run% orders at a time: %runs% runs are needed.'|trans({'%per_run%': overview.next_run.per_run, '%runs%': overview.next_run.runs}) }}
                     {% endif %}
+                </div>
+            {% elseif overview.unpaid > 0 %}
+                <div class="alert alert-info" data-testid="unpaid-followup-unpaid-orders">
+                    {{ (overview.unpaid == 1 ? 'Unpaid orders today: %count%. Once a schedule is saved, it is followed up as soon as its delay has passed.' : 'Unpaid orders today: %count%. Once a schedule is saved, each one is followed up as soon as its delay has passed.')|trans({'%count%': overview.unpaid}) }}
                 </div>
             {% endif %}
             <div class="alert alert-warning" data-testid="unpaid-followup-old-orders">
-                <p class="mb-1">{{ 'Orders already unpaid count too: at the next run, each one gets the last step it has gone past, cancellation included.'|trans }}</p>
+                <p class="mb-1">{{ 'Orders already unpaid count too: each one gets the last step it has gone past, cancellation included.'|trans }}</p>
                 <p class="mb-0">{{ 'Nothing is sent or cancelled unless the scheduled task order:unpaid-followup runs on your server.'|trans }}</p>
             </div>
 

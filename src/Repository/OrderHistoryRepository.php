@@ -68,6 +68,21 @@ final class OrderHistoryRepository
     }
 
     /**
+     * @return ObjectCollection<int, OrderHistory> oldest first
+     */
+    public function findStatusChangesOfOrder(int $orderId): ObjectCollection
+    {
+        /** @var ObjectCollection<int, OrderHistory> $result */
+        $result = OrderHistoryQuery::create()
+            ->filterByOrderId($orderId)
+            ->filterByEventType(OrderHistoryEventType::STATUS_CHANGED->value)
+            ->orderById()
+            ->find();
+
+        return $result;
+    }
+
+    /**
      * One manual note of one order, or null.
      *
      * The order is part of the filter, not checked afterwards: an id that belongs to
