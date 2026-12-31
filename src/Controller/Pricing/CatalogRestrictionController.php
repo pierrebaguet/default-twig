@@ -133,8 +133,8 @@ final class CatalogRestrictionController
         $brands = $this->restrictions->brandChoices($locale);
 
         $targetLabel = match ($draft->targetType) {
-            CatalogRestrictionDraft::TARGET_CATEGORY => array_column($categories, 'label', 'id')[$draft->categoryId] ?? null,
-            CatalogRestrictionDraft::TARGET_BRAND => array_column($brands, 'label', 'id')[$draft->brandId] ?? null,
+            CatalogRestrictionDraft::TARGET_CATEGORY => array_column($categories, 'label', 'id')[$draft->categoryId ?? 0] ?? null,
+            CatalogRestrictionDraft::TARGET_BRAND => array_column($brands, 'label', 'id')[$draft->brandId ?? 0] ?? null,
             default => $productLabel,
         };
         $scopeLabel = CatalogRestrictionDraft::SCOPE_CUSTOMER === $draft->scopeType
