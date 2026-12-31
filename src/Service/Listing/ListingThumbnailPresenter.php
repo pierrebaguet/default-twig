@@ -42,11 +42,15 @@ final readonly class ListingThumbnailPresenter
     ) {
     }
 
-    public function forProduct(int $productId): string
+    /**
+     * @param string|null $url where the image leads, a plain image when null
+     */
+    public function forProduct(int $productId, ?string $url = null): string
     {
         $image = $this->resolveProductImage($productId);
+        $thumbnail = $this->render($image?->getUploadDir(), $image?->getFile(), 'product');
 
-        return $this->render($image?->getUploadDir(), $image?->getFile(), 'product');
+        return $url === null ? $thumbnail : $this->link($thumbnail, $url);
     }
 
     public function forCategory(int $categoryId): string
@@ -150,6 +154,19 @@ final readonly class ListingThumbnailPresenter
             htmlspecialchars($url, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'),
             self::WIDTH,
             self::HEIGHT,
+        );
+    }
+
+    /**
+     * The row already carries this link on its text: the one of the image is for the mouse
+     * only, so the keyboard and a screen reader do not go through the same link twice.
+     */
+    private function link(string $thumbnail, string $url): string
+    {
+        return \sprintf(
+            '<a href="%s" tabindex="-1" aria-hidden="true" data-testid="bo-listing-thumbnail-link">%s</a>',
+            htmlspecialchars($url, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'),
+            $thumbnail,
         );
     }
 

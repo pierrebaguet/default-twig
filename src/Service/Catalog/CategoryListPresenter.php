@@ -225,7 +225,7 @@ final readonly class CategoryListPresenter
 
         return [
             'id' => $id,
-            'thumbnail_html' => $this->thumbnails->forProduct($id),
+            'thumbnail_html' => $this->thumbnails->forProduct($id, $editUrl),
             'ref' => $ref,
             'title' => $title,
             'title_html' => \sprintf(

@@ -788,7 +788,7 @@ final class ProductController
 
         return [
             'id' => $id,
-            'thumbnail_html' => $this->thumbnails->forProduct($id),
+            'thumbnail_html' => $this->thumbnails->forProduct($id, $editUrl),
             'ref' => (string) $product->getRef(),
             'ref_html' => \sprintf(
                 '<a href="%s" class="text-decoration-none" data-testid="bo-product-ref-link">%s</a>',
