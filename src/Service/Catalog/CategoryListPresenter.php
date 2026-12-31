@@ -30,6 +30,9 @@ final readonly class CategoryListPresenter
 {
     private const PRODUCT_PAGE_SIZE = 20;
 
+    /** The id of the products section in the category list page. */
+    public const PRODUCTS_ANCHOR = 'category-products';
+
     /**
      * Marks the actions sent from the products of a category list, so the
      * product controller sends the user back to that list, not the catalog one.
@@ -65,6 +68,7 @@ final readonly class CategoryListPresenter
         return [
             'rows' => $rows,
             'parent_id' => $parentId,
+            'products_anchor' => self::PRODUCTS_ANCHOR,
             'breadcrumb_path' => $breadcrumbPath,
             'update_position_url' => $this->urls->generate('admin.categories.update-position'),
             'update_position_token' => $this->tokens->assignToken(),
@@ -172,8 +176,26 @@ final readonly class CategoryListPresenter
             '<a href="%s" class="text-decoration-none fw-medium">%s</a> <small class="text-muted">(%s, %s)</small>',
             htmlspecialchars($browseUrl, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'),
             htmlspecialchars($title, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'),
-            htmlspecialchars($products, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'),
-            htmlspecialchars($children, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'),
+            $this->renderCounter($products, $productCount, $browseUrl.'#'.self::PRODUCTS_ANCHOR, 'category-products-link'),
+            $this->renderCounter($children, $childCount, $browseUrl, 'category-children-link'),
+        );
+    }
+
+    /**
+     * A counter leads to what it counts; at zero there is nothing to open, it stays a text.
+     */
+    private function renderCounter(string $label, int $count, string $url, string $testId): string
+    {
+        $label = htmlspecialchars($label, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8');
+        if ($count === 0) {
+            return $label;
+        }
+
+        return \sprintf(
+            '<a href="%s" class="text-reset" data-testid="%s">%s</a>',
+            htmlspecialchars($url, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'),
+            $testId,
+            $label,
         );
     }
 
