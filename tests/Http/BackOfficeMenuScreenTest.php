@@ -232,7 +232,12 @@ final class BackOfficeMenuScreenTest extends WebIntegrationTestCase
         $crawler = $this->client->request('GET', self::URL);
 
         self::assertCount(1, $crawler->filter('[data-testid="back-office-menu-switch-section.order"][checked]'));
-        self::assertSame(['Home', 'Configuration'], $this->sectionsOfTheMenu($crawler));
+
+        // Not the whole menu: a module may add its link to any section, for everyone.
+        $menu = $this->sectionsOfTheMenu($crawler);
+        self::assertContains('Configuration', $menu);
+        self::assertNotContains('Orders', $menu);
+        self::assertNotContains('Customers', $menu);
     }
 
     public function testWhoMayOnlyViewTheConfigurationChangesNothing(): void
