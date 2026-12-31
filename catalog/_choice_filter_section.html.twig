@@ -1,6 +1,23 @@
 {# @var data {filters: list<array<string, mixed>>, filter_types: list<string>, enabled: bool, messages: list<string>} #}
 {# Required ambient variables: scope_template_id or scope_category_id #}
 
+{# The stored codes, in words. A code of a module is shown as it is. #}
+{% set type_labels = {
+    attribute: 'Attribute'|trans,
+    feature: 'Feature'|trans,
+    promo: 'Promo'|trans,
+    new: 'New arrival'|trans,
+    availability: 'Availability'|trans,
+    rating: 'Customer reviews'|trans,
+    price: 'Price'|trans,
+} %}
+{% set display_type_labels = {
+    checkbox: 'Checkboxes'|trans,
+    radio: 'Radio buttons'|trans,
+    input: 'Text field'|trans,
+    range: 'Slider'|trans,
+    delta: 'Slider with a minimum and a maximum'|trans,
+} %}
 <section id="choice-filter" class="mt-4" data-testid="choice-filter-section">
     <h2 class="h5 mb-3">
         {% if scope_template_id is defined and scope_template_id %}
@@ -54,7 +71,7 @@
                             </td>
                             <td>
                                 <input type="hidden" name="ChoiceFilter[filter][{{ key }}][type]" value="{{ filter.Type }}">
-                                <span class="badge bg-secondary text-uppercase">{{ filter.Type }}</span>
+                                <span class="badge bg-secondary text-uppercase">{{ type_labels[filter.Type] ?? filter.Type }}</span>
                             </td>
                             <td>{{ filter.Title }}</td>
                             <td>
@@ -72,7 +89,7 @@
                             <td>
                                 <select name="ChoiceFilter[filter][{{ key }}][display_type]" class="form-select form-select-sm">
                                     {% for type in data.filter_types|default([]) %}
-                                        <option value="{{ type }}"{% if filter.DisplayType == type %} selected{% endif %}>{{ type }}</option>
+                                        <option value="{{ type }}"{% if filter.DisplayType == type %} selected{% endif %}>{{ display_type_labels[type] ?? type }}</option>
                                     {% endfor %}
                                 </select>
                             </td>

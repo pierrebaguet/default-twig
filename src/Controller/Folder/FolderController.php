@@ -152,6 +152,7 @@ final class FolderController
             'children' => $this->childRows($folder, $uiLocale),
             'publication_enabled' => $this->publicationSupport->isAvailable(),
             'publication_badge_variants' => PublicationStatePresenter::BADGE_VARIANTS,
+            'parent_choices' => $this->folderRepository->parentChoices((int) $folder->getId(), $uiLocale),
             'form' => $this->buildUpdateForm($folder, $locale)->createView(),
             'seo_form' => $this->buildSeoForm($folder, $locale)->createView(),
             'current_tab' => (string) $request->query->get('current_tab', 'general'),

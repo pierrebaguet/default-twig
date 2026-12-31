@@ -25,6 +25,7 @@ use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
 use Thelia\Domain\Company\CompanyFacade;
 use Thelia\Domain\Company\DTO\CompanyData;
+use Thelia\Domain\Customer\Service\CustomerAnonymizer;
 use Thelia\Domain\Order\Exception\OrderStatusRefusedByQuoteException;
 use Thelia\Domain\Quote\QuoteFacade;
 use Thelia\Domain\Quote\Service\QuoteNoteSanitizer;
@@ -708,6 +709,21 @@ final class QuoteBackOfficeTest extends WebIntegrationTestCase
         }
 
         self::assertSame(0, QuoteQuery::create()->filterByCustomerId($guest->getId())->count());
+    }
+
+    public function testNoQuoteIsCreatedForAnAnonymizedCustomer(): void
+    {
+        $customer = $this->customer('Create', 'Erased');
+        $customer->setEmail(\sprintf('anonymous-%d@%s', $customer->getId(), CustomerAnonymizer::ANONYMIZED_EMAIL_DOMAIN))->save($this->getPropelConnection());
+        $token = $this->sessionToken();
+
+        $crawler = $this->client->request('GET', '/admin/customer/update?customer_id='.$customer->getId());
+        self::assertCount(0, $crawler->filter('[data-testid="customer-quote-form"]'), 'Nobody would read the quote.');
+
+        $this->client->request('POST', self::LIST_URL.'/create', ['_token' => $token, 'customer_id' => (string) $customer->getId()]);
+
+        self::assertStringContainsString('This customer was anonymized', $this->client->followRedirect()->filter('[data-testid="bo-flash-danger"]')->text());
+        self::assertSame(0, QuoteQuery::create()->filterByCustomerId($customer->getId())->count());
     }
 
     // ------------------------------------------------------------------

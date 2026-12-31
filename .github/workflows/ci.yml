@@ -87,7 +87,7 @@ jobs:
         # themes come from their development branch, as in the core workflow.
         working-directory: thelia
         run: |
-          composer config repositories.default-twig-checkout '{"type":"path","url":"../theme","options":{"symlink":false,"versions":{"thelia/backoffice-default-twig-template":"1.99.0"}}}'
+          composer config repositories.default-twig-checkout '{"type":"path","url":"../theme","options":{"symlink":false,"versions":{"thelia/backoffice-default-twig-template":"2.99.0"}}}'
           composer require --no-update --no-scripts --no-audit \
             "thelia/flexy:dev-main as 1.99.0" \
             "thelia/email-default-template:dev-main as 1.99.0" \
@@ -118,12 +118,12 @@ jobs:
         run: git checkout -- local/config/schema.xml
 
       - name: Check that the theme under test is the one installed
-        # 1.99.0 can only come from the path repository above.
+        # 2.99.0 can only come from the path repository above.
         working-directory: thelia
         run: |
           version=$(composer show thelia/backoffice-default-twig-template --format=json | jq -r '.versions[0]')
           echo "thelia/backoffice-default-twig-template -> $version"
-          test "$version" = "1.99.0"
+          test "$version" = "2.99.0"
           test -f templates/backOffice/default-twig/base.html.twig
 
       - name: Prepare the test database
@@ -191,7 +191,7 @@ jobs:
         # needs a front theme, and an e-mail and a PDF theme, to install.
         working-directory: thelia
         run: |
-          composer config repositories.default-twig-checkout '{"type":"path","url":"../theme","options":{"symlink":false,"versions":{"thelia/backoffice-default-twig-template":"1.99.0"}}}'
+          composer config repositories.default-twig-checkout '{"type":"path","url":"../theme","options":{"symlink":false,"versions":{"thelia/backoffice-default-twig-template":"2.99.0"}}}'
           composer require --no-update --no-scripts --no-audit \
             "thelia/flexy:dev-main as 1.99.0" \
             "thelia/email-default-template:dev-main as 1.99.0" \
@@ -224,7 +224,7 @@ jobs:
         run: |
           version=$(composer show thelia/backoffice-default-twig-template --format=json | jq -r '.versions[0]')
           echo "thelia/backoffice-default-twig-template -> $version"
-          test "$version" = "1.99.0"
+          test "$version" = "2.99.0"
           test -f templates/backOffice/default-twig/base.html.twig
 
       - name: Prepare the test database credentials

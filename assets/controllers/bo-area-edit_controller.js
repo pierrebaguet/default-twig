@@ -131,9 +131,11 @@ export default class extends Controller {
             return;
         }
         const search = (this.filterTarget.value || '').trim().toLowerCase();
+        const matches = (text) => search === '' || text.toLowerCase().includes(search);
         this.addSelectTarget.querySelectorAll('option, optgroup').forEach((node) => {
-            const text = node.textContent.toLowerCase();
-            node.classList.toggle('d-none', search !== '' && !text.includes(search));
+            // A country with states is a group: its name is the label, and finding it keeps all its states.
+            const country = node.closest('optgroup')?.label ?? '';
+            node.classList.toggle('d-none', !matches(node.textContent) && !matches(country));
         });
     }
 

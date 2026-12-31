@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Twig;
 
+use Symfony\Component\Asset\Packages;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\AssetMapper\MappedAsset;
 use Twig\Extension\AbstractExtension;
@@ -29,6 +30,10 @@ use Twig\TwigFunction;
  * import of the module graph keyed by its undigested public path — the same
  * entries importmap() would emit — so the digested files produced by
  * asset-map:compile stay resolvable in production.
+ *
+ * Every address goes through the asset packages, as asset() does for the entry
+ * script: a browser resolves a relative import against the address of the file that
+ * holds it, so the map must name the domain (or the subdirectory) that file came from.
  */
 final class ImportMapExtension extends AbstractExtension
 {
@@ -53,13 +58,16 @@ final class ImportMapExtension extends AbstractExtension
      * which Symfony's import parser does not match, so the chunk never reaches
      * the import graph walked below. The entry keys itself by its undigested
      * public path, exactly as a detected relative import would.
+     *
+     * Logical path of the imported file => logical path of the file importing it.
      */
     private const UNDETECTED_RELATIVE_IMPORTS = [
-        'backoffice/vendor/chunks/helpers.dataset.js',
+        'backoffice/vendor/chunks/helpers.dataset.js' => 'backoffice/vendor/chart.js',
     ];
 
     public function __construct(
         private readonly AssetMapperInterface $assetMapper,
+        private readonly ?Packages $assetPackages = null,
     ) {
     }
 
@@ -77,18 +85,19 @@ final class ImportMapExtension extends AbstractExtension
         $seen = [];
 
         $entrypoint = $this->requireAsset(self::ENTRYPOINT, 'the back-office entrypoint');
-        $preloads[] = $entrypoint->publicPath;
+        $preloads[] = $this->url($entrypoint);
         $this->collectRelativeImports($entrypoint, $imports, $preloads, $seen);
 
         foreach (self::BARE_IMPORTS as $name => $logicalPath) {
             $asset = $this->requireAsset($logicalPath, \sprintf('the "%s"', $name));
-            $imports[$name] = $asset->publicPath;
+            $imports[$name] = $this->url($asset);
             $this->collectRelativeImports($asset, $imports, $preloads, $seen);
         }
 
-        foreach (self::UNDETECTED_RELATIVE_IMPORTS as $logicalPath) {
+        foreach (self::UNDETECTED_RELATIVE_IMPORTS as $logicalPath => $importerLogicalPath) {
             $asset = $this->requireAsset($logicalPath, \sprintf('the "%s"', $logicalPath));
-            $imports[$asset->publicPathWithoutDigest] = $asset->publicPath;
+            $importer = $this->requireAsset($importerLogicalPath, \sprintf('the "%s"', $importerLogicalPath));
+            $imports[$this->baseUrl($importer).$asset->publicPathWithoutDigest] = $this->url($asset);
             $this->collectRelativeImports($asset, $imports, $preloads, $seen);
         }
 
@@ -132,16 +141,37 @@ final class ImportMapExtension extends AbstractExtension
                 continue;
             }
 
-            if (!isset($imports[$import->importName])) {
-                $imports[$import->importName] = $imported->publicPath;
+            $importName = $this->baseUrl($asset).$import->importName;
+            if (!isset($imports[$importName])) {
+                $url = $this->url($imported);
+                $imports[$importName] = $url;
 
-                if (!$import->isLazy) {
-                    $preloads[] = $imported->publicPath;
+                if (!$import->isLazy && !\in_array($url, $preloads, true)) {
+                    $preloads[] = $url;
                 }
             }
 
             $this->collectRelativeImports($imported, $imports, $preloads, $seen);
         }
+    }
+
+    private function url(MappedAsset $asset): string
+    {
+        // The leading slash is taken off so that the package can put its own base first.
+        return $this->assetPackages?->getUrl(ltrim($asset->publicPath, '/')) ?? $asset->publicPath;
+    }
+
+    /**
+     * What the asset packages put before the public path of a file: the domain that serves
+     * it, or the subdirectory of the shop, or nothing. The relative imports of the file
+     * resolve under it. With several base URLs, each file has its own.
+     */
+    private function baseUrl(MappedAsset $asset): string
+    {
+        // A version may follow as a query, which a browser drops when it resolves an import.
+        $url = explode('?', $this->url($asset), 2)[0];
+
+        return str_ends_with($url, $asset->publicPath) ? substr($url, 0, -\strlen($asset->publicPath)) : '';
     }
 
     private function requireAsset(string $logicalPath, string $description): MappedAsset

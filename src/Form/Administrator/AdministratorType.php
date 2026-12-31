@@ -27,6 +27,7 @@ use Symfony\Component\Validator\Constraints\GreaterThan;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Thelia\Model\ConfigQuery;
 
 final class AdministratorType extends AbstractType
 {
@@ -38,6 +39,12 @@ final class AdministratorType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $isUpdate = $options['include_id'];
+        $minimumLength = (int) ConfigQuery::getMinimuAdminPasswordLength();
+        // An empty password is not measured: an update leaves the current one as it is.
+        $length = new Length(
+            min: $minimumLength,
+            minMessage: $this->translator->trans('Password must be at least %d characters long.', ['%d' => $minimumLength]),
+        );
 
         $builder
             ->add('login', TextType::class, [
@@ -58,10 +65,11 @@ final class AdministratorType extends AbstractType
             ])
             ->add('password', PasswordType::class, [
                 'required' => $isUpdate === false,
-                'constraints' => $isUpdate ? [] : [new NotBlank(), new Length(min: 4)],
+                'constraints' => $isUpdate ? [$length] : [new NotBlank(), $length],
                 'label' => $isUpdate
                     ? $this->translator->trans('New password (leave empty to keep current)')
                     : $this->translator->trans('Password'),
+                'attr' => ['autocomplete' => 'new-password'],
             ])
             ->add('profile', ChoiceType::class, [
                 'required' => false,

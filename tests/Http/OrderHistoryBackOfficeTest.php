@@ -276,6 +276,33 @@ final class OrderHistoryBackOfficeTest extends WebIntegrationTestCase
         self::assertStringContainsString('bi-bell', $html);
     }
 
+    public function testAnEditOfTheLinesReadsAsASentenceThatNamesWhatChanged(): void
+    {
+        $this->loginFullAdmin();
+        $order = $this->factory->order();
+        $nothing = ['added' => [], 'removed' => [], 'quantities' => [], 'prices' => [], 'discount' => null, 'postage' => null];
+
+        $everything = $this->entry($order, OrderHistoryEventType::ORDER_EDITED->value, ['payload' => [
+            'added' => [['ref' => 'MUG-1', 'quantity' => 1, 'price' => '4.00'], ['ref' => 'MUG-2', 'quantity' => 2, 'price' => '5.00']],
+            'removed' => [['ref' => 'PLATE', 'quantity' => 1]],
+            'quantities' => [['ref' => 'BOWL', 'from' => 1, 'to' => 3]],
+            'prices' => [['ref' => 'BOWL', 'from' => '10.00', 'to' => '12.00']],
+            'discount' => ['from' => '0.00', 'to' => '3.00'],
+            'postage' => ['from' => '5.00', 'to' => '6.00'],
+        ]]);
+        $discountOnly = $this->entry($order, OrderHistoryEventType::ORDER_EDITED->value, ['payload' => ['discount' => ['from' => '3.00', 'to' => '0.00']] + $nothing]);
+        $withoutDetail = $this->entry($order, OrderHistoryEventType::ORDER_EDITED->value, ['payload' => []]);
+
+        $crawler = $this->client->request('GET', $this->sheetUrl($order));
+        $line = static fn (OrderHistory $entry): string => $crawler->filter('[data-testid="order-history-entry-'.$entry->getId().'"]')->text();
+
+        self::assertStringContainsString('Order edited · Lines added (MUG-1, MUG-2) · Lines removed (PLATE) · Quantities changed (BOWL) · Unit prices changed (BOWL) · Discount changed · Postage changed', $line($everything));
+        self::assertStringContainsString('Order edited · Discount changed', $line($discountOnly));
+        self::assertStringNotContainsString('Postage changed', $line($discountOnly));
+        self::assertStringContainsString('Order edited', $line($withoutDetail));
+        self::assertStringNotContainsString('order_edited', $this->html(), 'The raw code must not reach the merchant.');
+    }
+
     public function testTheSheetOfAnOrderWithoutHistoryRendersWithoutATimeline(): void
     {
         $this->loginFullAdmin();

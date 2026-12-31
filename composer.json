@@ -40,6 +40,9 @@
         }
     },
     "extra": {
-        "installer-name": "default-twig"
+        "installer-name": "default-twig",
+        "branch-alias": {
+            "dev-main": "2.1.x-dev"
+        }
     }
 }

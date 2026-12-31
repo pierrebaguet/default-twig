@@ -17,6 +17,7 @@ namespace BackOfficeDefaultTwigBundle\Tests\Http;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Thelia\Core\Security\AccessManager;
 use Thelia\Core\Security\Resource\AdminResources;
+use Thelia\Domain\Customer\Service\CustomerAnonymizer;
 use Thelia\Domain\Sales\Service\PortfolioResolver;
 use Thelia\Domain\Sales\Service\SalesRepPortfolioService;
 use Thelia\Model\Admin;
@@ -103,6 +104,21 @@ final class CustomerImpersonationBackOfficeTest extends WebIntegrationTestCase
 
         $this->client->request('POST', '/admin/customer/impersonate', ['customer_id' => (int) $this->mine->getId(), '_token' => $this->token($crawler->html())]);
         self::assertSame(403, $this->client->getResponse()->getStatusCode());
+    }
+
+    public function testNoButtonAndARefusalForAnAnonymizedCustomer(): void
+    {
+        $this->mine->setEmail(\sprintf('anonymous-%d@%s', $this->mine->getId(), CustomerAnonymizer::ANONYMIZED_EMAIL_DOMAIN))->save($this->getPropelConnection());
+        $this->actAs($this->salesRep(withTheRight: true));
+
+        $crawler = $this->client->request('GET', '/admin/customer/update?customer_id='.(int) $this->mine->getId());
+        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+        self::assertCount(0, $crawler->filter('[data-testid="customer-impersonate-button"]'));
+
+        $this->client->request('POST', '/admin/customer/impersonate', ['customer_id' => (int) $this->mine->getId(), '_token' => $this->token($crawler->html())]);
+
+        self::assertStringNotContainsString('/impersonation/start', (string) $this->client->getResponse()->headers->get('Location'));
+        self::assertCount(1, $this->client->followRedirect()->filter('[data-testid="bo-flash-error"]'));
     }
 
     public function testACustomerOutOfThePortfolioIsNotFound(): void

@@ -120,6 +120,18 @@ final class OrderItemsAmountsTest extends WebIntegrationTestCase
         self::assertCount(0, $this->rowOf($crawler, $regular)->filter('[data-testid="order-item-promo"]'));
     }
 
+    /** The core keeps a price corrected by hand as a promotional price, a raised one included. */
+    public function testALineWhosePriceWasRaisedIsNotShownInPromotion(): void
+    {
+        $order = $this->factory->order($this->factory->customer($this->factory->customerTitle()));
+        $raised = $this->taxedLine($order, '100.000000', '20.000000', 1.0, promoPrice: '130.000000', promoTax: '26.000000');
+
+        $row = $this->rowOf($this->sheet($order), $raised);
+
+        self::assertCount(0, $row->filter('[data-testid="order-item-promo"]'));
+        self::assertStringContainsString('130.00', $row->filter('[data-testid="order-item-unit-ht"]')->text(), 'The unit price is still the price the line was sold at.');
+    }
+
     public function testTheTotalsOfTheOrderReadOnlyInTheTotalsCard(): void
     {
         $order = $this->factory->order($this->factory->customer($this->factory->customerTitle()));

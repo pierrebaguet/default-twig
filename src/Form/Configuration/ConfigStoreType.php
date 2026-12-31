@@ -322,7 +322,7 @@ final class ConfigStoreType extends AbstractType
                 ->add(VatRegime::CONFIG_KEY, ChoiceType::class, [
                     'constraints' => [new NotBlank()],
                     'label' => $this->translator->trans('VAT regime for consumers of other member states'),
-                    'help' => $this->translator->trans('A declaration to your tax office: changing it changes the VAT of the next orders. Under the one-stop shop, give each member state a tax in your tax rules.'),
+                    'help' => $this->translator->trans('Choose the regime you declared to your tax office. Thelia declares nothing for you: this choice only changes the VAT of the next orders. Under the one-stop shop, give each member state a tax in your tax rules.'),
                     'choices' => [
                         $this->translator->trans('Per country tax rules — the taxes of the delivery country in your tax rules') => VatRegime::PER_COUNTRY_RULES->value,
                         $this->translator->trans('National — the VAT of the shop country, below the yearly threshold') => VatRegime::NATIONAL->value,

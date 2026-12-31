@@ -103,6 +103,31 @@ final class ChoiceFilterClearTest extends WebIntegrationTestCase
         self::assertSame([(int) $category->getId(), (int) $category->getId()], $this->deletedFor);
     }
 
+    public function testTheTypesAreShownInWordsAndPostedAsTheirCodes(): void
+    {
+        $template = $this->factory->template();
+
+        $form = $this->client->request('GET', '/admin/configuration/templates/update?template_id='.$template->getId())->filter('[data-testid="choice-filter-form"]');
+        $promo = $form->filter('input[type="hidden"][value="promo"]')->closest('tr');
+
+        self::assertNotNull($promo, 'The code of the filter is still the one posted.');
+        self::assertSame('Promo', $promo->filter('.badge')->text());
+
+        $displayTypes = [];
+        foreach ($promo->filter('select[name$="[display_type]"] option') as $option) {
+            $displayTypes[$option->getAttribute('value')] = trim($option->textContent);
+        }
+        ksort($displayTypes);
+
+        self::assertSame([
+            'checkbox' => 'Checkboxes',
+            'delta' => 'Slider with a minimum and a maximum',
+            'input' => 'Text field',
+            'radio' => 'Radio buttons',
+            'range' => 'Slider',
+        ], $displayTypes);
+    }
+
     private function categoryWithTwoFilters(): Category
     {
         $category = $this->factory->category();

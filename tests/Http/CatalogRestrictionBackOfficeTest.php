@@ -161,6 +161,31 @@ final class CatalogRestrictionBackOfficeTest extends WebIntegrationTestCase
         self::assertCount(1, $crawler->filter('[data-testid="catalog-restriction-create-form"] input[name="category_id"]'));
     }
 
+    public function testADraftWithoutATargetRaisesNoDeprecation(): void
+    {
+        $deprecations = [];
+        $previous = set_error_handler(static function (int $level, string $message, string $file, int $line) use (&$deprecations, &$previous): bool {
+            if (\E_DEPRECATED === $level) {
+                $deprecations[] = \sprintf('%s (%s:%d)', $message, $file, $line);
+
+                return true;
+            }
+
+            return null !== $previous && (bool) $previous($level, $message, $file, $line);
+        });
+
+        try {
+            foreach (['', '?target_type=brand'] as $query) {
+                $this->client->request('GET', self::BASE.'/new'.$query);
+                self::assertSame(200, $this->client->getResponse()->getStatusCode());
+            }
+        } finally {
+            restore_error_handler();
+        }
+
+        self::assertSame([], $deprecations);
+    }
+
     public function testTheConfirmationWritesOneRulePerGroupAndNeverTwiceTheSameRule(): void
     {
         $first = $this->factory->customerGroup();
