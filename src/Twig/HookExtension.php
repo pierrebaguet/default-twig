@@ -22,6 +22,7 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Thelia\Core\Event\Hook\HookRenderBlockEvent;
 use Thelia\Core\Event\Hook\HookRenderEvent;
 use Thelia\Core\Hook\BaseHook;
+use Thelia\Core\Hook\Fragment;
 use Thelia\Core\Hook\FragmentBag;
 use Thelia\Core\Template\TemplateDefinition;
 use Thelia\Model\ModuleQuery;
@@ -68,9 +69,12 @@ final class HookExtension extends AbstractExtension
         ];
     }
 
-    public function safeHook(string $name, array $parameters = []): string
+    /**
+     * @param list<string> $exceptModules codes of the modules whose output is left out
+     */
+    public function safeHook(string $name, array $parameters = [], array $exceptModules = []): string
     {
-        return $this->dispatchHookRender($name, $parameters, self::HOOK_TYPE);
+        return $this->dispatchHookRender($name, $parameters, self::HOOK_TYPE, $exceptModules);
     }
 
     public function pdfHook(string $name, array $parameters = []): string
@@ -169,6 +173,55 @@ final class HookExtension extends AbstractExtension
         return $this->safelyRenderHookBlock($name, $parameters, self::HOOK_TYPE);
     }
 
+    /**
+     * The fragments of a block hook, each with the code of the module that adds it: null for a
+     * listener that is not the hook of a module.
+     *
+     * @return list<array{module: string|null, fragment: Fragment}>
+     */
+    public function hookBlockByModule(string $name, array $parameters = []): array
+    {
+        $event = new HookRenderBlockEvent($name, $parameters);
+        $modules = [];
+
+        $this->dispatchToListeners($event, $name, $parameters, self::HOOK_TYPE, 'hook_block', afterListener: function (callable $listener) use ($event, &$modules): void {
+            $modules = array_pad($modules, $event->get()->getCount(), $this->listenerModuleCode($listener));
+        });
+
+        $fragments = [];
+        foreach ($event->get() as $index => $fragment) {
+            $fragments[] = ['module' => $modules[$index] ?? null, 'fragment' => $fragment];
+        }
+
+        return $fragments;
+    }
+
+    /**
+     * What each module draws in a hook, by module code and in the order of the page. A module that
+     * listens to the hook and draws nothing is there with an empty text.
+     *
+     * @return array<string, string>
+     */
+    public function hookByModule(string $name, array $parameters = []): array
+    {
+        $event = new HookRenderEvent($name, $parameters);
+        $outputs = [];
+        $read = 0;
+
+        $this->dispatchToListeners($event, $name, $parameters, self::HOOK_TYPE, 'hook', afterListener: function (callable $listener) use ($event, &$outputs, &$read): void {
+            $code = $this->listenerModuleCode($listener);
+            $fragments = $event->get();
+
+            if (null !== $code) {
+                $outputs[$code] = ($outputs[$code] ?? '').implode('', \array_slice($fragments, $read));
+            }
+
+            $read = \count($fragments);
+        });
+
+        return $outputs;
+    }
+
     public function renderPdfHookBlock(string $name, array $parameters = []): FragmentBag
     {
         return $this->safelyRenderHookBlock($name, $parameters, self::HOOK_TYPE_PDF);
@@ -196,10 +249,13 @@ final class HookExtension extends AbstractExtension
         return false;
     }
 
-    private function dispatchHookRender(string $name, array $parameters, int $type): string
+    /**
+     * @param list<string> $exceptModules
+     */
+    private function dispatchHookRender(string $name, array $parameters, int $type, array $exceptModules = []): string
     {
         $event = new HookRenderEvent($name, $parameters);
-        $this->dispatchToListeners($event, $name, $parameters, $type, 'hook');
+        $this->dispatchToListeners($event, $name, $parameters, $type, 'hook', $exceptModules);
 
         return $event->dump();
     }
@@ -222,8 +278,11 @@ final class HookExtension extends AbstractExtension
      * module (for instance one whose Propel models were never generated) only
      * loses its own fragment instead of wiping out the output already produced
      * by the other modules sharing the hook.
+     *
+     * @param list<string>                  $exceptModules codes of the modules that are not called
+     * @param \Closure(callable): void|null $afterListener called once each listener is done, even in error
      */
-    private function dispatchToListeners(object $event, string $name, array $parameters, int $type, string $kind): void
+    private function dispatchToListeners(object $event, string $name, array $parameters, int $type, string $kind, array $exceptModules = [], ?\Closure $afterListener = null): void
     {
         $suffix = $this->moduleSuffix($parameters);
 
@@ -235,10 +294,18 @@ final class HookExtension extends AbstractExtension
                     return;
                 }
 
+                if ([] !== $exceptModules && \in_array($this->listenerModuleCode($listener), $exceptModules, true)) {
+                    continue;
+                }
+
                 try {
                     $listener($event, $eventName, $this->dispatcher);
                 } catch (\Throwable $exception) {
                     $this->logSwallowed($kind, $name, $exception);
+                }
+
+                if (null !== $afterListener) {
+                    $afterListener($listener);
                 }
             }
         }

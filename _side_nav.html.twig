@@ -1,6 +1,6 @@
 {# Back-office sidebar. The sections, their entries and the links the modules add through the
-   `main.top-menu-*` hooks come from the NavigationBuilder service (rights, conditions and the
-   current page are settled there): this template only draws them. The classes of the markup
+   `main.top-menu-*` hooks come from the NavigationBuilder service (rights, conditions, entries the
+   shop hides and the current page are settled there): this template only draws them. The classes of the markup
    (`nav-item`, `nav-link`, `bo-side-nav__toggle`, `bo-side-nav__chevron`, `nav flex-column collapse`)
    are the ones the modules copy in the `main.in-top-menu-items` hook: keep them. #}
 
@@ -40,7 +40,7 @@
             <ul class="nav nav-pills flex-column bo-side-nav__list" data-testid="bo-nav-group-{{ group.key }}"{% if group.title %} aria-labelledby="{{ title_id }}"{% endif %}>
                 {% for item in group.items %}
                     {% if item.kind == 'hook' %}
-                        {{ safe_hook(item.hookName, item.parameters|merge({ admin_current_location: current_route })) }}
+                        {{ safe_hook(item.hookName, item.parameters|merge({ admin_current_location: current_route }), item.hiddenModules) }}
                     {% elseif item.isDirectLink %}
                         <li class="nav-item">
                             <a href="{{ item.url }}" class="nav-link{{ item.current ? ' active' : '' }}"{% if item.current %} aria-current="page"{% endif %}{% if item.testId %} data-testid="{{ item.testId }}"{% endif %}>

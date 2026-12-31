@@ -16,6 +16,10 @@ namespace BackOfficeDefaultTwigBundle\DTO\Navigation;
 
 final readonly class NavigationEntry
 {
+    /**
+     * @param string|null $moduleCode    the module that adds the link, null for an entry of the theme
+     * @param string|null $visibilityKey what names the link in the setting that hides it (HiddenMenuEntries), null when it cannot be hidden alone
+     */
     public function __construct(
         public string $label,
         public string $url,
@@ -26,6 +30,8 @@ final readonly class NavigationEntry
         public ?NavigationBadge $badge = null,
         public bool $separatorBefore = false,
         public bool $current = false,
+        public ?string $moduleCode = null,
+        public ?string $visibilityKey = null,
     ) {
     }
 
@@ -41,6 +47,8 @@ final readonly class NavigationEntry
             $this->badge,
             true,
             $this->current,
+            $this->moduleCode,
+            $this->visibilityKey,
         );
     }
 
@@ -56,6 +64,8 @@ final readonly class NavigationEntry
             $this->badge,
             $this->separatorBefore,
             $current,
+            $this->moduleCode,
+            $this->visibilityKey,
         );
     }
 }

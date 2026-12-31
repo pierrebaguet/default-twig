@@ -16,6 +16,7 @@ namespace BackOfficeDefaultTwigBundle\Twig;
 
 use BackOfficeDefaultTwigBundle\DTO\Navigation\NavigationGroup;
 use BackOfficeDefaultTwigBundle\DTO\Navigation\NavigationSection;
+use BackOfficeDefaultTwigBundle\Service\Navigation\MenuVisibility;
 use BackOfficeDefaultTwigBundle\Service\Navigation\NavigationBuilder;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Twig\Extension\RuntimeExtensionInterface;
@@ -25,6 +26,7 @@ final readonly class BackOfficeMenuRuntime implements RuntimeExtensionInterface
     public function __construct(
         private NavigationBuilder $builder,
         private RequestStack $requestStack,
+        private MenuVisibility $visibility,
     ) {
     }
 
@@ -39,6 +41,7 @@ final readonly class BackOfficeMenuRuntime implements RuntimeExtensionInterface
             $request?->getPathInfo() ?? '',
             $request?->query->all() ?? [],
             $request?->getLocale() ?? 'en_US',
+            $this->visibility->hidden(),
         );
     }
 

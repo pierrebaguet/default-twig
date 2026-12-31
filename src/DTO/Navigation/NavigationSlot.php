@@ -23,11 +23,13 @@ final readonly class NavigationSlot
 
     /**
      * @param array<string, mixed> $parameters
+     * @param list<string>         $hiddenModules the modules whose markup the shop leaves out of the menu
      */
     public function __construct(
         public string $hookName,
         public array $parameters = [],
         public string $kind = self::KIND,
+        public array $hiddenModules = [],
     ) {
     }
 }

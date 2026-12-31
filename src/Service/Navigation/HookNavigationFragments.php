@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace BackOfficeDefaultTwigBundle\Service\Navigation;
 
 use BackOfficeDefaultTwigBundle\Twig\HookExtension;
+use Symfony\Component\DomCrawler\Crawler;
 
 final readonly class HookNavigationFragments implements NavigationHooks
 {
@@ -26,7 +27,7 @@ final readonly class HookNavigationFragments implements NavigationHooks
     {
         $fragments = [];
 
-        foreach ($this->hooks->renderHookBlock($hookName, ['fields' => 'id,class,url,title']) as $fragment) {
+        foreach ($this->hooks->hookBlockByModule($hookName, ['fields' => 'id,class,url,title']) as ['module' => $module, 'fragment' => $fragment]) {
             $url = (string) $fragment->get('url');
             $title = (string) $fragment->get('title');
 
@@ -35,9 +36,29 @@ final readonly class HookNavigationFragments implements NavigationHooks
             }
 
             $id = (string) $fragment->get('id');
-            $fragments[] = ['url' => $url, 'title' => $title, 'id' => '' === $id ? null : $id];
+            $fragments[] = ['url' => $url, 'title' => $title, 'id' => '' === $id ? null : $id, 'module' => $module];
         }
 
         return $fragments;
+    }
+
+    public function moduleSections(string $hookName): array
+    {
+        return array_map($this->firstLinkText(...), $this->hooks->hookByModule($hookName));
+    }
+
+    /**
+     * A module draws its section as the theme does, its name in the first `nav-link`.
+     */
+    private function firstLinkText(string $html): ?string
+    {
+        if ('' === trim($html)) {
+            return null;
+        }
+
+        $link = (new Crawler($html))->filterXPath('//*[contains(concat(" ", normalize-space(@class), " "), " nav-link ")]');
+        $text = 0 === $link->count() ? '' : $link->first()->text();
+
+        return '' === $text ? null : $text;
     }
 }

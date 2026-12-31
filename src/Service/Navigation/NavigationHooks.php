@@ -20,7 +20,15 @@ namespace BackOfficeDefaultTwigBundle\Service\Navigation;
 interface NavigationHooks
 {
     /**
-     * @return list<array{url: string, title: string, id: string|null}>
+     * @return list<array{url: string, title: string, id: string|null, module: string|null}> `module` is the code of the module that adds the link
      */
     public function fragments(string $hookName): array;
+
+    /**
+     * The modules that draw a section of their own in a hook of the menu, by code, with the name the
+     * menu shows for it: null when the module draws nothing for the administrator asking.
+     *
+     * @return array<string, string|null>
+     */
+    public function moduleSections(string $hookName): array;
 }

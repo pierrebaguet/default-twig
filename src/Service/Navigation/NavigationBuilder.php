@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Service\Navigation;
 
+use BackOfficeDefaultTwigBundle\DTO\Navigation\HiddenMenuEntries;
 use BackOfficeDefaultTwigBundle\DTO\Navigation\NavigationBadge;
 use BackOfficeDefaultTwigBundle\DTO\Navigation\NavigationEntry;
 use BackOfficeDefaultTwigBundle\DTO\Navigation\NavigationGroup;
@@ -104,14 +105,20 @@ final readonly class NavigationBuilder
 
     /**
      * @param array<string, mixed> $query
+     * @param HiddenMenuEntries    $hidden what the shop leaves out of its menu; nothing by default
      *
      * @return list<NavigationGroup>
      */
-    public function groups(string $path, array $query, string $locale): array
+    public function groups(string $path, array $query, string $locale, HiddenMenuEntries $hidden = new HiddenMenuEntries()): array
     {
         $sections = [];
         foreach (self::SECTIONS as $key) {
-            $section = $this->rawSection($key, $locale);
+            // Not built at all: the orders are not counted for a section nobody sees.
+            if ($hidden->hides(HiddenMenuEntries::sectionKey($key))) {
+                continue;
+            }
+
+            $section = $this->rawSection($key, $locale)?->without($hidden);
             if (null !== $section) {
                 $sections[$key] = $section;
             }
@@ -128,7 +135,7 @@ final readonly class NavigationBuilder
                 $sections['purchasing'] ?? null,
                 $sections['pricing'] ?? null,
                 $sections['content'] ?? null,
-                new NavigationSlot(self::EXTENSIONS_HOOK),
+                new NavigationSlot(self::EXTENSIONS_HOOK, hiddenModules: $hidden->moduleCodes()),
                 $sections['reports'] ?? null,
             ]))),
             new NavigationGroup('administration', $this->translator->trans('Administration'), array_values(array_filter([
@@ -142,7 +149,19 @@ final readonly class NavigationBuilder
     }
 
     /**
-     * One section alone, for the pages that list the same things as the menu.
+     * The menu of an administrator who may open everything, with nothing hidden: what the shop
+     * chooses from when it hides entries, whoever is choosing.
+     *
+     * @return list<NavigationGroup>
+     */
+    public function completeGroups(string $locale): array
+    {
+        return (new self(new EveryRight(), $this->translator, $this->urls, $this->facts, $this->hooks, $this->purchasing))->groups('', [], $locale);
+    }
+
+    /**
+     * One section alone, for the pages that list the same things as the menu. Hiding an entry takes
+     * it out of the menu and of nothing else: it is still in the section returned here.
      *
      * @param array<string, mixed> $query
      */
@@ -511,6 +530,8 @@ final readonly class NavigationBuilder
                 new NavigationMatch(exactPaths: [(string) parse_url($fragment['url'], \PHP_URL_PATH)]),
                 htmlId: $fragment['id'],
                 icon: 'bi-puzzle',
+                moduleCode: $fragment['module'],
+                visibilityKey: HiddenMenuEntries::moduleLinkKey($fragment['module'], $fragment['id'], $fragment['url']),
             );
         }
 

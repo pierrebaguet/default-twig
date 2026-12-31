@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\Tests\Unit\Service\Navigation;
 
+use BackOfficeDefaultTwigBundle\DTO\Navigation\HiddenMenuEntries;
 use BackOfficeDefaultTwigBundle\DTO\Navigation\NavigationEntry;
 use BackOfficeDefaultTwigBundle\DTO\Navigation\NavigationGroup;
 use BackOfficeDefaultTwigBundle\DTO\Navigation\NavigationSection;
@@ -146,7 +147,7 @@ final class NavigationBuilderTest extends TestCase
     {
         $groups = $this->build(
             granted: ['admin.sales'],
-            fragments: ['main.top-menu-pricing' => [['url' => '/admin/module/Bonus/list', 'title' => 'Bonus points', 'id' => 'bonus-link']]],
+            fragments: ['main.top-menu-pricing' => [['url' => '/admin/module/Bonus/list', 'title' => 'Bonus points', 'id' => 'bonus-link', 'module' => 'Probe']]],
         );
 
         $pricing = $this->section($groups, 'pricing');
@@ -158,7 +159,7 @@ final class NavigationBuilderTest extends TestCase
     {
         $groups = $this->build(
             granted: [],
-            fragments: ['main.top-menu-content' => [['url' => '/admin/module/RewriteUrl/rules', 'title' => 'URL rewriting', 'id' => null]]],
+            fragments: ['main.top-menu-content' => [['url' => '/admin/module/RewriteUrl/rules', 'title' => 'URL rewriting', 'id' => null, 'module' => 'Probe']]],
         );
 
         self::assertSame(['URL rewriting'], $this->labels($this->section($groups, 'content')));
@@ -166,7 +167,7 @@ final class NavigationBuilderTest extends TestCase
 
     public function testTheLinksOfTheToolsHookAreOfferedToWhoCanSeeTheTools(): void
     {
-        $fragments = ['main.top-menu-tools' => [['url' => '/admin/module/Sync/run', 'title' => 'Synchronize', 'id' => null]]];
+        $fragments = ['main.top-menu-tools' => [['url' => '/admin/module/Sync/run', 'title' => 'Synchronize', 'id' => null, 'module' => 'Probe']]];
 
         self::assertSame(['Import', 'Synchronize'], $this->labels($this->section($this->build(granted: ['admin.import', 'admin.tools'], fragments: $fragments), 'tools')));
         self::assertSame(['Import'], $this->labels($this->section($this->build(granted: ['admin.import'], fragments: $fragments), 'tools')));
@@ -297,12 +298,47 @@ final class NavigationBuilderTest extends TestCase
         self::assertNull($this->findSection($groups, 'content'));
     }
 
+    public function testAHiddenSectionIsNotReturnedAndItsOrdersAreNotCounted(): void
+    {
+        $counted = 0;
+        $count = static function () use (&$counted): void {
+            ++$counted;
+        };
+
+        self::assertContains('order', $this->sectionKeys($this->build(granted: ['admin.order', 'admin.customer'], onOrderCounts: $count)));
+        self::assertSame(1, $counted);
+
+        $groups = $this->build(granted: ['admin.order', 'admin.customer'], hidden: new HiddenMenuEntries(['section.order']), onOrderCounts: $count);
+        self::assertSame(['home', 'customer', 'reports'], $this->sectionKeys($groups));
+        self::assertSame(1, $counted, 'Nobody reads the counts of a section that is not drawn.');
+    }
+
+    public function testASectionWhoseOnlyLinkIsHiddenGoesWithIt(): void
+    {
+        $fragments = ['main.top-menu-content' => [['url' => '/admin/module/RewriteUrl/rules', 'title' => 'URL rewriting', 'id' => 'rewrite-rules', 'module' => 'RewriteUrl']]];
+        $hidden = new HiddenMenuEntries(['link.RewriteUrl.rewrite-rules']);
+
+        self::assertNotNull($this->findSection($this->build(granted: [], fragments: $fragments), 'content'));
+        self::assertNull($this->findSection($this->build(granted: [], fragments: $fragments, hidden: $hidden), 'content'));
+        self::assertSame(['Folders and contents'], $this->labels($this->section($this->build(granted: ['admin.folder'], fragments: $fragments, hidden: $hidden), 'content')));
+    }
+
+    public function testTheModulesKeepTheirPlaceWhenEverySectionIsHidden(): void
+    {
+        $sections = array_map(HiddenMenuEntries::sectionKey(...), NavigationBuilder::SECTIONS);
+        $groups = $this->build(granted: ['admin.order', 'admin.configuration'], hidden: new HiddenMenuEntries([...$sections, 'module.Probe']));
+
+        self::assertSame(['configuration'], $this->sectionKeys($groups), 'The configuration is never hidden.');
+        self::assertInstanceOf(NavigationSlot::class, $groups[0]->items[0]);
+        self::assertSame(['Probe'], $groups[0]->items[0]->hiddenModules);
+    }
+
     /**
-     * @param list<string>                                                                      $granted
-     * @param array<string, list<array{url: string, title: string, id: string|null}>>           $fragments
-     * @param array<string, string>                                                             $query
-     * @param list<array{id: int, code: string, title: string, color: string, count: int}>|null $statuses
-     * @param list<string>                                                                      $hiddenSections
+     * @param list<string>                                                                                 $granted
+     * @param array<string, list<array{url: string, title: string, id: string|null, module: string|null}>> $fragments
+     * @param array<string, string>                                                                        $query
+     * @param list<array{id: int, code: string, title: string, color: string, count: int}>|null            $statuses
+     * @param list<string>                                                                                 $hiddenSections
      *
      * @return list<NavigationGroup>
      */
@@ -319,6 +355,8 @@ final class NavigationBuilderTest extends TestCase
         bool $hasSuppliers = false,
         bool $hasReplenishment = true,
         ?TranslatorInterface $translator = null,
+        ?HiddenMenuEntries $hidden = null,
+        ?callable $onOrderCounts = null,
     ): array {
         $authorization = new class($granted) implements AuthorizationCheckerInterface {
             /** @param list<string> $granted */
@@ -363,7 +401,7 @@ final class NavigationBuilderTest extends TestCase
             }
         };
 
-        $facts = new class($hasCompanies, $pendingApprovals, $statuses ?? [['id' => 2, 'code' => 'paid', 'title' => 'Paid', 'color' => '#5cb85c', 'count' => 8]], $hiddenSections) implements NavigationFacts {
+        $facts = new class($hasCompanies, $pendingApprovals, $statuses ?? [['id' => 2, 'code' => 'paid', 'title' => 'Paid', 'color' => '#5cb85c', 'count' => 8]], $hiddenSections, $onOrderCounts) implements NavigationFacts {
             /**
              * @param list<array{id: int, code: string, title: string, color: string, count: int}> $statuses
              * @param list<string>                                                                 $hiddenSections
@@ -373,6 +411,7 @@ final class NavigationBuilderTest extends TestCase
                 private readonly int $pendingApprovals,
                 private readonly array $statuses,
                 private readonly array $hiddenSections,
+                private readonly mixed $onOrderCounts,
             ) {
             }
 
@@ -428,12 +467,16 @@ final class NavigationBuilderTest extends TestCase
 
             public function orderCounts(string $locale): array
             {
+                if (null !== $this->onOrderCounts) {
+                    ($this->onOrderCounts)();
+                }
+
                 return ['total' => 65, 'statuses' => $this->statuses];
             }
         };
 
         $hooks = new class($fragments) implements NavigationHooks {
-            /** @param array<string, list<array{url: string, title: string, id: string|null}>> $fragments */
+            /** @param array<string, list<array{url: string, title: string, id: string|null, module: string|null}>> $fragments */
             public function __construct(private readonly array $fragments)
             {
             }
@@ -441,6 +484,11 @@ final class NavigationBuilderTest extends TestCase
             public function fragments(string $hookName): array
             {
                 return $this->fragments[$hookName] ?? [];
+            }
+
+            public function moduleSections(string $hookName): array
+            {
+                return [];
             }
         };
 
@@ -465,7 +513,7 @@ final class NavigationBuilderTest extends TestCase
             }
         };
 
-        return (new NavigationBuilder($authorization, $translator, $urls, $facts, $hooks, $purchasing))->groups($path, $query, 'en_US');
+        return (new NavigationBuilder($authorization, $translator, $urls, $facts, $hooks, $purchasing))->groups($path, $query, 'en_US', $hidden ?? new HiddenMenuEntries());
     }
 
     /**

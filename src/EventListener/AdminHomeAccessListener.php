@@ -14,9 +14,11 @@ declare(strict_types=1);
 
 namespace BackOfficeDefaultTwigBundle\EventListener;
 
+use BackOfficeDefaultTwigBundle\DTO\Navigation\HiddenMenuEntries;
 use BackOfficeDefaultTwigBundle\DTO\Navigation\NavigationSection;
 use BackOfficeDefaultTwigBundle\Service\Admin\AccessDeniedResponse;
 use BackOfficeDefaultTwigBundle\Service\Admin\AdminAccessChecker;
+use BackOfficeDefaultTwigBundle\Service\Navigation\MenuVisibility;
 use BackOfficeDefaultTwigBundle\Service\Navigation\NavigationBuilder;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -42,6 +44,7 @@ final readonly class AdminHomeAccessListener
         private AdminAccessChecker $access,
         private NavigationBuilder $navigation,
         private AccessDeniedResponse $accessDenied,
+        private MenuVisibility $visibility,
     ) {
     }
 
@@ -57,14 +60,15 @@ final readonly class AdminHomeAccessListener
             return;
         }
 
-        $url = $this->firstScreen($request);
+        // A menu whose entries are all hidden from them takes no right away: they still get a screen.
+        $url = $this->firstScreen($request, $this->visibility->hidden()) ?? $this->firstScreen($request, new HiddenMenuEntries());
 
         $event->setResponse(null !== $url ? new RedirectResponse($url) : $this->accessDenied->create());
     }
 
-    private function firstScreen(Request $request): ?string
+    private function firstScreen(Request $request, HiddenMenuEntries $hidden): ?string
     {
-        foreach ($this->navigation->groups($request->getPathInfo(), [], $request->getLocale()) as $group) {
+        foreach ($this->navigation->groups($request->getPathInfo(), [], $request->getLocale(), $hidden) as $group) {
             foreach ($group->items as $section) {
                 if (!$section instanceof NavigationSection || 'home' === $section->key) {
                     continue;

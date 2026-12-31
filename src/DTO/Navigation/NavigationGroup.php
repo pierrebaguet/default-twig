@@ -29,14 +29,11 @@ final readonly class NavigationGroup
     ) {
     }
 
+    /**
+     * A slot counts: with every section hidden, the modules still draw theirs.
+     */
     public function isEmpty(): bool
     {
-        foreach ($this->items as $item) {
-            if ($item instanceof NavigationSection) {
-                return false;
-            }
-        }
-
-        return true;
+        return [] === $this->items;
     }
 }

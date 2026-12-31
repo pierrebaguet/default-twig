@@ -1,0 +1,79 @@
+{% extends '@BackOfficeDefaultTwig/base.html.twig' %}
+
+{#
+    The entries of the side menu, one switch each.
+
+    Expects:
+      - choices: list of MenuEntryChoice, in the order of the menu, each with the links the modules add under it
+#}
+
+{% block title %}{{ 'Back-office menu'|trans }}{% endblock %}
+{% block body_testid %}configuration-back-office-menu{% endblock %}
+
+{% block breadcrumb %}
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ path('admin.home') }}">{{ 'Home'|trans }}</a></li>
+            <li class="breadcrumb-item"><a href="{{ path('admin.configuration.index') }}">{{ 'Configuration'|trans }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ 'Back-office menu'|trans }}</li>
+        </ol>
+    </nav>
+{% endblock %}
+
+{# `listed` says the entry was on the form: an unchecked box sends nothing. #}
+{% macro choice(entry, index, can_update) %}
+    {% set hint = entry.locked ? 'Always shown: it leads to this page.'|trans : (entry.moduleCode ? 'Added by the module %module%.'|trans({'%module%': entry.moduleCode}) : null) %}
+    {% set id = 'bo-menu-entry-' ~ index %}
+    <div class="form-check form-switch mb-0">
+        {% if can_update and not entry.locked %}
+            <input type="hidden" name="listed[]" value="{{ entry.key }}">
+        {% endif %}
+        <input class="form-check-input" type="checkbox" role="switch" id="{{ id }}" name="shown[]" value="{{ entry.key }}"{{ entry.shown ? ' checked' }}{{ (entry.locked or not can_update) ? ' disabled' }}{% if hint %} aria-describedby="{{ id }}-hint"{% endif %} data-testid="back-office-menu-switch-{{ entry.key }}">
+        <label class="form-check-label" for="{{ id }}">
+            <i class="bi {{ entry.icon }} me-1" aria-hidden="true"></i>{{ entry.label }}
+        </label>
+        {% if hint %}
+            <div class="form-text mt-0" id="{{ id }}-hint">{{ hint }}</div>
+        {% endif %}
+    </div>
+{% endmacro %}
+
+{% block content %}
+    {% import _self as ui %}
+    {% set can_update = is_granted('UPDATE', 'admin.configuration') %}
+
+    <div class="container-fluid" data-testid="back-office-menu-page">
+        <h1 class="h3 mb-2">{{ 'Back-office menu'|trans }}</h1>
+        <p class="text-muted mb-4">{{ 'Switch off the entries your team does not use: they leave the menu of every administrator, with everything under them. The rights do not change: the screens still open from their address.'|trans }}</p>
+
+        <form method="post" action="{{ path('admin.configuration.back-office-menu.save') }}" data-testid="back-office-menu-form">
+            {% if can_update %}
+                <input type="hidden" name="_token" value="{{ assignToken() }}">
+            {% endif %}
+
+            <div class="card mb-4">
+                <div class="card-header">{{ 'Entries of the menu'|trans }}</div>
+                <ul class="list-group list-group-flush">
+                    {% for entry in choices %}
+                        <li class="list-group-item bg-transparent py-3" data-testid="back-office-menu-entry-{{ entry.key }}">
+                            {{ ui.choice(entry, loop.index0 ~ '-0', can_update) }}
+                            {% if entry.links is not empty %}
+                                <ul class="list-unstyled ms-5 mt-3 mb-0 d-grid gap-2" aria-label="{{ 'Links added by the modules under %section%'|trans({'%section%': entry.label}) }}">
+                                    {% for link in entry.links %}
+                                        <li data-testid="back-office-menu-entry-{{ link.key }}">
+                                            {{ ui.choice(link, loop.parent.loop.index0 ~ '-' ~ loop.index, can_update) }}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            {% if can_update %}
+                <button type="submit" class="btn btn-primary" data-testid="back-office-menu-save">{{ 'Save'|trans }}</button>
+            {% endif %}
+        </form>
+    </div>
+{% endblock %}

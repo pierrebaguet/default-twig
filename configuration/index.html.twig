@@ -117,6 +117,7 @@
         items: [
             { route: 'admin.configuration.administrators.view', label: 'Administrators'|trans, description: 'Create the accounts of the people who work in this back office.'|trans, icon: 'bi-person-gear', resource: 'admin.configuration.administrator', enabled: not sale_unit_restricted() },
             { route: 'admin.configuration.profiles.list', label: 'Administration profiles'|trans, description: 'Define what each kind of administrator is allowed to see and change.'|trans, icon: 'bi-shield-lock', resource: 'admin.configuration.profile' },
+            { route: 'admin.configuration.back-office-menu.edit', label: 'Back-office menu'|trans, description: 'Choose the entries of the side menu, and hide those your shop does not use.'|trans, icon: 'bi-layout-sidebar-inset', resource: 'admin.configuration' },
             { route: 'admin.configuration.admin-logs.view', label: 'Administration logs'|trans, description: 'See who changed what in the back office, and when.'|trans, icon: 'bi-clipboard-data', resource: 'admin.configuration.admin-logs' },
         ],
     },

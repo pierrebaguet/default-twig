@@ -46,6 +46,24 @@ final readonly class NavigationSection
     }
 
     /**
+     * The section without the links the shop hides, null when nothing is left of it.
+     */
+    public function without(HiddenMenuEntries $hidden): ?self
+    {
+        if ($hidden->hides(HiddenMenuEntries::sectionKey($this->key))) {
+            return null;
+        }
+
+        if ($this->isDirectLink()) {
+            return $this;
+        }
+
+        $entries = array_values(array_filter($this->entries, static fn (NavigationEntry $entry): bool => !$hidden->hides($entry->visibilityKey)));
+
+        return [] === $entries ? null : $this->resolved($entries, $this->current, $this->expanded);
+    }
+
+    /**
      * @param list<NavigationEntry> $entries
      */
     public function resolved(array $entries, bool $current, bool $expanded): self

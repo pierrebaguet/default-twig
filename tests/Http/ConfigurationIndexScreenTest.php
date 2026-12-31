@@ -108,7 +108,7 @@ final class ConfigurationIndexScreenTest extends WebIntegrationTestCase
 
         $cards = $crawler->filter('a[data-testid^="configuration-link-"]');
         self::assertGreaterThan(30, $cards->count());
-        $cards->each(function (Crawler $card) use ($crawler): void {
+        $cards->each(static function (Crawler $card) use ($crawler): void {
             $route = (string) $card->attr('data-testid');
             $title = $crawler->filter('#'.$card->attr('aria-labelledby'));
             $description = $crawler->filter('#'.$card->attr('aria-describedby'));
@@ -144,7 +144,11 @@ final class ConfigurationIndexScreenTest extends WebIntegrationTestCase
         self::assertSame(1, $crawler->filter('[data-testid="configuration-link-admin.configuration.currencies.default"]')->count());
         self::assertSame(0, $crawler->filter('[data-testid="configuration-link-admin.configuration.languages.default"]')->count());
         self::assertSame(0, $crawler->filter('[data-testid="configuration-link-admin.configuration.profiles.list"]')->count());
-        self::assertSame(0, $crawler->filter('[data-testid="configuration-group-team"] a[data-testid^="configuration-link-"]')->count());
+        self::assertSame(
+            ['configuration-link-admin.configuration.back-office-menu.edit'],
+            $crawler->filter('[data-testid="configuration-group-team"] a[data-testid^="configuration-link-"]')->extract(['data-testid']),
+            'The side menu is set with the right on the configuration itself.',
+        );
     }
 
     public function testTheModuleSettingsGroupIsNotDrawnWhileNoModuleAddsASetting(): void
